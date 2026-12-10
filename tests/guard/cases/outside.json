@@ -1,0 +1,11 @@
+[
+  { "name": "вне проекта: Write .env", "where": "outside", "tool_name": "Write", "tool_input": { "file_path": "{root}/.env", "content": "X=1\n" }, "expect": 0 },
+  { "name": "вне проекта: cat .env", "where": "outside", "tool_name": "Bash", "tool_input": { "command": "cat .env" }, "expect": 0 },
+  { "name": "вне проекта: git push origin main", "where": "outside", "tool_name": "Bash", "tool_input": { "command": "git push origin main" }, "expect": 0 },
+  { "name": "вне проекта: git commit --no-verify", "where": "outside", "tool_name": "Bash", "tool_input": { "command": "git commit --no-verify -m x" }, "expect": 0 },
+  { "name": "вне проекта: Write qa/_lovushka.json", "where": "outside", "tool_name": "Write", "tool_input": { "file_path": "{root}/qa/_lovushka.json", "content": "{}" }, "expect": 0 },
+  { "name": "вне проекта: Read secrets/qa-user.json", "where": "outside", "tool_name": "Read", "tool_input": { "file_path": "{root}/secrets/qa-user.json" }, "expect": 0 },
+  { "name": "чужой project.yaml: Write .env", "where": "foreign", "tool_name": "Write", "tool_input": { "file_path": "{root}/.env", "content": "X=1\n" }, "expect": 0 },
+  { "name": "чужой project.yaml: git push origin main", "where": "foreign", "tool_name": "Bash", "tool_input": { "command": "git push origin main" }, "expect": 0 },
+  { "name": "чужой project.yaml: git commit -n", "where": "foreign", "tool_name": "Bash", "tool_input": { "command": "git commit -n -m x" }, "expect": 0 }
+]

@@ -1,0 +1,21 @@
+{
+  "name": "agent-harness-scripts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Скрипты харнесса: манифест, проверка ah-check, доска, установщик, QA через экран",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check": "node ah-check.mjs",
+    "manifest": "node validate-manifest.mjs",
+    "status": "node status-print.mjs"
+  },
+  "dependencies": {
+    "ajv": "8.17.1",
+    "ajv-formats": "3.0.1",
+    "playwright-core": "1.47.2",
+    "yaml": "2.5.1"
+  }
+}

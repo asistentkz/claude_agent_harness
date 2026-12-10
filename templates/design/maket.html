@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Макеты · &lt;название задачи&gt;</title>
+
+<!--
+  Заготовка макета. Поверхность html. Лежит в design/maket.html (копирует ah-draw из .harness/templates/design/maket.html).
+
+  ПРАВИЛА — ПРОВЕРЯЮТСЯ НА ШАГЕ 2.6 (ah-design-verify, режим maket):
+
+  1. Внутри экранов (.k-ekran) — цвета, шрифты, размеры текста, отступы, скругления, тени
+     ТОЛЬКО переменными из файлов токенов каталога. Нужной переменной нет — заявка
+     в дизайн-систему (раздел 8 ТЗ), а не число здесь. Размеры элементов — высота, ширина,
+     ширина колонки — числом можно, если число есть в каталоге, ТЗ или логе.
+  2. Каждый блок экрана несёт data-ds="<ИмяКомпонента>" — имя ровно как в design/katalog.md.
+     Готового компонента нет — data-samosbor="<номер строки лога>" и строка в docs/90-log-novogo.md.
+  3. Продукты — разными разделами (.k-produkt). Секция на экран (.k-sektsiya), окна и состояния —
+     в секции своего экрана.
+  4. При scope: produkt и kit: full ключевой экран — три варианта, «Вариант N · суть». Отклонённые до шага 2.9
+     уезжают в раздел «Не выбрано», а не удаляются.
+  5. Путь человека — картой (.k-cjm) первой на странице: этапы из раздела 3 бизнес-ТЗ.
+     Экран в карте — блок data-ekran="<id секции или кадра>" только с подписью «экран: …»:
+     мини-экран подставит скрипт внизу страницы при открытии. Разметку экрана в карту НЕ копировать.
+     Заголовок секции экрана несёт номера этапов: «Корзина · Э2, Э4».
+     Переходы — у самого экрана (.k-perehody) и таблицей в конце.
+  6. При scope: zadacha блок, зависящий от ответа бизнеса, — data-zavisit="N" (номер вопроса).
+
+  Всё с префиксом k- — каркас страницы макета, а не макет: он нейтральный, токенами не красится
+  и проверкой не проверяется.
+
+  Пути к токенам ниже — относительно design/maket.html, каталог в design/katalog/. Каталог в другом месте —
+  поправить оба пути.
+-->
+
+<link rel="stylesheet" href="katalog/tokens.css">
+<link rel="stylesheet" href="katalog/layout.css">
+
+<style>
+  /* ── каркас ─────────────────────────────────────────────────── */
+  body { margin: 0; background: #ECEEF1; font-family: system-ui, sans-serif; color: #1D2129; }
+  .k-lenta { max-width: 1600px; margin: 0 auto; padding: 24px 24px 96px; }
+  .k-lenta > h1 { font-size: 24px; margin: 0 0 4px; }
+  .k-pod { color: #5A6472; font-size: 14px; margin: 0 0 24px; }
+  .k-pult {
+    position: sticky; top: 0; z-index: 10; display: flex; gap: 20px; flex-wrap: wrap;
+    padding: 10px 0; background: #ECEEF1; font-size: 13px; border-bottom: 1px solid #D5D9DF;
+  }
+  .k-produkt { margin: 40px 0 0; }
+  .k-produkt > h2 {
+    font-size: 13px; text-transform: uppercase; letter-spacing: .12em; color: #5A6472;
+    margin: 0 0 8px; padding-bottom: 6px; border-bottom: 2px solid #C9CED6;
+  }
+  .k-sektsiya { margin: 28px 0 0; }
+  .k-sektsiya > h3 { font-size: 18px; margin: 0 0 12px; }
+  .k-ryad { display: flex; gap: 24px; align-items: flex-start; overflow-x: auto; padding-bottom: 12px; }
+  .k-kadr { flex: 0 0 auto; }
+  .k-podpis { font-size: 13px; color: #5A6472; margin: 8px 0 0; max-width: 390px; }
+  .k-perehody { font-size: 13px; color: #3A4250; margin: 6px 0 0; padding-left: 0; list-style: none; }
+  .k-perehody li::before { content: "→ "; color: #8A93A1; }
+  table.k-tablitsa { border-collapse: collapse; font-size: 14px; background: #fff; }
+  .k-tablitsa th, .k-tablitsa td { text-align: left; padding: 8px 14px; border-bottom: 1px solid #E3E6EB; }
+  .k-tablitsa th { color: #5A6472; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+
+  /* Рамки экранов: ширины целевых устройств. Высота растёт по содержимому. */
+  .k-ekran { overflow: hidden; box-shadow: 0 2px 14px rgba(19, 24, 32, .14); background: #fff; }
+  .k-ekran.k-mobile   { width: 390px;  min-height: 844px; border-radius: 28px; }
+  .k-ekran.k-planshet { width: 834px;  min-height: 1112px; border-radius: 18px; }
+  .k-ekran.k-web      { width: 1440px; min-height: 900px; border-radius: 10px; }
+  .k-ekran.k-uzkiy    { width: 320px;  min-height: 640px; border-radius: 10px; }
+
+  /* Имена компонентов прямо на макете — человек видит, из чего собрано. */
+  [data-ds] { position: relative; }
+  body.k-imena [data-ds]::after {
+    content: attr(data-ds); position: absolute; top: 0; right: 0; z-index: 5;
+    font: 10px/1 system-ui, sans-serif; padding: 2px 4px; background: #2F6FEB; color: #fff;
+    pointer-events: none;
+  }
+  body.k-samosbor [data-samosbor] { outline: 2px dashed #E5484D; outline-offset: -2px; }
+  /* Карта пути (CJM): колонка подписей + колонка на этап, семь строк. */
+  .k-cjm { margin: 32px 0 0; }
+  .k-cjm > h2 {
+    font-size: 13px; text-transform: uppercase; letter-spacing: .12em; color: #5A6472;
+    margin: 0 0 8px; padding-bottom: 6px; border-bottom: 2px solid #C9CED6;
+  }
+  .k-cjm-prokrutka { overflow-x: auto; padding-bottom: 12px; }
+  .k-cjm-setka {
+    display: grid; grid-template-rows: repeat(7, auto); grid-auto-flow: column;
+    grid-template-columns: 120px; grid-auto-columns: 260px; width: max-content;
+    background: #fff; border: 1px solid #D5D9DF;
+  }
+  .k-cjm-etap { display: contents; }
+  .k-cjm-etap > div { padding: 8px 12px; font-size: 13px; line-height: 1.4; border: solid #E3E6EB; border-width: 0 0 1px 1px; }
+  .k-cjm-etap > .k-cjm-nomer { font-weight: 600; font-size: 14px; background: #F6F7F9; }
+  .k-cjm-metki > div { color: #5A6472; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; background: #F6F7F9; border-left: 0; }
+  .k-cjm-kanal { color: #3A4250; font-style: italic; }
+  .k-cjm-uzhe img { display: block; width: 236px; border-radius: 8px; margin: 0 0 6px; }
+  .k-cjm-mini { display: block; position: relative; color: inherit; text-decoration: none; overflow: hidden; width: 236px; margin: 0 0 6px; border-radius: 8px; box-shadow: 0 1px 6px rgba(19, 24, 32, .18); }
+  .k-cjm-mini > .k-ekran { transform-origin: 0 0; box-shadow: none; pointer-events: none; }
+  /* .k-cjm впереди — чтобы перебить body.k-imena / k-samosbor / k-zavisit. */
+  .k-cjm .k-cjm-mini [data-ds]::after, .k-cjm .k-cjm-mini [data-zavisit]::before { display: none; }
+  .k-cjm .k-cjm-mini [data-samosbor], .k-cjm .k-cjm-mini [data-zavisit] { outline: none; }
+  .k-cjm-proverka { margin: 8px 0 0; font-size: 13px; color: #B42318; }
+
+  [data-zavisit] { position: relative; }
+  body.k-zavisit [data-zavisit] { outline: 2px dotted #D9822B; outline-offset: -2px; }
+  body.k-zavisit [data-zavisit]::before {
+    content: "зависит от вопроса " attr(data-zavisit); position: absolute; left: 0; top: -16px;
+    font: 10px/1 system-ui, sans-serif; color: #D9822B; white-space: nowrap;
+  }
+  /* ── конец каркаса ──────────────────────────────────────────── */
+</style>
+</head>
+<body class="k-samosbor k-zavisit">
+<div class="k-lenta">
+
+  <div class="k-pult">
+    <label><input type="checkbox" onchange="document.body.classList.toggle('k-imena', this.checked)"> имена компонентов</label>
+    <label><input type="checkbox" checked onchange="document.body.classList.toggle('k-samosbor', this.checked)"> собранное руками</label>
+    <label><input type="checkbox" checked onchange="document.body.classList.toggle('k-zavisit', this.checked)"> зависит от вопросов</label>
+  </div>
+
+  <h1>Макеты · &lt;название задачи&gt;</h1>
+  <!-- Время правки: то же, что в строке «Последняя правка макета: …» шапки docs/90-log-novogo.md, ISO 8601 с поясом. Обновлять после каждой правки. -->
+  <p class="k-pod">По <code>docs/20-dizayn-tz.md</code> · каталог &lt;система, версия&gt; · правка <span id="pravka">ГГГГ-ММ-ДДTЧЧ:ММ+ЧЧ:ММ</span></p>
+
+  <!-- ══ ПУТЬ ЧЕЛОВЕКА (CJM) ══════════════════════════════════ -->
+  <!--
+    Этапы и тексты строк — дословно из раздела 3 docs/10-biznes-tz.md, номера Э1… те же.
+    Каждый этап — 7 строк, по порядку: этап, цель, где, что делает, что мешает, что даём, как проверить.
+    Строка «где»:
+      экран     — <div data-ekran="<id секции или кадра>">экран: …</div>, мини-экран подставит скрипт;
+      уже есть  — <div class="k-cjm-uzhe"><img src="<снимок из референсов>">уже есть: …</div>;
+      канал     — <div class="k-cjm-kanal">push: «текст дословно»</div>.
+    Ролей несколько — блок .k-cjm на роль, этапы передачи — в обоих.
+  -->
+  <section class="k-cjm" id="put-1">
+    <h2>Путь · роль: &lt;роль&gt;</h2>
+    <div class="k-cjm-prokrutka">
+      <div class="k-cjm-setka">
+        <div class="k-cjm-etap k-cjm-metki">
+          <div>Этап</div><div>Цель человека</div><div>Где</div><div>Что делает</div>
+          <div>Что мешает</div><div>Что даём</div><div>Как проверить</div>
+        </div>
+        <div class="k-cjm-etap">
+          <div class="k-cjm-nomer">Э1 · &lt;этап&gt;</div>
+          <div>&lt;цель&gt;</div>
+          <div class="k-cjm-kanal">&lt;канал&gt;: «&lt;текст дословно&gt;»</div>
+          <div>&lt;действие&gt;</div>
+          <div>&lt;что мешает&gt;</div>
+          <div>&lt;что даём&gt;</div>
+          <div>&lt;действие — что увидеть&gt;</div>
+        </div>
+        <div class="k-cjm-etap">
+          <div class="k-cjm-nomer">Э2 · &lt;этап&gt;</div>
+          <div>&lt;цель&gt;</div>
+          <div data-ekran="ekran-1">экран: &lt;Экран 1&gt;</div>
+          <div>&lt;действие&gt;</div>
+          <div>&lt;что мешает&gt;</div>
+          <div>&lt;что даём&gt;</div>
+          <div>&lt;действие — что увидеть&gt;</div>
+        </div>
+      </div>
+    </div>
+    <p class="k-cjm-proverka" id="cjm-proverka" hidden></p>
+  </section>
+
+  <!-- ══ ПРОДУКТ ══════════════════════════════════════════════ -->
+  <section class="k-produkt" id="produkt-1">
+    <h2>&lt;Продукт 1&gt; · &lt;тип&gt;</h2>
+
+    <section class="k-sektsiya" id="ekran-1">
+      <h3>&lt;Экран 1 — как его называет пользователь&gt; · Э2</h3>
+      <div class="k-ryad">
+
+        <div class="k-kadr">
+          <div class="k-ekran k-mobile">
+            <!-- Только компоненты каталога и переменные токенов. Пример:
+            <header data-ds="AppBar" style="background: var(--color-surface); padding: var(--space-4);">…</header>
+            <div data-ds="ListItem">…</div>
+            <div data-samosbor="1">…</div>
+            -->
+          </div>
+          <p class="k-podpis">Основное состояние</p>
+          <ul class="k-perehody">
+            <li>нажать «&lt;кнопка&gt;» — <a href="#ekran-2">&lt;Экран 2&gt;</a></li>
+          </ul>
+        </div>
+
+        <div class="k-kadr"><div class="k-ekran k-mobile"></div><p class="k-podpis">Загрузка</p></div>
+        <div class="k-kadr"><div class="k-ekran k-mobile"></div><p class="k-podpis">Пусто</p></div>
+        <div class="k-kadr"><div class="k-ekran k-mobile"></div><p class="k-podpis">Ошибка</p></div>
+        <div class="k-kadr"><div class="k-ekran k-mobile"></div><p class="k-podpis">Длинный текст · второй язык</p></div>
+        <!-- Окна и шторки этого экрана — здесь же, рядом. -->
+
+      </div>
+    </section>
+
+    <!-- Только scope: produkt и kit: full: ключевой экран в трёх вариантах. -->
+    <section class="k-sektsiya" id="ekran-klyuchevoy">
+      <h3>&lt;Ключевой экран&gt; · три варианта · Э&lt;N&gt;</h3>
+      <div class="k-ryad">
+        <div class="k-kadr"><div class="k-ekran k-mobile"></div><p class="k-podpis">Вариант 1 · &lt;суть одной фразой&gt;</p></div>
+        <div class="k-kadr"><div class="k-ekran k-mobile"></div><p class="k-podpis">Вариант 2 · &lt;суть&gt;</p></div>
+        <div class="k-kadr"><div class="k-ekran k-mobile"></div><p class="k-podpis">Вариант 3 · &lt;суть&gt;</p></div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ══ ПЕРЕХОДЫ ═════════════════════════════════════════════ -->
+  <!--
+    Ссылки ведут на сами секции. Копий экранов здесь нет и быть не должно.
+    Таблица нужна ради одного: по ней видно, что между двумя экранами перехода НЕТ.
+  -->
+  <section class="k-produkt" id="perehody">
+    <h2>Переходы · роль: &lt;роль&gt;</h2>
+    <table class="k-tablitsa">
+      <tr><th>Откуда</th><th>Действие или условие</th><th>Куда</th></tr>
+      <tr><td>вход: &lt;уведомление, пункт меню&gt;</td><td></td><td><a href="#ekran-1">&lt;Экран 1&gt;</a></td></tr>
+      <tr><td><a href="#ekran-1">&lt;Экран 1&gt;</a></td><td>нажать «&lt;кнопка&gt;»</td><td><a href="#ekran-2">&lt;Экран 2&gt;</a></td></tr>
+    </table>
+  </section>
+
+  <!-- ══ НЕ ВЫБРАНО ═══════════════════════════════════════════ -->
+  <section class="k-produkt" id="ne-vybrano">
+    <h2>Не выбрано — до шага 2.9</h2>
+    <div class="k-ryad"></div>
+  </section>
+
+</div>
+
+<script>
+  /* Карта пути: в строку «где» подставляется уменьшенный оригинал экрана. В файле копий нет —
+     мини-экран собирается при каждом открытии, поэтому правка экрана сразу видна в карте.
+     Под картой — ошибки карты: экран вне пути, ссылка в никуда, скрытый экран, этап не из 7 строк. */
+  function sobratKartu() {
+    var shirina = 236, naideno = {}, oshibki = [];
+    document.querySelectorAll('.k-cjm-mini').forEach(function (m) { m.remove(); });
+    document.querySelectorAll('.k-cjm-setka > .k-cjm-etap').forEach(function (etap) {
+      if (etap.children.length !== 7) {
+        var imya = etap.firstElementChild ? etap.firstElementChild.textContent.trim() : '?';
+        oshibki.push('этап «' + imya + '»: строк ' + etap.children.length + ' вместо 7');
+      }
+    });
+    document.querySelectorAll('.k-cjm [data-ekran]').forEach(function (mesto) {
+      var id = mesto.getAttribute('data-ekran');
+      var tsel = document.getElementById(id);
+      var ekran = tsel && (tsel.classList.contains('k-ekran') ? tsel : tsel.querySelector('.k-ekran'));
+      if (!ekran) { oshibki.push('в карте ссылка на #' + id + ', такого экрана нет'); return; }
+      var sektsiya = tsel.closest('.k-sektsiya');
+      if (sektsiya && sektsiya.id) naideno[sektsiya.id] = true;
+      if (!ekran.offsetWidth) { oshibki.push('экран #' + id + ' скрыт, в карту не подставить'); return; }
+      var k = shirina / ekran.offsetWidth;
+      var kopiya = ekran.cloneNode(true);
+      kopiya.removeAttribute('id');
+      kopiya.querySelectorAll('[id], [name]').forEach(function (el) {
+        el.removeAttribute('id'); el.removeAttribute('name');
+      });
+      kopiya.setAttribute('inert', '');
+      kopiya.setAttribute('aria-hidden', 'true');
+      kopiya.style.transform = 'scale(' + k + ')';
+      var ssylka = document.createElement('a');
+      ssylka.className = 'k-cjm-mini';
+      ssylka.href = '#' + (sektsiya && sektsiya.id ? sektsiya.id : id);
+      /* Шрифт и цвет — как у оригинала, а не как у ячейки карты: иначе мини-экран выглядит иначе. */
+      var otkuda = getComputedStyle(ekran.parentNode);
+      ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'color'].forEach(function (s) {
+        ssylka.style[s] = otkuda[s];
+      });
+      ssylka.style.height = Math.round(ekran.offsetHeight * k) + 'px';
+      ssylka.appendChild(kopiya);
+      mesto.insertBefore(ssylka, mesto.firstChild);
+    });
+    document.querySelectorAll('.k-sektsiya[id]').forEach(function (s) {
+      if (!s.closest('#ne-vybrano') && !naideno[s.id]) oshibki.push('экран #' + s.id + ' не стоит ни на одном этапе');
+    });
+    var itog = document.getElementById('cjm-proverka');
+    if (itog) { itog.hidden = !oshibki.length; itog.textContent = oshibki.join(' · '); }
+  }
+  /* Второй проход — после загрузки шрифтов каталога: с ними меняется высота экрана. */
+  window.addEventListener('load', function () {
+    sobratKartu();
+    if (document.fonts) document.fonts.ready.then(sobratKartu);
+  });
+</script>
+</body>
+</html>

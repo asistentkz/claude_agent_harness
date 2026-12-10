@@ -1,0 +1,40 @@
+schema_version: 1
+harness: agent-harness
+id: club-portal
+name: Портал клуба
+description: Портал клуба с кабинетом участника, панелью показателей и разделом администратора.
+owner:
+  name: Анна
+  contact: anna@example.org
+  backup: { name: Олег, contact: oleg@example.org }
+repo: https://github.com/example/club-portal
+kit: full
+scope: produkt
+backend: { language: go }
+frontend:
+  kind: templates
+  ui_types: [admin, dashboard, client-app]
+  design_system: { id: ah-base, version: 0.1.0 }
+design: { surface: html }
+storage: { type: postgres, country: DE }
+auth: own-accounts
+languages: [ru]
+external:
+  - name: Почтовый сервис
+    purpose: письма с приглашениями
+    data: адрес почты
+customer: { name: Пётр, contact: petr@example.org }
+acceptor: { name: Пётр, contact: petr@example.org, role: председатель клуба }
+hosting: { kind: vps-ssh, acceptance: server }
+hosts:
+  test: https://test.club.example.org
+  prod: https://club.example.org
+privacy:
+  fields: [login, name, phone]
+  purpose: Учёт участников клуба и вход в кабинет.
+  storage_country: DE
+  law: eu
+  retention: until-deletion
+  children_data: false
+qa:
+  login_path: /login

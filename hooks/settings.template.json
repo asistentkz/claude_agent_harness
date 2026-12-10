@@ -1,0 +1,82 @@
+{
+  "$comment": [
+    "Проводка хуков и разрешений харнесса.",
+    "hooks — install.mjs кладёт в ~/.claude/settings.json, подставляя вместо $AGENT_HARNESS_HOME/hooks путь ~/.claude/agent-harness/hooks.",
+    "permissions — НЕ в общие настройки: sync-to-project.mjs дописывает их в .claude/settings.json проекта вместе с allow адаптеров стека.",
+    "allow — команды без окна «разрешить?»: скрипты харнесса, локальный git, тесты. Отправки наружу (git push, ssh, деплой) нет намеренно: её разрешает человек.",
+    "Опасные флаги разрешённых команд (git commit -n, --no-verify, git switch -f, git branch -D) ловит ah-guard: разрешение флаги не ограничивает.",
+    "deny — секреты не читаются даже встроенным инструментом чтения; ah-guard дублирует запрет для оболочки и Grep.",
+    "qa-tochnost разрешён только подкомандой svodka: отметку в журнале точности ставит человек."
+  ],
+  "permissions": {
+    "allow": [
+      "Bash(node .harness/scripts/ah-check.mjs:*)",
+      "Bash(node .harness/scripts/validate-manifest.mjs:*)",
+      "Bash(node .harness/scripts/doctor.mjs:*)",
+      "Bash(node .harness/scripts/status-print.mjs:*)",
+      "Bash(node .harness/scripts/status-mark.mjs:*)",
+      "Bash(node .harness/scripts/run.mjs:*)",
+      "Bash(node .harness/scripts/init-env.mjs:*)",
+      "Bash(node .harness/scripts/test-pairing.mjs:*)",
+      "Bash(node .harness/scripts/ui-lint.mjs:*)",
+      "Bash(node .harness/scripts/l10n-parity.mjs:*)",
+      "Bash(node .harness/scripts/secret-scan.mjs:*)",
+      "Bash(node .harness/scripts/context-pack.mjs:*)",
+      "Bash(node .harness/scripts/run-log.mjs:*)",
+      "Bash(node .harness/scripts/paket-page.mjs:*)",
+      "Bash(node .harness/scripts/check-links.mjs:*)",
+      "Bash(node .harness/scripts/qa-run.mjs:*)",
+      "Bash(node .harness/scripts/qa-report.mjs:*)",
+      "Bash(node .harness/scripts/qa-map.mjs:*)",
+      "Bash(node .harness/scripts/qa-kresty.mjs:*)",
+      "Bash(node .harness/scripts/qa/start-local.mjs:*)",
+      "Bash(node .harness/scripts/qa-tochnost.mjs svodka:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git switch:*)",
+      "Bash(git branch:*)",
+      "Bash(go test:*)",
+      "Bash(go vet:*)",
+      "Bash(go build:*)",
+      "Bash(go run:*)",
+      "Bash(gofmt:*)",
+      "Bash(go tool:*)"
+    ],
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/secrets/**)",
+      "Read(**/*.pem)",
+      "Read(**/*.p12)",
+      "Read(**/*.key)",
+      "Read(**/credentials*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Read|Grep|Bash|PowerShell",
+        "hooks": [{ "type": "command", "command": "node \"$AGENT_HARNESS_HOME/hooks/ah-guard.mjs\"" }]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [{ "type": "command", "command": "node \"$AGENT_HARNESS_HOME/hooks/ah-post-edit-ui-lint.mjs\"" }]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "timeout": 90, "command": "node \"$AGENT_HARNESS_HOME/hooks/ah-stop-check.mjs\"" },
+          { "type": "command", "timeout": 10, "command": "node \"$AGENT_HARNESS_HOME/hooks/ah-stop-prostymi-slovami.mjs\"" },
+          { "type": "command", "timeout": 10, "command": "node \"$AGENT_HARNESS_HOME/hooks/ah-stop-ritorika.mjs\"" }
+        ]
+      }
+    ]
+  }
+}

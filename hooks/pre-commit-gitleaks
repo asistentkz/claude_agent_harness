@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Git-хук pre-commit: не даёт закоммитить секрет.
+# В проект кладёт sync-to-project (шаг 0.3, повтор на 8.4): копия в .git/hooks/pre-commit.
+# Обход через --no-verify блокирует ah-guard. Сработал — убери секрет, а не проверку.
+
+set -uo pipefail
+
+RED=$'\033[31m'; YELLOW=$'\033[33m'; OFF=$'\033[0m'
+
+fail() {
+  printf '\n%sКоммит остановлен: %s%s\n\n' "$RED" "$1" "$OFF"
+  printf 'Что делать:\n'
+  printf '  1. Убери значение из кода. В коде остаётся только имя переменной окружения.\n'
+  printf '  2. Значение — в .env (пишет init-env) или в секреты CI и сервера.\n'
+  printf '  3. Если секрет уже попадал в коммит раньше — его придётся отозвать и выдать заново:\n'
+  printf '     удаления файла недостаточно, история git хранит всё.\n\n'
+  printf 'Правило: .harness/schema/RULES.md#no-secrets-in-code\n\n'
+  exit 1
+}
+
+# Имена без экранирования (quotepath=off) и через NUL: кириллица и пробелы в именах не ломают сравнение.
+# Сравнение без учёта регистра: на Windows и macOS .ENV — тот же .env.
+shopt -s nocasematch
+
+while IFS= read -r -d '' file; do
+  [ -n "$file" ] || continue
+  base="${file##*/}"
+  case "$file" in
+    secrets/*|*/secrets/*) fail "в коммит попал файл из secrets/: $file" ;;
+  esac
+  case "$base" in
+    .env.example) ;;
+    .env|.env.*) fail "в коммит попал $file" ;;
+    credentials*|*.pem|*.p12|*.key|*.keystore|*.jks|service-account*.json)
+      fail "в коммит попал файл с учётными данными: $file"
+      ;;
+  esac
+done < <(git -c core.quotepath=off diff --cached --name-only -z --diff-filter=ACMR)
+
+shopt -u nocasematch
+
+if command -v gitleaks >/dev/null 2>&1; then
+  if ! gitleaks protect --staged --no-banner --redact; then
+    fail 'gitleaks нашёл секрет в изменениях'
+  fi
+  exit 0
+fi
+
+printf '%sgitleaks не установлен — запасной поиск, он грубее.%s\n' "$YELLOW" "$OFF"
+
+ROOT="$(git rev-parse --show-toplevel)"
+if command -v node >/dev/null 2>&1 && [ -f "$ROOT/.harness/scripts/secret-scan.mjs" ]; then
+  (cd "$ROOT" && node .harness/scripts/secret-scan.mjs) || fail 'запасной поиск нашёл похожее на секрет'
+  exit 0
+fi
+
+DIFF="$(git diff --cached -U0)"
+printf '%s' "$DIFF" | grep -qE -- '-----BEGIN [A-Z ]*PRIVATE KEY-----' && fail 'приватный ключ в изменениях'
+printf '%s' "$DIFF" | grep -qE 'AKIA[0-9A-Z]{16}' && fail 'ключ доступа облака в изменениях'
+printf '%s' "$DIFF" | grep -qE 'gh[pousr]_[A-Za-z0-9]{30,}' && fail 'токен GitHub в изменениях'
+printf '%s' "$DIFF" | grep -qE '(password|secret|api[_-]?key|token)[[:space:]]*[:=][[:space:]]*.[^[:space:]$<{]{8,}' \
+  && fail 'похоже на пароль или ключ значением'
+
+exit 0

@@ -1,0 +1,19 @@
+# Паспорт проекта. Правится человеком по слову; проверка — node .harness/scripts/validate-manifest.mjs
+# Описание полей — docs/arch/manifest.md в репозитории харнесса.
+schema_version: 1
+harness: agent-harness
+id: my-service
+name: Мой сервис
+description: Одним абзацем — что делает сервис и для кого.
+owner: { name: Имя Владельца, contact: owner@example.org }
+repo: ""
+kit: mvp
+scope: zadacha
+backend: { language: go }
+frontend: { kind: none }
+storage: { type: none }
+auth: service-token
+languages: [ru]
+customer: { name: Имя Заказчика, contact: customer@example.org }
+acceptor: { name: Имя Заказчика, contact: customer@example.org, role: заказчик }
+hosting: { kind: local-demo, acceptance: local-demo }

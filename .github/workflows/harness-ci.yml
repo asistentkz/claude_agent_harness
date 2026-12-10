@@ -1,0 +1,67 @@
+# Действия закреплены по SHA коммита (комментарий — версия тега); тег можно переставить, SHA — нет.
+name: harness-ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    name: node --test (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: scripts/package-lock.json
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: templates/backend-go/go.mod
+          cache-dependency-path: |
+            templates/backend-go/go.sum
+            templates/backend-go/tools/go.sum
+      - name: PostgreSQL (ubuntu)
+        if: runner.os == 'Linux'
+        run: |
+          sudo systemctl start postgresql.service
+          pg_isready
+      - name: Зависимости скриптов
+        run: npm ci --prefix scripts
+      - name: Тесты харнесса
+        run: node --test
+        env:
+          GOTOOLCHAIN: auto
+
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: shellcheck install.sh
+
+  clean-links-trace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - run: npm ci --prefix scripts
+      - run: node scripts/dev/check-clean.mjs
+      - run: node scripts/check-links.mjs
+      - run: node scripts/dev/trace-check.mjs --public

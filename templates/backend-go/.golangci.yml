@@ -1,0 +1,28 @@
+version: "2"
+
+linters:
+  default: none
+  enable:
+    - errcheck
+    - govet
+    - staticcheck
+    - ineffassign
+    - unused
+    - gosec
+    - bodyclose
+    - misspell
+  exclusions:
+    rules:
+      # Tests read fixed files, open loopback listeners and use fake secrets.
+      - path: _test\.go
+        linters:
+          - gosec
+      # A failed Close in a test changes nothing the test checks.
+      - path: _test\.go
+        linters:
+          - errcheck
+        text: "Error return value of `.*Close` is not checked"
+
+formatters:
+  enable:
+    - gofmt

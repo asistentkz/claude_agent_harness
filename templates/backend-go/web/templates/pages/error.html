@@ -1,0 +1,14 @@
+{{define "title"}}{{with .Data}}{{.Title}}{{else}}Ошибка{{end}}{{end}}
+
+{{define "content"}}
+<main class="card" data-qa="screen_error">
+  {{with .Data}}
+  <h1>{{.Title}}</h1>
+  <p role="alert" data-qa="error_message">{{.Message}}</p>
+  {{with .RequestID}}<p class="hint">Код запроса для обращения: <span data-qa="error_request_id">{{.}}</span></p>{{end}}
+  {{else}}
+  <h1>Ошибка</h1>
+  {{end}}
+  <a href="/" data-qa="error_home">На главную</a>
+</main>
+{{end}}

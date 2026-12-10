@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/asistentkz/agent-harness/schema/project.schema.json",
+  "title": "project.yaml — паспорт проекта харнесса",
+  "description": "Форма манифеста. Перекрёстные правила (E3–E18, W1–W7) исполняет scripts/validate-manifest.mjs; описание — docs/arch/manifest.md.",
+  "x-harness": {
+    "schema_version": 1,
+    "supported": {
+      "backends": ["go"],
+      "frontends": ["none", "templates"],
+      "surfaces": ["html"]
+    },
+    "roadmap": {
+      "backends": { "go": "0.1", "python": "0.2", "php": "0.3" },
+      "frontends": { "none": "0.1", "templates": "0.1", "vite": "0.4" },
+      "surfaces": { "html": "0.1", "figma": "1.0" },
+      "translations": { "templates": "0.2" }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "harness", "id", "name", "description", "owner", "repo", "kit", "scope",
+    "backend", "frontend", "storage", "auth", "languages", "customer", "acceptor", "hosting"
+  ],
+  "properties": {
+    "schema_version": { "type": "integer", "minimum": 1 },
+    "harness": { "const": "agent-harness" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,38}$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "description": { "type": "string", "minLength": 10, "maxLength": 400 },
+    "owner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "contact"],
+      "properties": {
+        "name": { "$ref": "#/$defs/text" },
+        "contact": { "$ref": "#/$defs/text" },
+        "backup": { "$ref": "#/$defs/person" }
+      }
+    },
+    "repo": {
+      "type": "string",
+      "anyOf": [
+        { "const": "" },
+        { "pattern": "^https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/?$" }
+      ]
+    },
+    "kit": { "enum": ["mvp", "full"] },
+    "scope": { "enum": ["zadacha", "produkt"] },
+    "backend": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["language"],
+      "properties": {
+        "language": { "enum": ["go", "python", "php"] }
+      }
+    },
+    "frontend": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["none", "templates", "vite"] },
+        "framework": { "enum": ["react", "vue", "svelte"] },
+        "ui_types": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["admin", "dashboard", "client-app", "landing"] }
+        },
+        "design_system": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "version"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "version": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "design": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["surface"],
+      "properties": {
+        "surface": { "enum": ["html", "figma"] }
+      }
+    },
+    "storage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["none", "postgres"] },
+        "country": { "$ref": "#/$defs/country" }
+      }
+    },
+    "auth": { "enum": ["none", "own-accounts", "service-token"] },
+    "languages": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$" }
+    },
+    "external": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "purpose", "data"],
+        "properties": {
+          "name": { "$ref": "#/$defs/text" },
+          "purpose": { "$ref": "#/$defs/text" },
+          "data": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "customer": { "$ref": "#/$defs/person" },
+    "acceptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "contact", "role"],
+      "properties": {
+        "name": { "$ref": "#/$defs/text" },
+        "contact": { "$ref": "#/$defs/text" },
+        "role": { "$ref": "#/$defs/text" },
+        "self": { "type": "boolean" }
+      }
+    },
+    "hosting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "acceptance"],
+      "properties": {
+        "kind": { "enum": ["vps-ssh", "paas", "shared", "local-demo", "undecided"] },
+        "acceptance": { "enum": ["local-demo", "server"] }
+      }
+    },
+    "hosts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "test": { "type": "string", "minLength": 1 },
+        "prod": { "type": "string", "minLength": 1 }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fields", "purpose", "storage_country", "law", "retention", "children_data"],
+      "properties": {
+        "fields": { "type": "array", "items": { "type": "string" } },
+        "purpose": { "$ref": "#/$defs/text" },
+        "storage_country": { "$ref": "#/$defs/country" },
+        "law": { "enum": ["kz", "ru", "eu", "other", "none"] },
+        "retention": { "$ref": "#/$defs/text" },
+        "children_data": { "type": "boolean" }
+      }
+    },
+    "qa": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sostoyaniya": { "type": "array", "items": { "type": "string" } },
+        "login_path": { "type": "string", "pattern": "^/" }
+      }
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status"],
+        "properties": {
+          "status": { "enum": ["todo", "done", "exempt"] },
+          "note": { "type": "string" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "country": { "type": "string", "pattern": "^[A-Z]{2}$" },
+    "person": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "contact"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "contact": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

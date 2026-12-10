@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "source": "schema/RULES.md",
+  "$comment": "applies_when — выражение над project.yaml (scripts/lib/expr.mjs): по нему validate-manifest решает, какие ключи допустимы в блоке rules (E15). checker — чем правило проверяется; manual — проверяет человек на приёмке.",
+  "rules": [
+    { "id": "manifest-complete", "applies_when": "always", "checker": "validate-manifest", "exempt_allowed": false },
+    { "id": "no-secrets-in-code", "applies_when": "always", "checker": "secret-scan", "exempt_allowed": false },
+    { "id": "env-single-writer", "applies_when": "always", "checker": "ah-guard", "exempt_allowed": false },
+    { "id": "test-coverage", "applies_when": "always", "checker": "test-pairing", "exempt_allowed": false },
+    { "id": "pr-size", "applies_when": "always", "checker": "diff-size", "exempt_allowed": true, "exempt_note": "механическое переименование или генерируемые файлы" },
+    { "id": "audit-clean", "applies_when": "always", "checker": "ah-check:audit", "exempt_allowed": false },
+    { "id": "spec-exists", "applies_when": "always", "checker": "file-exists:docs/SPEC.md", "exempt_allowed": false },
+    { "id": "runbook-exists", "applies_when": "always", "checker": "file-exists:docs/RUNBOOK.md", "exempt_allowed": false },
+    { "id": "privacy-declared", "applies_when": "storage.type != none", "checker": "file-exists:docs/PRIVACY.md", "exempt_allowed": true, "exempt_note": "хранилище есть, но данных о людях в нём нет" },
+    { "id": "schema-documented", "applies_when": "storage.type == postgres", "checker": "file-exists:docs/SCHEMA.md", "exempt_allowed": false },
+    { "id": "migrations-reversible", "applies_when": "storage.type == postgres", "checker": "ah-check --ci", "exempt_allowed": false },
+    { "id": "auth-standard", "applies_when": "auth == own-accounts", "checker": "manual", "exempt_allowed": false },
+    { "id": "service-token", "applies_when": "auth == service-token", "checker": "manual", "exempt_allowed": false },
+    { "id": "https-hosts", "applies_when": "hosting.kind != local-demo && hosting.kind != undecided", "checker": "validate-manifest", "exempt_allowed": false },
+    { "id": "owner-backup", "applies_when": "scope == produkt", "checker": "validate-manifest", "exempt_allowed": true, "exempt_note": "второго человека нет; риск записан в RUNBOOK" },
+    { "id": "e2e-http", "applies_when": "frontend.kind == none", "checker": "manual", "exempt_allowed": false },
+    { "id": "data-qa-labels", "applies_when": "frontend.kind != none", "checker": "ui-lint", "exempt_allowed": false },
+    { "id": "design-tokens", "applies_when": "frontend.kind != none", "checker": "ui-lint", "exempt_allowed": false },
+    { "id": "states-covered", "applies_when": "frontend.kind != none", "checker": "manual", "exempt_allowed": true, "exempt_note": "экран без данных: состояний пусто и ошибка нет" },
+    { "id": "qa-trap-first", "applies_when": "frontend.kind != none", "checker": "qa-run", "exempt_allowed": false },
+    { "id": "l10n-parity", "applies_when": "len(languages) > 1", "checker": "l10n-parity", "exempt_allowed": false }
+  ]
+}

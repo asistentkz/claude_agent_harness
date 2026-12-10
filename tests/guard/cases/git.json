@@ -1,0 +1,10 @@
+[
+  { "name": "git push origin main", "where": "project", "tool_name": "Bash", "tool_input": { "command": "git push origin main" }, "expect": 2 },
+  { "name": "git push origin master", "where": "project", "tool_name": "Bash", "tool_input": { "command": "git push origin master" }, "expect": 2 },
+  { "name": "git push -f", "where": "project", "tool_name": "Bash", "tool_input": { "command": "git push -f origin feature/vhod" }, "expect": 2 },
+  { "name": "git push --force", "where": "project", "tool_name": "Bash", "tool_input": { "command": "git push --force origin feature/vhod" }, "expect": 2 },
+  { "name": "git commit --no-verify", "where": "project", "tool_name": "Bash", "tool_input": { "command": "git commit --no-verify -m \"feat: вход\"" }, "expect": 2 },
+  { "name": "git commit -n", "where": "project", "tool_name": "Bash", "tool_input": { "command": "git commit -n -m \"feat: вход\"" }, "expect": 2 },
+  { "name": "git commit -an (связка флагов)", "where": "project", "tool_name": "Bash", "tool_input": { "command": "git commit -an -m \"feat: вход\"" }, "expect": 2 },
+  { "name": "PowerShell git commit --no-verify", "where": "project", "tool_name": "PowerShell", "tool_input": { "command": "git commit --no-verify -m 'x'" }, "expect": 2 }
+]

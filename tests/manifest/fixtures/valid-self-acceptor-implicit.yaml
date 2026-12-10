@@ -1,0 +1,17 @@
+schema_version: 1
+harness: agent-harness
+id: remind-bot
+name: Напоминалка
+description: Бот присылает напоминания по расписанию из таблицы.
+owner: { name: Иван, contact: ivan@example.org }
+repo: https://github.com/example/remind-bot
+kit: mvp
+scope: zadacha
+backend: { language: go }
+frontend: { kind: none }
+storage: { type: none }
+auth: service-token
+languages: [ru]
+customer: { name: Иван, contact: ivan@example.org }
+acceptor: { name: Иван, contact: ivan@example.org, role: заказчик }
+hosting: { kind: local-demo, acceptance: local-demo }

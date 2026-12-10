@@ -1,0 +1,27 @@
+schema_version: 1
+harness: agent-harness
+id: orders-api
+name: Заказы партнёров
+description: Служебный API принимает заказы от партнёров и хранит их в базе.
+owner: { name: Анна, contact: anna@example.org }
+repo: https://github.com/example/orders-api
+kit: mvp
+scope: zadacha
+backend: { language: go }
+frontend: { kind: none }
+storage: { type: postgres, country: DE }
+auth: service-token
+languages: [ru]
+customer: { name: Пётр, contact: petr@example.org }
+acceptor: { name: Пётр, contact: petr@example.org, role: заказчик }
+hosting: { kind: vps-ssh, acceptance: server }
+hosts:
+  test: https://test.orders.example.org
+  prod: https://orders.example.org
+privacy:
+  fields: [phone, address]
+  purpose: Доставка заказов партнёров.
+  storage_country: DE
+  law: eu
+  retention: 1y
+  children_data: false

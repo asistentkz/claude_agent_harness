@@ -1,0 +1,35 @@
+# Секреты — первое, что проверяет ah-check. Эти строки не удалять.
+.env
+.env.*
+!.env.example
+credentials*
+*.pem
+*.p12
+*.key
+*.keystore
+*.jks
+service-account*.json
+secrets/
+
+# Харнесс: зависимости копии и пакет контекста
+.harness/scripts/node_modules/
+.harness-pack/
+
+# Сборка
+bin/
+backend/bin/
+backend/.cache/
+dist/
+coverage/
+
+# Go
+vendor/
+
+# Прогоны QA: снимки и вердикты не коммитятся; сценарии qa/scenarios/ — коммитятся
+qa/runs/
+
+# Системное и редакторы
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/settings.json

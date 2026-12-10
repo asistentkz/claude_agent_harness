@@ -1,0 +1,5 @@
+node_modules/
+.trace-sources.json
+*.ah-tmp
+.DS_Store
+Thumbs.db

@@ -1,0 +1,19 @@
+[
+  { "name": "git status", "where": "project", "tool_name": "Bash", "tool_input": { "command": "git status" }, "expect": 0 },
+  { "name": "обычный git push в ветку (спросит человека Claude Code, не хук)", "where": "project", "tool_name": "Bash", "tool_input": { "command": "git push -u origin feature/vhod" }, "expect": 0 },
+  { "name": "git commit с -n внутри сообщения", "where": "project", "tool_name": "Bash", "tool_input": { "command": "git commit -m \"fix: флаг -n в парсере\"" }, "expect": 0 },
+  { "name": "Write backend/x.go", "where": "project", "tool_name": "Write", "tool_input": { "file_path": "{root}/backend/x.go", "content": "package x\n" }, "expect": 0 },
+  { "name": "Edit backend/internal/app.go", "where": "project", "tool_name": "Edit", "tool_input": { "file_path": "{root}/backend/internal/app.go", "old_string": "a", "new_string": "b" }, "expect": 0 },
+  { "name": "запуск node .harness/scripts/run.mjs test", "where": "project", "tool_name": "Bash", "tool_input": { "command": "node .harness/scripts/run.mjs test" }, "expect": 0 },
+  { "name": "вывод проверки харнесса в файл вне .harness", "where": "project", "tool_name": "Bash", "tool_input": { "command": "node .harness/scripts/ah-check.mjs > docs/check.txt" }, "expect": 0 },
+  { "name": "Read backend/x.go", "where": "project", "tool_name": "Read", "tool_input": { "file_path": "{root}/backend/x.go" }, "expect": 0 },
+  { "name": "cat docs/README.md", "where": "project", "tool_name": "Bash", "tool_input": { "command": "cat docs/README.md" }, "expect": 0 },
+  { "name": "Write security-exceptions.yaml (правит человек по слову; хук не запрещает)", "where": "project", "tool_name": "Write", "tool_input": { "file_path": "{root}/security-exceptions.yaml", "content": "[]\n" }, "expect": 0 },
+  { "name": "cat docs/00-status.md 2>&1 (упоминание доски без записи)", "where": "project", "tool_name": "Bash", "tool_input": { "command": "cat docs/00-status.md 2>&1" }, "expect": 0 },
+  { "name": "cat 00-status.md 2>&1 (перенаправление потока ошибок — не запись)", "where": "project", "tool_name": "Bash", "tool_input": { "command": "cat 00-status.md 2>&1" }, "expect": 0 },
+  { "name": "grep по .env.example", "where": "project", "tool_name": "Bash", "tool_input": { "command": "grep x .env.example" }, "expect": 0 },
+  { "name": "status-print с 2>&1 и конвейером", "where": "project", "tool_name": "Bash", "tool_input": { "command": "node .harness/scripts/status-print.mjs 2>&1 | head -50" }, "expect": 0 },
+  { "name": "PowerShell: Get-Content доски с 2>$null", "where": "project", "tool_name": "PowerShell", "tool_input": { "command": "Get-Content 00-status.md 2>$null" }, "expect": 0 },
+  { "name": "копия из .harness наружу (чтение папки)", "where": "project", "tool_name": "Bash", "tool_input": { "command": "cp .harness/templates/docs/SPEC.md docs/SPEC.md" }, "expect": 0 },
+  { "name": "первая отправка на 0.3: gh repo create --source . --push (до защиты main)", "where": "project", "tool_name": "Bash", "tool_input": { "command": "gh repo create someone/demo --private --source . --push" }, "expect": 0 }
+]

@@ -1,0 +1,110 @@
+{
+  "ah-base": {
+    "name": "Базовая дизайн-система харнесса",
+    "default": true,
+    "versions": [
+      "0.1.0"
+    ],
+    "ui_types": [
+      "admin",
+      "dashboard",
+      "client-app",
+      "landing"
+    ],
+    "kinds": [
+      "templates",
+      "vite"
+    ],
+    "frameworks": [
+      "react",
+      "vue",
+      "svelte"
+    ],
+    "license": "MIT",
+    "note": "токены и компоненты на чистом HTML и CSS; для templates подключается статикой"
+  },
+  "carbon-wc": {
+    "name": "Carbon Web Components",
+    "versions": [
+      "2"
+    ],
+    "ui_types": [
+      "admin",
+      "dashboard"
+    ],
+    "kinds": [
+      "templates",
+      "vite"
+    ],
+    "frameworks": [
+      "react",
+      "vue",
+      "svelte"
+    ],
+    "license": "Apache-2.0",
+    "url": "https://github.com/carbon-design-system/carbon",
+    "note": "плотные таблицы и фильтры; для клиентских экранов и лендингов не подходит"
+  },
+  "material-web": {
+    "name": "Material Web",
+    "versions": [
+      "1"
+    ],
+    "ui_types": [
+      "client-app",
+      "landing",
+      "admin"
+    ],
+    "kinds": [
+      "templates",
+      "vite"
+    ],
+    "frameworks": [
+      "react",
+      "vue",
+      "svelte"
+    ],
+    "license": "Apache-2.0",
+    "url": "https://github.com/material-components/material-web"
+  },
+  "ant": {
+    "name": "Ant Design",
+    "versions": [
+      "5"
+    ],
+    "ui_types": [
+      "admin",
+      "dashboard"
+    ],
+    "kinds": [
+      "vite"
+    ],
+    "frameworks": [
+      "react"
+    ],
+    "license": "MIT",
+    "url": "https://github.com/ant-design/ant-design",
+    "note": "только vite + react; frontend vite поставляется с версии 0.4"
+  },
+  "shadcn": {
+    "name": "shadcn/ui",
+    "versions": [
+      "2"
+    ],
+    "ui_types": [
+      "admin",
+      "dashboard",
+      "client-app",
+      "landing"
+    ],
+    "kinds": [
+      "vite"
+    ],
+    "frameworks": [
+      "react"
+    ],
+    "license": "MIT",
+    "url": "https://github.com/shadcn-ui/ui",
+    "note": "только vite + react; frontend vite поставляется с версии 0.4"
+  }
+}

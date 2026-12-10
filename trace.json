@@ -1,0 +1,1284 @@
+{
+  "version": "0.1.0",
+  "sources": {
+    "K": "кит вайбкодера предыдущего проекта, 0.17.1",
+    "D": "конвейер дизайна",
+    "C": "общий конфиг Claude Code",
+    "S": "Superpowers (MIT, см. NOTICE)"
+  },
+  "normalize": [],
+  "files": {
+    ".gitattributes": {
+      "mode": "new"
+    },
+    ".github/workflows/harness-ci.yml": {
+      "mode": "new"
+    },
+    ".gitignore": {
+      "mode": "new"
+    },
+    "AGENTS.md": {
+      "mode": "adapted",
+      "from": "K:AGENTS.md"
+    },
+    "CHANGELOG.md": {
+      "mode": "new"
+    },
+    "CLAUDE.md": {
+      "mode": "adapted",
+      "from": "K:CLAUDE.md"
+    },
+    "INSTRUKCIYA.md": {
+      "mode": "adapted",
+      "from": "K:INSTRUKCIYA.md"
+    },
+    "KIT_VERSION": {
+      "mode": "new"
+    },
+    "LICENSE": {
+      "mode": "new"
+    },
+    "MODELS.md": {
+      "mode": "adapted",
+      "from": "K:MODELS.md"
+    },
+    "NOTICE": {
+      "mode": "new"
+    },
+    "README.md": {
+      "mode": "adapted",
+      "from": "K:README.md"
+    },
+    "TRACE.md": {
+      "mode": "new"
+    },
+    "USTANOVKA.md": {
+      "mode": "adapted",
+      "from": "K:USTANOVKA.md"
+    },
+    "agents/ah-design-verifier.md": {
+      "mode": "adapted",
+      "from": "D:agents/dp-verifier.md"
+    },
+    "agents/ah-qa-judge.md": {
+      "mode": "adapted",
+      "from": "K:agents/qa-judge.md"
+    },
+    "agents/ah-qa-scenarist.md": {
+      "mode": "adapted",
+      "from": "K:agents/qa-scenarist.md"
+    },
+    "agents/ah-qa-second-judge.md": {
+      "mode": "adapted",
+      "from": "K:agents/qa-second-judge.md"
+    },
+    "agents/ah-reviewer.md": {
+      "mode": "adapted",
+      "from": "K:agents/vc-reviewer.md"
+    },
+    "agents/ah-scout.md": {
+      "mode": "adapted",
+      "from": [
+        "D:agents/dp-scout.md",
+        "K:agents/docs-scout.md"
+      ]
+    },
+    "agents/ah-security.md": {
+      "mode": "adapted",
+      "from": "K:agents/vc-security.md"
+    },
+    "agents/ah-verifier.md": {
+      "mode": "adapted",
+      "from": "K:agents/vc-verifier.md"
+    },
+    "design/reference/figma-grabli.md": {
+      "mode": "adapted",
+      "from": "D:reference/figma-grabli.md"
+    },
+    "design/reference/raskladka.md": {
+      "mode": "adapted",
+      "from": "D:reference/raskladka.md"
+    },
+    "design/rules/README.md": {
+      "mode": "adapted",
+      "from": "D:rules/README.md"
+    },
+    "design/rules/admin.md": {
+      "mode": "adapted",
+      "from": "D:rules/admin.md"
+    },
+    "design/rules/base.md": {
+      "mode": "adapted",
+      "from": "D:rules/base.md"
+    },
+    "design/rules/client-app.md": {
+      "mode": "adapted",
+      "from": "D:rules/client-app.md"
+    },
+    "design/rules/dashboard.md": {
+      "mode": "adapted",
+      "from": "D:rules/dashboard.md"
+    },
+    "design/rules/landing.md": {
+      "mode": "adapted",
+      "from": "D:rules/landing.md"
+    },
+    "docs/arch/README.md": {
+      "mode": "new"
+    },
+    "docs/arch/acceptance.md": {
+      "mode": "new"
+    },
+    "docs/arch/artifacts.md": {
+      "mode": "new"
+    },
+    "docs/arch/board.md": {
+      "mode": "new"
+    },
+    "docs/arch/installer.md": {
+      "mode": "new"
+    },
+    "docs/arch/manifest.md": {
+      "mode": "new"
+    },
+    "docs/arch/names.md": {
+      "mode": "new"
+    },
+    "docs/arch/parity.md": {
+      "mode": "new"
+    },
+    "docs/arch/qa.md": {
+      "mode": "new"
+    },
+    "docs/arch/stack-adapter.md": {
+      "mode": "new"
+    },
+    "docs/arch/testing.md": {
+      "mode": "new"
+    },
+    "guides/README.md": {
+      "mode": "adapted",
+      "from": "K:standards/README.md"
+    },
+    "guides/auth.md": {
+      "mode": "new"
+    },
+    "guides/backend/architecture.md": {
+      "mode": "new"
+    },
+    "guides/backend/errors.md": {
+      "mode": "new"
+    },
+    "guides/backend/http-handlers.md": {
+      "mode": "new"
+    },
+    "guides/backend/sql.md": {
+      "mode": "new"
+    },
+    "guides/own-db.md": {
+      "mode": "adapted",
+      "from": "K:standards/own-db.md"
+    },
+    "guides/profiles/go.md": {
+      "mode": "new"
+    },
+    "hooks/ah-guard.mjs": {
+      "mode": "adapted",
+      "from": "K:hooks/pre-tool-use-guard.mjs"
+    },
+    "hooks/ah-post-edit-ui-lint.mjs": {
+      "mode": "adapted",
+      "from": "K:hooks/post-edit-token-lint.mjs"
+    },
+    "hooks/ah-stop-check.mjs": {
+      "mode": "adapted",
+      "from": "K:hooks/stop-vc-check.mjs"
+    },
+    "hooks/ah-stop-prostymi-slovami.mjs": {
+      "mode": "adapted",
+      "from": "K:hooks/stop-prostymi-slovami.mjs"
+    },
+    "hooks/ah-stop-ritorika.mjs": {
+      "mode": "adapted",
+      "from": "K:hooks/stop-ritorika.mjs"
+    },
+    "hooks/pre-commit-gitleaks": {
+      "mode": "adapted",
+      "from": "K:hooks/pre-commit-gitleaks"
+    },
+    "hooks/settings.template.json": {
+      "mode": "adapted",
+      "from": "K:hooks/settings.json"
+    },
+    "install.ps1": {
+      "mode": "adapted",
+      "from": "K:install.ps1"
+    },
+    "install.sh": {
+      "mode": "adapted",
+      "from": "K:install.sh"
+    },
+    "mvp/CLAUDE.md": {
+      "mode": "adapted",
+      "from": "K:mvp/CLAUDE.md"
+    },
+    "mvp/PEREHOD.md": {
+      "mode": "adapted",
+      "from": "K:mvp/PEREHOD.md"
+    },
+    "mvp/README.md": {
+      "mode": "adapted",
+      "from": "K:mvp/README.md"
+    },
+    "mvp/process/00-flow.md": {
+      "mode": "adapted",
+      "from": "K:mvp/process/00-flow.md"
+    },
+    "mvp/process/13-prep.md": {
+      "mode": "adapted",
+      "from": "K:mvp/process/13-prep.md"
+    },
+    "mvp/process/k-zhivym.md": {
+      "mode": "adapted",
+      "from": "K:mvp/process/k-zhivym.md"
+    },
+    "output-styles/ah-prostymi-slovami.md": {
+      "mode": "adapted",
+      "from": "K:output-styles/prostymi-slovami.md"
+    },
+    "package.json": {
+      "mode": "new"
+    },
+    "process/00-flow.md": {
+      "mode": "adapted",
+      "from": "K:process/00-flow.md"
+    },
+    "process/01-start.md": {
+      "mode": "adapted",
+      "from": "K:process/01-start.md"
+    },
+    "process/02-brief.md": {
+      "mode": "adapted",
+      "from": "K:process/02-brief.md"
+    },
+    "process/03-design.md": {
+      "mode": "adapted",
+      "from": "K:process/03-design.md"
+    },
+    "process/04-tz.md": {
+      "mode": "adapted",
+      "from": "K:process/04-tz.md"
+    },
+    "process/05-task.md": {
+      "mode": "adapted",
+      "from": "K:process/05-task.md"
+    },
+    "process/06-qa-pervyy-raz.md": {
+      "mode": "adapted",
+      "from": "K:process/06-qa-pervyy-raz.md"
+    },
+    "process/06-qa.md": {
+      "mode": "adapted",
+      "from": "K:process/06-qa.md"
+    },
+    "process/07-handoff.md": {
+      "mode": "adapted",
+      "from": "K:process/07-handoff.md"
+    },
+    "process/08-lifecycle.md": {
+      "mode": "adapted",
+      "from": "K:process/08-lifecycle.md"
+    },
+    "process/09-server.md": {
+      "mode": "adapted",
+      "from": "K:process/09-server.md"
+    },
+    "process/10-build.md": {
+      "mode": "adapted",
+      "from": "K:process/10-build.md"
+    },
+    "process/11-sekrety.md": {
+      "mode": "adapted",
+      "from": "K:process/11-sekrety.md"
+    },
+    "process/13-prep.md": {
+      "mode": "adapted",
+      "from": "K:process/13-prep.md"
+    },
+    "process/escalation.md": {
+      "mode": "adapted",
+      "from": "K:process/escalation.md"
+    },
+    "process/priyomka.md": {
+      "mode": "adapted",
+      "from": "K:process/priyomka.md"
+    },
+    "process/status-board.md": {
+      "mode": "adapted",
+      "from": "K:process/status-board.md"
+    },
+    "rules/delivery.md": {
+      "mode": "adapted",
+      "from": "K:rules/delivery.md"
+    },
+    "rules/privacy.md": {
+      "mode": "adapted",
+      "from": "K:rules/privacy.md"
+    },
+    "rules/process.md": {
+      "mode": "adapted",
+      "from": "K:rules/process.md"
+    },
+    "rules/security.md": {
+      "mode": "adapted",
+      "from": "K:rules/security.md"
+    },
+    "schema/RULES.md": {
+      "mode": "adapted",
+      "from": "K:contracts/RULES.md"
+    },
+    "schema/artifacts.json": {
+      "mode": "new"
+    },
+    "schema/design-systems.json": {
+      "mode": "new"
+    },
+    "schema/project.schema.json": {
+      "mode": "new"
+    },
+    "schema/rules-index.json": {
+      "mode": "adapted",
+      "from": "K:contracts/rules-index.json"
+    },
+    "schema/security-exceptions.schema.json": {
+      "mode": "new"
+    },
+    "scripts/ah-check.mjs": {
+      "mode": "adapted",
+      "from": "K:scripts/vc-check.mjs"
+    },
+    "scripts/check-links.mjs": {
+      "mode": "adapted",
+      "from": "K:scripts/check-links.mjs"
+    },
+    "scripts/check/audit.mjs": {
+      "mode": "new"
+    },
+    "scripts/check/steps.mjs": {
+      "mode": "new"
+    },
+    "scripts/context-pack.mjs": {
+      "mode": "adapted",
+      "from": "K:scripts/context-pack.mjs"
+    },
+    "scripts/dev/check-clean.mjs": {
+      "mode": "new"
+    },
+    "scripts/dev/port.mjs": {
+      "mode": "new"
+    },
+    "scripts/dev/trace-check.mjs": {
+      "mode": "new"
+    },
+    "scripts/dev/trace-gen.mjs": {
+      "mode": "new"
+    },
+    "scripts/doctor.mjs": {
+      "mode": "adapted",
+      "from": "K:scripts/doctor.mjs"
+    },
+    "scripts/init-env.mjs": {
+      "mode": "adapted",
+      "from": "K:scripts/init-db-secret.mjs"
+    },
+    "scripts/install.mjs": {
+      "mode": "new"
+    },
+    "scripts/l10n-parity.mjs": {
+      "mode": "adapted",
+      "from": "K:scripts/l10n-parity.mjs"
+    },
+    "scripts/lib/artifacts.mjs": {
+      "mode": "new"
+    },
+    "scripts/lib/board.mjs": {
+      "mode": "new"
+    },
+    "scripts/lib/cli.mjs": {
+      "mode": "new"
+    },
+    "scripts/lib/deps.mjs": {
+      "mode": "adapted",
+      "from": "K:scripts/lib.mjs"
+    },
+    "scripts/lib/diff.mjs": {
+      "mode": "adapted",
+      "from": "K:scripts/lib.mjs"
+    },
+    "scripts/lib/exec.mjs": {
+      "mode": "new"
+    },
+    "scripts/lib/expr.mjs": {
+      "mode": "new"
+    },
+    "scripts/lib/fsx.mjs": {
+      "mode": "adapted",
+      "from": "K:scripts/lib.mjs"
+    },
+    "scripts/lib/git.mjs": {
+      "mode": "adapted",
+      "from": "K:scripts/lib.mjs"
+    },
+    "scripts/lib/glob.mjs": {
+      "mode": "new"
+    },
+    "scripts/lib/manifest-migrations.mjs": {
+      "mode": "new"
+    },
+    "scripts/lib/manifest.mjs": {
+      "mode": "new"
+    },
+    "scripts/lib/project.mjs": {
+      "mode": "adapted",
+      "from": "K:scripts/lib.mjs"
+    },
+    "scripts/lib/repo-files.mjs": {
+      "mode": "new"
+    },
+    "scripts/lib/report.mjs": {
+      "mode": "adapted",
+      "from": "K:scripts/lib.mjs"
+    },
+    "scripts/lib/trace.mjs": {
+      "mode": "new"
+    },
+    "scripts/package-lock.json": {
+      "mode": "new"
+    },
+    "scripts/package.json": {
+      "mode": "adapted",
+      "from": "K:scripts/package.json"
+    },
+    "scripts/paket-page.mjs": {
+      "mode": "adapted",
+      "from": "K:scripts/brief-page.mjs"
+    },
+    "scripts/qa-kresty.mjs": {
+      "mode": "adapted",
+      "from": "K:scripts/qa-kresty.mjs"
+    },
+    "scripts/qa-map.mjs": {
+      "mode": "adapted",
+      "from": "K:scripts/qa-map.mjs"
+    },
+    "scripts/qa-report.mjs": {
+      "mode": "adapted",
+      "from": "K:scripts/qa-report.mjs"
+    },
+    "scripts/qa-run.mjs": {
+      "mode": "adapted",
+      "from": "K:scripts/qa-run.mjs"
+    },
+    "scripts/qa-tochnost.mjs": {
+      "mode": "adapted",
+      "from": "K:scripts/qa-tochnost.mjs"
+    },
+    "scripts/qa/context.mjs": {
+      "mode": "new"
+    },
+    "scripts/qa/driver.mjs": {
+      "mode": "adapted",
+      "from": "K:scripts/qa/driver.mjs"
+    },
+    "scripts/qa/invariants.mjs": {
+      "mode": "adapted",
+      "from": "K:scripts/qa/invariants.mjs"
+    },
+    "scripts/qa/login.mjs": {
+      "mode": "new"
+    },
+    "scripts/qa/plan-check.mjs": {
+      "mode": "adapted",
+      "from": "K:scripts/qa/plan-check.mjs"
+    },
+    "scripts/qa/poisk.mjs": {
+      "mode": "as-is",
+      "from": "K:scripts/qa/poisk.mjs"
+    },
+    "scripts/qa/start-local.mjs": {
+      "mode": "new"
+    },
+    "scripts/run-log.mjs": {
+      "mode": "adapted",
+      "from": "K:scripts/run-log.mjs"
+    },
+    "scripts/run.mjs": {
+      "mode": "new"
+    },
+    "scripts/secret-scan.mjs": {
+      "mode": "adapted",
+      "from": "K:scripts/secret-scan.mjs"
+    },
+    "scripts/setup/fresh-env.mjs": {
+      "mode": "new"
+    },
+    "scripts/setup/pg-install.mjs": {
+      "mode": "new"
+    },
+    "scripts/stacks/go.mjs": {
+      "mode": "new"
+    },
+    "scripts/stacks/index.mjs": {
+      "mode": "new"
+    },
+    "scripts/stacks/templates.mjs": {
+      "mode": "new"
+    },
+    "scripts/status-mark.mjs": {
+      "mode": "new"
+    },
+    "scripts/status-print.mjs": {
+      "mode": "adapted",
+      "from": "K:scripts/status-print.mjs"
+    },
+    "scripts/sync-to-project.mjs": {
+      "mode": "adapted",
+      "from": "K:scripts/sync-to-project.mjs"
+    },
+    "scripts/test-pairing.mjs": {
+      "mode": "adapted",
+      "from": "K:scripts/test-pairing.mjs"
+    },
+    "scripts/ui-lint.mjs": {
+      "mode": "adapted",
+      "from": "K:scripts/token-lint.mjs"
+    },
+    "scripts/validate-manifest.mjs": {
+      "mode": "adapted",
+      "from": "K:scripts/validate-manifest.mjs"
+    },
+    "skills/ah-brief/SKILL.md": {
+      "mode": "adapted",
+      "from": [
+        "K:skills/vc-brief/SKILL.md",
+        "D:skills/dp-brief/SKILL.md"
+      ]
+    },
+    "skills/ah-build/SKILL.md": {
+      "mode": "adapted",
+      "from": "K:skills/vc-build/SKILL.md"
+    },
+    "skills/ah-catalog/SKILL.md": {
+      "mode": "adapted",
+      "from": "D:skills/dp-catalog/SKILL.md"
+    },
+    "skills/ah-check/SKILL.md": {
+      "mode": "adapted",
+      "from": "K:skills/vc-check/SKILL.md"
+    },
+    "skills/ah-code-optimizer/SKILL.md": {
+      "mode": "adapted",
+      "from": "K:skills/vc-code-optimizer/SKILL.md"
+    },
+    "skills/ah-code-optimizer/references/antipatterns.md": {
+      "mode": "adapted",
+      "from": "K:skills/vc-code-optimizer/references/antipatterns.md"
+    },
+    "skills/ah-code-optimizer/references/go.md": {
+      "mode": "adapted",
+      "from": "K:skills/vc-code-optimizer/references/go.md"
+    },
+    "skills/ah-code-optimizer/references/measurement.md": {
+      "mode": "adapted",
+      "from": "K:skills/vc-code-optimizer/references/measurement.md"
+    },
+    "skills/ah-code-optimizer/references/method.md": {
+      "mode": "adapted",
+      "from": "K:skills/vc-code-optimizer/references/method.md"
+    },
+    "skills/ah-code-optimizer/references/node.md": {
+      "mode": "adapted",
+      "from": "K:skills/vc-code-optimizer/references/node.md"
+    },
+    "skills/ah-code-optimizer/references/other.md": {
+      "mode": "adapted",
+      "from": "K:skills/vc-code-optimizer/references/other.md"
+    },
+    "skills/ah-code-optimizer/references/php.md": {
+      "mode": "adapted",
+      "from": "K:skills/vc-code-optimizer/references/php.md"
+    },
+    "skills/ah-code-optimizer/references/python.md": {
+      "mode": "adapted",
+      "from": "K:skills/vc-code-optimizer/references/python.md"
+    },
+    "skills/ah-db-optimizer/SKILL.md": {
+      "mode": "adapted",
+      "from": "K:skills/vc-db-optimizer/SKILL.md"
+    },
+    "skills/ah-db-optimizer/references/mysql.md": {
+      "mode": "adapted",
+      "from": "K:skills/vc-db-optimizer/references/mysql.md"
+    },
+    "skills/ah-db-optimizer/references/other-dbms.md": {
+      "mode": "adapted",
+      "from": "K:skills/vc-db-optimizer/references/other-dbms.md"
+    },
+    "skills/ah-db-optimizer/references/postgres.md": {
+      "mode": "adapted",
+      "from": "K:skills/vc-db-optimizer/references/postgres.md"
+    },
+    "skills/ah-db-optimizer/references/safety.md": {
+      "mode": "adapted",
+      "from": "K:skills/vc-db-optimizer/references/safety.md"
+    },
+    "skills/ah-db-optimizer/references/sql-antipatterns.md": {
+      "mode": "adapted",
+      "from": "K:skills/vc-db-optimizer/references/sql-antipatterns.md"
+    },
+    "skills/ah-db-optimizer/references/sqlite.md": {
+      "mode": "adapted",
+      "from": "K:skills/vc-db-optimizer/references/sqlite.md"
+    },
+    "skills/ah-db-optimizer/references/universal.md": {
+      "mode": "adapted",
+      "from": "K:skills/vc-db-optimizer/references/universal.md"
+    },
+    "skills/ah-design-handoff/SKILL.md": {
+      "mode": "adapted",
+      "from": "D:skills/dp-handoff/SKILL.md"
+    },
+    "skills/ah-design-verify/SKILL.md": {
+      "mode": "adapted",
+      "from": "D:skills/dp-verify/SKILL.md"
+    },
+    "skills/ah-doctor/SKILL.md": {
+      "mode": "adapted",
+      "from": "K:skills/vc-doctor/SKILL.md"
+    },
+    "skills/ah-draw/SKILL.md": {
+      "mode": "adapted",
+      "from": [
+        "D:skills/dp-draw/SKILL.md",
+        "K:skills/vc-draw/SKILL.md"
+      ]
+    },
+    "skills/ah-figma/SKILL.md": {
+      "mode": "adapted",
+      "from": [
+        "D:skills/dp-figma/SKILL.md",
+        "K:skills/vc-figma/SKILL.md"
+      ]
+    },
+    "skills/ah-flow/SKILL.md": {
+      "mode": "adapted",
+      "from": [
+        "K:skills/vc-flow/SKILL.md",
+        "D:skills/dp-flow/SKILL.md"
+      ]
+    },
+    "skills/ah-handoff/SKILL.md": {
+      "mode": "adapted",
+      "from": "K:skills/vc-handoff/SKILL.md"
+    },
+    "skills/ah-prep/SKILL.md": {
+      "mode": "adapted",
+      "from": "K:skills/vc-prep/SKILL.md"
+    },
+    "skills/ah-push/SKILL.md": {
+      "mode": "adapted",
+      "from": "K:skills/vc-push/SKILL.md"
+    },
+    "skills/ah-qa/SKILL.md": {
+      "mode": "adapted",
+      "from": "K:skills/vc-qa/SKILL.md"
+    },
+    "skills/ah-receiving-code-review/SKILL.md": {
+      "mode": "adapted",
+      "from": "S:skills/receiving-code-review/SKILL.md"
+    },
+    "skills/ah-repo/SKILL.md": {
+      "mode": "adapted",
+      "from": "K:skills/vc-repo/SKILL.md"
+    },
+    "skills/ah-server/SKILL.md": {
+      "mode": "adapted",
+      "from": "K:skills/vc-server/SKILL.md"
+    },
+    "skills/ah-spec/SKILL.md": {
+      "mode": "adapted",
+      "from": [
+        "D:skills/dp-spec/SKILL.md",
+        "K:skills/vc-spec/SKILL.md"
+      ]
+    },
+    "skills/ah-start/SKILL.md": {
+      "mode": "adapted",
+      "from": "K:skills/vc-start/SKILL.md"
+    },
+    "skills/ah-systematic-debugging/SKILL.md": {
+      "mode": "adapted",
+      "from": "S:skills/systematic-debugging/SKILL.md"
+    },
+    "skills/ah-task/SKILL.md": {
+      "mode": "adapted",
+      "from": "K:skills/vc-task/SKILL.md"
+    },
+    "skills/ah-tz/SKILL.md": {
+      "mode": "adapted",
+      "from": "K:skills/vc-tz/SKILL.md"
+    },
+    "skills/ah-verification-before-completion/SKILL.md": {
+      "mode": "adapted",
+      "from": "S:skills/verification-before-completion/SKILL.md"
+    },
+    "templates/backend-go/.env.example": {
+      "mode": "adapted",
+      "from": "K:templates/project/backend/.env.example"
+    },
+    "templates/backend-go/.golangci.yml": {
+      "mode": "new"
+    },
+    "templates/backend-go/Dockerfile": {
+      "mode": "adapted",
+      "from": "K:templates/project/backend/Dockerfile"
+    },
+    "templates/backend-go/README.md": {
+      "mode": "adapted",
+      "from": "K:templates/project/backend/README.md"
+    },
+    "templates/backend-go/cmd/server/main.go": {
+      "mode": "adapted",
+      "from": "K:templates/project/backend/cmd/server/main.go"
+    },
+    "templates/backend-go/cmd/server/main_test.go": {
+      "mode": "adapted",
+      "from": "K:templates/project/backend/cmd/server/main_test.go"
+    },
+    "templates/backend-go/go.mod": {
+      "mode": "adapted",
+      "from": "K:templates/project/backend/go.mod"
+    },
+    "templates/backend-go/go.sum": {
+      "mode": "adapted",
+      "from": "K:templates/project/backend/go.sum"
+    },
+    "templates/backend-go/internal/auth/auth.go": {
+      "mode": "new"
+    },
+    "templates/backend-go/internal/auth/authtest/authtest.go": {
+      "mode": "new"
+    },
+    "templates/backend-go/internal/auth/authtest/authtest_test.go": {
+      "mode": "new"
+    },
+    "templates/backend-go/internal/auth/hash.go": {
+      "mode": "new"
+    },
+    "templates/backend-go/internal/auth/hash_test.go": {
+      "mode": "new"
+    },
+    "templates/backend-go/internal/auth/http.go": {
+      "mode": "new"
+    },
+    "templates/backend-go/internal/auth/http_test.go": {
+      "mode": "new"
+    },
+    "templates/backend-go/internal/auth/passwords.go": {
+      "mode": "new"
+    },
+    "templates/backend-go/internal/auth/pgstore.go": {
+      "mode": "new"
+    },
+    "templates/backend-go/internal/auth/pgstore_test.go": {
+      "mode": "new"
+    },
+    "templates/backend-go/internal/auth/service.go": {
+      "mode": "new"
+    },
+    "templates/backend-go/internal/auth/service_test.go": {
+      "mode": "new"
+    },
+    "templates/backend-go/internal/background/background.go": {
+      "mode": "adapted",
+      "from": "K:templates/project/backend/internal/background/background.go"
+    },
+    "templates/backend-go/internal/background/background_test.go": {
+      "mode": "adapted",
+      "from": "K:templates/project/backend/internal/background/background_test.go"
+    },
+    "templates/backend-go/internal/config/config.go": {
+      "mode": "adapted",
+      "from": "K:templates/project/backend/internal/config/config.go"
+    },
+    "templates/backend-go/internal/config/config_test.go": {
+      "mode": "adapted",
+      "from": "K:templates/project/backend/internal/config/config_test.go"
+    },
+    "templates/backend-go/internal/config/envfile.go": {
+      "mode": "adapted",
+      "from": "K:templates/project/backend/internal/config/envfile.go"
+    },
+    "templates/backend-go/internal/db/db.go": {
+      "mode": "adapted",
+      "from": "K:templates/project/backend/internal/db/db.go"
+    },
+    "templates/backend-go/internal/db/db_test.go": {
+      "mode": "adapted",
+      "from": "K:templates/project/backend/internal/db/db_test.go"
+    },
+    "templates/backend-go/internal/httpx/health.go": {
+      "mode": "adapted",
+      "from": "K:templates/project/backend/internal/httpx/health.go"
+    },
+    "templates/backend-go/internal/httpx/httpx_test.go": {
+      "mode": "adapted",
+      "from": "K:templates/project/backend/internal/httpx/httpx_test.go"
+    },
+    "templates/backend-go/internal/httpx/metrics.go": {
+      "mode": "adapted",
+      "from": "K:templates/project/backend/internal/httpx/metrics.go"
+    },
+    "templates/backend-go/internal/httpx/middleware.go": {
+      "mode": "adapted",
+      "from": "K:templates/project/backend/internal/httpx/middleware.go"
+    },
+    "templates/backend-go/internal/httpx/respond.go": {
+      "mode": "adapted",
+      "from": "K:templates/project/backend/internal/httpx/respond.go"
+    },
+    "templates/backend-go/internal/server/server.go": {
+      "mode": "adapted",
+      "from": "K:templates/project/backend/internal/server/server.go"
+    },
+    "templates/backend-go/internal/server/server_test.go": {
+      "mode": "adapted",
+      "from": "K:templates/project/backend/internal/server/server_test.go"
+    },
+    "templates/backend-go/internal/web/handlers.go": {
+      "mode": "new"
+    },
+    "templates/backend-go/internal/web/handlers_test.go": {
+      "mode": "new"
+    },
+    "templates/backend-go/internal/web/render.go": {
+      "mode": "new"
+    },
+    "templates/backend-go/internal/web/render_test.go": {
+      "mode": "new"
+    },
+    "templates/backend-go/migrations/20260101000000_auth.sql": {
+      "mode": "new"
+    },
+    "templates/backend-go/migrations/migrations.go": {
+      "mode": "adapted",
+      "from": "K:templates/project/backend/migrations/migrations.go"
+    },
+    "templates/backend-go/migrations/migrations_test.go": {
+      "mode": "new"
+    },
+    "templates/backend-go/tools/go.mod": {
+      "mode": "new"
+    },
+    "templates/backend-go/tools/go.sum": {
+      "mode": "new"
+    },
+    "templates/backend-go/web/static/app.css": {
+      "mode": "new"
+    },
+    "templates/backend-go/web/templates/layout.html": {
+      "mode": "new"
+    },
+    "templates/backend-go/web/templates/pages/error.html": {
+      "mode": "adapted",
+      "from": "K:templates/project/backend/web/templates/pages/error.html"
+    },
+    "templates/backend-go/web/templates/pages/home.html": {
+      "mode": "new"
+    },
+    "templates/backend-go/web/templates/pages/login.html": {
+      "mode": "new"
+    },
+    "templates/backend-go/web/templates/pages/set_password.html": {
+      "mode": "new"
+    },
+    "templates/backend-go/web/web.go": {
+      "mode": "new"
+    },
+    "templates/design/maket.html": {
+      "mode": "adapted",
+      "from": "D:templates/maket.html"
+    },
+    "templates/design/paket-priyomki.html": {
+      "mode": "adapted",
+      "from": "D:templates/paket-priyomki.html"
+    },
+    "templates/design/profil.md": {
+      "mode": "adapted",
+      "from": "D:templates/profil.md"
+    },
+    "templates/docs/00-status.md": {
+      "mode": "new"
+    },
+    "templates/docs/05-kontekst.md": {
+      "mode": "new"
+    },
+    "templates/docs/10-biznes-tz.md": {
+      "mode": "adapted",
+      "from": [
+        "D:templates/docs/10-biznes-tz.md",
+        "K:templates/docs/10-biznes-tz.md"
+      ]
+    },
+    "templates/docs/20-dizayn-tz.md": {
+      "mode": "adapted",
+      "from": [
+        "D:templates/docs/20-dizayn-tz.md",
+        "K:templates/docs/21-tz-dizayn.md"
+      ]
+    },
+    "templates/docs/25-revyu-pokrytiya.md": {
+      "mode": "adapted",
+      "from": "D:templates/docs/30-revyu-pokrytiya.md"
+    },
+    "templates/docs/30-tz-obshchee.md": {
+      "mode": "adapted",
+      "from": "K:templates/docs/30-tz-obshchee.md"
+    },
+    "templates/docs/31-tz-back.md": {
+      "mode": "adapted",
+      "from": "K:templates/docs/31-tz-back.md"
+    },
+    "templates/docs/32-tz-front.md": {
+      "mode": "adapted",
+      "from": "K:templates/docs/32-tz-front.md"
+    },
+    "templates/docs/33-sverka.md": {
+      "mode": "new"
+    },
+    "templates/docs/50-qa-report.md": {
+      "mode": "adapted",
+      "from": "K:templates/docs/50-qa-report.md"
+    },
+    "templates/docs/60-itogi.md": {
+      "mode": "adapted",
+      "from": "K:templates/docs/60-itogi.md"
+    },
+    "templates/docs/70-server.md": {
+      "mode": "adapted",
+      "from": "K:templates/docs/70-server.md"
+    },
+    "templates/docs/90-log-novogo.md": {
+      "mode": "adapted",
+      "from": "D:templates/docs/90-log-novogo.md"
+    },
+    "templates/docs/API.md": {
+      "mode": "adapted",
+      "from": "K:templates/docs/API.md"
+    },
+    "templates/docs/CHANGELOG.md": {
+      "mode": "adapted",
+      "from": "K:templates/docs/CHANGELOG.md"
+    },
+    "templates/docs/PRIVACY.md": {
+      "mode": "adapted",
+      "from": "K:templates/docs/PRIVACY.md"
+    },
+    "templates/docs/RUNBOOK.md": {
+      "mode": "adapted",
+      "from": "K:templates/docs/RUNBOOK.md"
+    },
+    "templates/docs/SCHEMA.md": {
+      "mode": "adapted",
+      "from": "K:templates/docs/SCHEMA.md"
+    },
+    "templates/docs/SPEC.md": {
+      "mode": "adapted",
+      "from": "K:templates/docs/SPEC.md"
+    },
+    "templates/project/.dockerignore": {
+      "mode": "new"
+    },
+    "templates/project/.gitattributes": {
+      "mode": "new"
+    },
+    "templates/project/.gitignore": {
+      "mode": "adapted",
+      "from": "K:templates/project/.gitignore"
+    },
+    "templates/project/ci/ah-check.yml.tmpl": {
+      "mode": "new"
+    },
+    "templates/project/project.yaml": {
+      "mode": "new"
+    },
+    "templates/project/qa/_lovushka.json": {
+      "mode": "as-is",
+      "from": "K:templates/project/qa/scenarios/_lovushka.json"
+    },
+    "templates/project/qa/karta-stop.json": {
+      "mode": "adapted",
+      "from": "K:templates/project/qa/karta-stop.json"
+    },
+    "templates/project/qa/pamyat.md": {
+      "mode": "adapted",
+      "from": "K:templates/project/qa/pamyat.md"
+    },
+    "templates/project/security-exceptions.yaml": {
+      "mode": "new"
+    },
+    "tests/check/check.test.mjs": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/go/bad-format/go.mod": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/go/bad-format/main.go": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/go/bad-format/main_test.go": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/go/lint-fail/go.mod": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/go/lint-fail/main.go": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/go/lint-fail/main_test.go": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/go/no-tool/go.mod": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/go/no-tool/main.go": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/go/no-tool/main_test.go": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/go/secret-in-code/go.mod": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/go/secret-in-code/main.go": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/go/secret-in-code/main_test.go": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/go/test-fail/go.mod": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/go/test-fail/main.go": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/go/test-fail/main_test.go": {
+      "mode": "new"
+    },
+    "tests/clean/allow.json": {
+      "mode": "new"
+    },
+    "tests/clean/check-clean.test.mjs": {
+      "mode": "new"
+    },
+    "tests/clean/hygiene.test.mjs": {
+      "mode": "new"
+    },
+    "tests/doctor/doctor.test.mjs": {
+      "mode": "new"
+    },
+    "tests/guard/cases/allowed.json": {
+      "mode": "new"
+    },
+    "tests/guard/cases/env.json": {
+      "mode": "new"
+    },
+    "tests/guard/cases/git.json": {
+      "mode": "new"
+    },
+    "tests/guard/cases/hardening.json": {
+      "mode": "new"
+    },
+    "tests/guard/cases/outside.json": {
+      "mode": "new"
+    },
+    "tests/guard/cases/protected.json": {
+      "mode": "new"
+    },
+    "tests/guard/guard.test.mjs": {
+      "mode": "new"
+    },
+    "tests/helpers.mjs": {
+      "mode": "new"
+    },
+    "tests/hooks/post-edit-ui-lint.test.mjs": {
+      "mode": "new"
+    },
+    "tests/hooks/pre-commit.test.mjs": {
+      "mode": "new"
+    },
+    "tests/hooks/settings-ci.test.mjs": {
+      "mode": "new"
+    },
+    "tests/hooks/stop-hooks.test.mjs": {
+      "mode": "new"
+    },
+    "tests/install/bootstrap-npm.test.mjs": {
+      "mode": "new"
+    },
+    "tests/install/install.test.mjs": {
+      "mode": "new"
+    },
+    "tests/links/links.test.mjs": {
+      "mode": "new"
+    },
+    "tests/manifest/cases.test.mjs": {
+      "mode": "new"
+    },
+    "tests/manifest/fixtures/invalid-accounts-no-postgres.expect.json": {
+      "mode": "new"
+    },
+    "tests/manifest/fixtures/invalid-accounts-no-postgres.yaml": {
+      "mode": "new"
+    },
+    "tests/manifest/fixtures/invalid-bad-harness.expect.json": {
+      "mode": "new"
+    },
+    "tests/manifest/fixtures/invalid-bad-harness.yaml": {
+      "mode": "new"
+    },
+    "tests/manifest/fixtures/invalid-postgres-no-privacy.expect.json": {
+      "mode": "new"
+    },
+    "tests/manifest/fixtures/invalid-postgres-no-privacy.yaml": {
+      "mode": "new"
+    },
+    "tests/manifest/fixtures/invalid-python-out-of-scope.expect.json": {
+      "mode": "new"
+    },
+    "tests/manifest/fixtures/invalid-python-out-of-scope.yaml": {
+      "mode": "new"
+    },
+    "tests/manifest/fixtures/invalid-templates-no-design.expect.json": {
+      "mode": "new"
+    },
+    "tests/manifest/fixtures/invalid-templates-no-design.yaml": {
+      "mode": "new"
+    },
+    "tests/manifest/fixtures/invalid-vite-out-of-scope.expect.json": {
+      "mode": "new"
+    },
+    "tests/manifest/fixtures/invalid-vite-out-of-scope.yaml": {
+      "mode": "new"
+    },
+    "tests/manifest/fixtures/valid-api-postgres-token.expect.json": {
+      "mode": "new"
+    },
+    "tests/manifest/fixtures/valid-api-postgres-token.yaml": {
+      "mode": "new"
+    },
+    "tests/manifest/fixtures/valid-bot-minimal.expect.json": {
+      "mode": "new"
+    },
+    "tests/manifest/fixtures/valid-bot-minimal.yaml": {
+      "mode": "new"
+    },
+    "tests/manifest/fixtures/valid-hosting-undecided.expect.json": {
+      "mode": "new"
+    },
+    "tests/manifest/fixtures/valid-hosting-undecided.yaml": {
+      "mode": "new"
+    },
+    "tests/manifest/fixtures/valid-produkt-multi.expect.json": {
+      "mode": "new"
+    },
+    "tests/manifest/fixtures/valid-produkt-multi.yaml": {
+      "mode": "new"
+    },
+    "tests/manifest/fixtures/valid-self-acceptor-implicit.expect.json": {
+      "mode": "new"
+    },
+    "tests/manifest/fixtures/valid-self-acceptor-implicit.yaml": {
+      "mode": "new"
+    },
+    "tests/manifest/fixtures/valid-templates-admin-accounts.expect.json": {
+      "mode": "new"
+    },
+    "tests/manifest/fixtures/valid-templates-admin-accounts.yaml": {
+      "mode": "new"
+    },
+    "tests/manifest/manifest.test.mjs": {
+      "mode": "new"
+    },
+    "tests/manifest/single-source.test.mjs": {
+      "mode": "new"
+    },
+    "tests/pairing/pairing.test.mjs": {
+      "mode": "new"
+    },
+    "tests/run/run.test.mjs": {
+      "mode": "new"
+    },
+    "tests/skeleton/skeleton.test.mjs": {
+      "mode": "new"
+    },
+    "tests/sync/sync.test.mjs": {
+      "mode": "new"
+    },
+    "tests/trace/trace.test.mjs": {
+      "mode": "new"
+    },
+    "tests/unit/adapter-contract.test.mjs": {
+      "mode": "new"
+    },
+    "tests/unit/artifacts.test.mjs": {
+      "mode": "new"
+    },
+    "tests/unit/audit.test.mjs": {
+      "mode": "new"
+    },
+    "tests/unit/check-steps.test.mjs": {
+      "mode": "new"
+    },
+    "tests/unit/diff-size.test.mjs": {
+      "mode": "new"
+    },
+    "tests/unit/lib.test.mjs": {
+      "mode": "new"
+    },
+    "tests/unit/pg-install.test.mjs": {
+      "mode": "new"
+    },
+    "tests/unit/qa-context.test.mjs": {
+      "mode": "new"
+    },
+    "tests/unit/run-log.test.mjs": {
+      "mode": "new"
+    },
+    "tests/unit/secret-scan.test.mjs": {
+      "mode": "new"
+    },
+    "tests/unit/sketches/php.mjs": {
+      "mode": "new"
+    },
+    "tests/unit/sketches/python.mjs": {
+      "mode": "new"
+    },
+    "tests/unit/sketches/vite.mjs": {
+      "mode": "new"
+    },
+    "tests/unit/start-local.test.mjs": {
+      "mode": "new"
+    },
+    "tests/unit/status-mark.test.mjs": {
+      "mode": "new"
+    },
+    "tests/unit/version.test.mjs": {
+      "mode": "new"
+    },
+    "trace.json": {
+      "mode": "new"
+    }
+  },
+  "dropped": {}
+}

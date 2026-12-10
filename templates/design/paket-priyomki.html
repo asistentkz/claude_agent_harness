@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>&lt;Название задачи&gt; — на согласование</title>
+
+<!--
+  Страница для заказчика и приёмщика. Лежит в design/paket-priyomki.html; собирает её
+  node .harness/scripts/paket-page.mjs по этой заготовке (.harness/templates/design/paket-priyomki.html).
+
+  Где используется:
+  - scope: zadacha — пакет приёмки: шаги 1.4, 1.5 и 2.8 одной страницей, одна остановка;
+  - scope: produkt, шаги 1.4–1.5 — без блоков макета, варианта и «собрано руками»;
+  - scope: produkt, шаг 2.8 — с макетом, выбором варианта и чек-листом; вопросы уже отвечены;
+  - frontend.kind: none — страница без макета и без пути по экранам: бизнес-ТЗ, вопросы,
+    примеры запроса и ответа (или сообщения бота) вместо экранов.
+  Ненужные блоки удалить целиком.
+
+  КАК СОБИРАТЬ (агент и скрипт, не руками):
+  - Текст — из docs/10-biznes-tz.md, разделы 1–8 и вопросы; без колонки «Подтверждение»
+    и без подсказок шаблона. Без технических слов: пересказать простым языком.
+  - Чек-лист — раздел 9 из docs/20-dizayn-tz.md. Собрано руками — из docs/90-log-novogo.md
+    простыми словами: что и почему, без имён компонентов и чисел.
+  - Путь человека. С макетом — блок .k-cjm из design/maket.html целиком в блок «Путь человека»:
+    мини-экраны подставит скрипт внизу, снимки «уже есть» — картинками внутрь src.
+    Без макета (шаги 1.4–1.5) — таблица раздела 3 бизнес-ТЗ.
+  - Макет: секции принятого вида из design/maket.html (без «Не выбрано»), а содержимое
+    design/katalog/tokens.css и layout.css — ВНУТРЬ <style id="tokeny">. Страница должна
+    открываться одна, без папки проекта: её пересылают в мессенджере.
+  - Вопросы — по блоку на вопрос, ответ по умолчанию отмечен (checked).
+  - Источник правды — md-файлы. Поменялось ТЗ — страница собирается заново.
+
+  Стили страницы — только классы p-*, чтобы не задевать экраны макета внутри.
+-->
+
+<style id="tokeny">
+  /* сюда — содержимое tokens.css и layout.css каталога */
+</style>
+
+<style>
+  .p-telo { margin: 0; background: #F4F5F7; font: 16px/1.55 system-ui, sans-serif; color: #1D2129; }
+  .p-s { max-width: 880px; margin: 0 auto; padding: 32px 20px 24px; }
+  .p-h1 { font-size: 28px; line-height: 1.25; margin: 0 0 6px; }
+  .p-h2 { font-size: 20px; margin: 36px 0 12px; }
+  .p-h3 { font-size: 17px; margin: 0 0 6px; }
+  .p-pod { color: #5A6472; margin: 0 0 24px; }
+  .p-blok { background: #fff; border-radius: 12px; padding: 20px 24px; margin: 0 0 16px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .p-vopros { border-left: 3px solid #2F6FEB; }
+  .p-razvilka { color: #3A4250; margin: 0 0 10px; }
+  .p-vybor label { display: block; padding: 6px 0; cursor: pointer; }
+  .p-po-umolch { font-size: 13px; color: #2F6FEB; margin-left: 6px; }
+  .p-pochemu { font-size: 14px; color: #5A6472; margin: 4px 0 0 26px; }
+  .p-pole { width: 100%; box-sizing: border-box; min-height: 90px; font: inherit; padding: 10px; border: 1px solid #C9CED6; border-radius: 8px; }
+  .p-otvet { position: sticky; bottom: 0; background: #fff; border-top: 1px solid #E3E6EB; padding: 14px 20px; text-align: center; }
+  .p-knopka { font: inherit; font-weight: 600; padding: 12px 22px; border-radius: 10px; border: 0; background: #2F6FEB; color: #fff; cursor: pointer; }
+  .p-status { display: block; margin-top: 8px; font-size: 14px; }
+  .p-ok { color: #2E7D32; }
+  .p-oshibka { color: #B42318; }
+
+  /* Область макета: те же рамки, что в maket.html, чтобы заказчик видел то, что прошло проверку. */
+  .p-makety { overflow-x: auto; padding: 8px 20px 24px; }
+  .p-makety .k-ryad { display: flex; gap: 24px; align-items: flex-start; }
+  .p-makety .k-kadr { flex: 0 0 auto; }
+  .p-makety .k-ekran { overflow: hidden; box-shadow: 0 2px 14px rgba(19,24,32,.14); background: #fff; }
+  .p-makety .k-mobile   { width: 390px;  min-height: 844px; border-radius: 28px; }
+  .p-makety .k-planshet { width: 834px;  min-height: 1112px; border-radius: 18px; }
+  .p-makety .k-web      { width: 1440px; min-height: 900px; border-radius: 10px; }
+  .p-makety .k-uzkiy    { width: 320px;  min-height: 640px; border-radius: 10px; }
+  .p-makety .k-podpis { font: 13px/1.4 system-ui, sans-serif; color: #5A6472; margin: 8px 0 0; max-width: 390px; }
+  .p-makety .k-sektsiya > h3 { font: 600 18px/1.3 system-ui, sans-serif; color: #1D2129; margin: 24px 0 12px; }
+  .p-tablitsa { border-collapse: collapse; font-size: 14px; }
+  .p-tablitsa th, .p-tablitsa td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid #E3E6EB; }
+
+  /* Карта пути — те же классы, что в maket.html. */
+  .p-makety .k-cjm > h2 { font: 600 14px/1.3 system-ui, sans-serif; color: #5A6472; margin: 16px 0 8px; }
+  .p-makety .k-cjm-prokrutka { overflow-x: auto; padding-bottom: 12px; }
+  .p-makety .k-cjm-setka {
+    display: grid; grid-template-rows: repeat(7, auto); grid-auto-flow: column;
+    grid-template-columns: 120px; grid-auto-columns: 260px; width: max-content;
+    background: #fff; border: 1px solid #D5D9DF;
+  }
+  .p-makety .k-cjm-etap { display: contents; }
+  .p-makety .k-cjm-etap > div { padding: 8px 12px; font: 13px/1.4 system-ui, sans-serif; color: #1D2129; border: solid #E3E6EB; border-width: 0 0 1px 1px; }
+  .p-makety .k-cjm-etap > .k-cjm-nomer { font-weight: 600; font-size: 14px; background: #F6F7F9; }
+  .p-makety .k-cjm-metki > div { color: #5A6472; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; background: #F6F7F9; border-left: 0; }
+  .p-makety .k-cjm-kanal { font-style: italic; }
+  .p-makety .k-cjm-uzhe img { display: block; width: 236px; border-radius: 8px; margin: 0 0 6px; }
+  .p-makety .k-cjm-mini { display: block; position: relative; color: inherit; text-decoration: none; overflow: hidden; width: 236px; margin: 0 0 6px; border-radius: 8px; box-shadow: 0 1px 6px rgba(19,24,32,.18); }
+  .p-makety .k-cjm-mini > .k-ekran { transform-origin: 0 0; box-shadow: none; pointer-events: none; }
+  .p-makety .k-cjm-mini [data-zavisit] { outline: none; }
+  .p-makety .k-cjm-mini [data-zavisit]::before { display: none; }
+
+  .p-makety [data-zavisit] { position: relative; outline: 2px dotted #D9822B; outline-offset: -2px; }
+  .p-makety [data-zavisit]::before {
+    content: "зависит от вопроса " attr(data-zavisit); position: absolute; left: 0; top: -16px;
+    font: 11px/1 system-ui, sans-serif; color: #D9822B; white-space: nowrap;
+  }
+</style>
+</head>
+<body class="p-telo">
+<div class="p-s">
+
+  <h1 class="p-h1">&lt;Название задачи&gt;</h1>
+  <p class="p-pod">На согласование · &lt;дата&gt; · подготовил &lt;кто ведёт задачу&gt;</p>
+
+  <div class="p-blok">
+    <b>Как ответить.</b> Посмотрите, что делаем и как это будет выглядеть. В вопросах уже выбран
+    ответ, который мы предлагаем, — если согласны, ничего не меняйте. Отметьте, что из предложений
+    берём, и напишите замечания или поставьте галочку «замечаний нет». Внизу нажмите «Скопировать
+    мой ответ» и пришлите текст в ответном сообщении.
+  </div>
+
+  <h2 class="p-h2">Зачем это</h2>
+  <div class="p-blok"><!-- раздел 1 --></div>
+
+  <h2 class="p-h2">Кто пользуется</h2>
+  <div class="p-blok"><!-- раздел 2 --></div>
+
+  <h2 class="p-h2">Путь человека</h2>
+  <p class="p-pod">Шаг за шагом: откуда человек приходит, что делает и чем всё кончается. Строка
+  «как проверить» — то, по чему потом будут проверять готовый продукт.</p>
+</div>
+
+<div class="p-makety">
+  <!-- С макетом: блок .k-cjm из maket.html целиком; мини-экраны подставит скрипт внизу,
+       нажатие на мини-экран ведёт к экрану в разделе «Как это будет выглядеть».
+       Без макета (шаги 1.4–1.5, или нет экрана): таблица раздела 3 бизнес-ТЗ —
+       <table class="p-tablitsa p-blok">…</table> -->
+</div>
+
+<div class="p-s">
+  <h2 class="p-h2">Какие данные нужны</h2>
+  <div class="p-blok"><!-- раздел 4 --></div>
+
+  <h2 class="p-h2">Уже работает и в задачу не входит</h2>
+  <div class="p-blok"><!-- раздел 5, без колонки «Подтверждение» --></div>
+
+  <h2 class="p-h2">Чего не будет</h2>
+  <div class="p-blok"><!-- раздел 6 --></div>
+
+  <h2 class="p-h2">Как поймём, что получилось</h2>
+  <div class="p-blok"><!-- раздел 7 --></div>
+
+  <!-- ── МАКЕТ: на шагах 1.4–1.5 и без экрана — удалить блок до «КОНЕЦ МАКЕТА» ── -->
+  <h2 class="p-h2">Как это будет выглядеть</h2>
+</div>
+
+<div class="p-makety">
+  <!-- секции принятого вида из maket.html; места, зависящие от ответа, — с data-zavisit -->
+</div>
+
+<div class="p-s">
+  <!-- Только если нарисованы три варианта (scope: produkt, шаг 2.8). -->
+  <div class="p-blok p-vopros p-vybor" data-vopros="вариант" data-nazvanie="какой вариант ключевого экрана берём">
+    <h3 class="p-h3">Какой вариант берём?</h3>
+    <label><input type="radio" name="variant" value="Вариант 1" checked> Вариант 1 · &lt;суть&gt;<span class="p-po-umolch">предлагаем</span></label>
+    <p class="p-pochemu">&lt;одна причина на языке пользователя&gt;</p>
+    <label><input type="radio" name="variant" value="Вариант 2"> Вариант 2 · &lt;суть&gt;</label>
+    <label><input type="radio" name="variant" value="Вариант 3"> Вариант 3 · &lt;суть&gt;</label>
+  </div>
+
+  <h2 class="p-h2">Собрано без готовых элементов</h2>
+  <div class="p-blok">
+    <p style="margin-top:0">Для этих мест в нашей системе не нашлось готовых элементов — их собрали
+    по образцу соседних. Посмотрите их внимательнее остального.</p>
+    <ul><!-- по пункту на строку docs/90-log-novogo.md: что и почему, простыми словами --></ul>
+  </div>
+
+  <h2 class="p-h2">Чек-лист приёмки</h2>
+  <div class="p-blok">
+    <ol><!-- раздел 9 ТЗ для дизайнера --></ol>
+  </div>
+  <!-- ── КОНЕЦ МАКЕТА ── -->
+
+  <h2 class="p-h2">Вопросы</h2>
+
+  <!-- Повторить блок на каждый вопрос: data-vopros="1", "2"…; name="v1", "v2"…; ответ по умолчанию — checked. -->
+  <div class="p-blok p-vopros p-vybor" data-vopros="1" data-nazvanie="&lt;кратко&gt;">
+    <h3 class="p-h3">1. &lt;Вопрос&gt;</h3>
+    <p class="p-razvilka">&lt;Если А — делаем так; если Б — иначе.&gt;</p>
+    <label><input type="radio" name="v1" value="&lt;А&gt;" checked> &lt;А&gt;<span class="p-po-umolch">предлагаем</span></label>
+    <p class="p-pochemu">&lt;почему&gt;</p>
+    <label><input type="radio" name="v1" value="&lt;Б&gt;"> &lt;Б&gt;</label>
+    <label><input type="radio" name="v1" value="свой вариант"> Другое — напишу в замечаниях</label>
+  </div>
+
+  <h2 class="p-h2">Что предлагаем сверх сказанного</h2>
+  <div class="p-blok p-vybor">
+    <!-- по флажку на строку раздела 8 -->
+    <label><input type="checkbox" data-predl="1" data-chto="&lt;что&gt;"> <b>&lt;Что&gt;</b> — &lt;зачем&gt;, &lt;цена&gt;</label>
+  </div>
+
+  <h2 class="p-h2">Замечания</h2>
+  <div class="p-blok p-vybor">
+    <p style="margin-top:0">По номеру пункта чек-листа: «пункт 4: …».</p>
+    <textarea class="p-pole" id="zamechaniya" placeholder="пункт 4: …"></textarea>
+    <label><input type="checkbox" id="net-zamechaniy"> Замечаний нет — всё годится</label>
+  </div>
+</div>
+
+<div class="p-otvet">
+  <button type="button" class="p-knopka" onclick="skopirovat()">Скопировать мой ответ</button>
+  <span class="p-status" id="status" hidden></span>
+  <textarea class="p-pole" id="ruchnoy" hidden readonly></textarea>
+</div>
+
+<script>
+  function sobrat() {
+    var stroki = ['Ответ: ' + document.title.replace(' — на согласование', ''), ''];
+    var bezOtveta = [];
+    document.querySelectorAll('[data-vopros]').forEach(function (b) {
+      var v = b.querySelector('input[type=radio]:checked');
+      var poUmolch = v && v.closest('label').querySelector('.p-po-umolch');
+      var n = b.getAttribute('data-vopros');
+      if (!v) bezOtveta.push(n);
+      stroki.push((/^\d+$/.test(n) ? 'Вопрос ' + n : 'Выбор') + ' (' + b.getAttribute('data-nazvanie') + '): ' +
+        (v ? v.value : 'НЕТ ОТВЕТА') + (poUmolch ? ' — по умолчанию' : ''));
+    });
+    var vzyali = [];
+    document.querySelectorAll('[data-predl]').forEach(function (c) {
+      if (c.checked) vzyali.push(c.getAttribute('data-predl') + '. ' + c.getAttribute('data-chto'));
+    });
+    if (document.querySelector('[data-predl]')) {
+      stroki.push('', 'Предложения берём: ' + (vzyali.length ? vzyali.join('; ') : 'ни одного'));
+    }
+    var z = document.getElementById('zamechaniya').value.trim();
+    var net = document.getElementById('net-zamechaniy').checked;
+    var zam = z ? z : (net ? 'нет, всё годится' : 'НЕ УКАЗАНЫ — ответ неполный');
+    stroki.push('', 'Замечания: ' + zam);
+    var svoy = document.querySelector('input[value="свой вариант"]:checked');
+    if (svoy && !z) stroki.push('ВНИМАНИЕ: выбран «другой вариант», но замечания пустые');
+    return stroki.join('\n');
+  }
+
+  function pokazat(tekst, ok) {
+    var s = document.getElementById('status');
+    var r = document.getElementById('ruchnoy');
+    s.hidden = false;
+    if (ok) {
+      s.className = 'p-status p-ok';
+      s.textContent = 'Скопировано — вставьте в сообщение';
+      r.hidden = true;
+    } else {
+      s.className = 'p-status p-oshibka';
+      s.textContent = 'Скопировать не вышло — выделите текст ниже и скопируйте вручную';
+      r.hidden = false; r.value = tekst; r.focus(); r.select();
+    }
+  }
+
+  function skopirovat() {
+    var tekst = sobrat();
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(tekst).then(
+        function () { pokazat(tekst, true); },
+        function () { pokazat(tekst, zapasnoy(tekst)); });
+    } else {
+      pokazat(tekst, zapasnoy(tekst));
+    }
+  }
+
+  /* Карта пути — тот же скрипт, что в maket.html. */
+  function sobratKartu() {
+    var shirina = 236, naideno = {}, oshibki = [];
+    document.querySelectorAll('.k-cjm-mini').forEach(function (m) { m.remove(); });
+    document.querySelectorAll('.k-cjm-setka > .k-cjm-etap').forEach(function (etap) {
+      if (etap.children.length !== 7) {
+        var imya = etap.firstElementChild ? etap.firstElementChild.textContent.trim() : '?';
+        oshibki.push('этап «' + imya + '»: строк ' + etap.children.length + ' вместо 7');
+      }
+    });
+    document.querySelectorAll('.k-cjm [data-ekran]').forEach(function (mesto) {
+      var id = mesto.getAttribute('data-ekran');
+      var tsel = document.getElementById(id);
+      var ekran = tsel && (tsel.classList.contains('k-ekran') ? tsel : tsel.querySelector('.k-ekran'));
+      if (!ekran) { oshibki.push('в карте ссылка на #' + id + ', такого экрана нет'); return; }
+      var sektsiya = tsel.closest('.k-sektsiya');
+      if (sektsiya && sektsiya.id) naideno[sektsiya.id] = true;
+      if (!ekran.offsetWidth) { oshibki.push('экран #' + id + ' скрыт, в карту не подставить'); return; }
+      var k = shirina / ekran.offsetWidth;
+      var kopiya = ekran.cloneNode(true);
+      kopiya.removeAttribute('id');
+      kopiya.querySelectorAll('[id], [name]').forEach(function (el) {
+        el.removeAttribute('id'); el.removeAttribute('name');
+      });
+      kopiya.setAttribute('inert', '');
+      kopiya.setAttribute('aria-hidden', 'true');
+      kopiya.style.transform = 'scale(' + k + ')';
+      var ssylka = document.createElement('a');
+      ssylka.className = 'k-cjm-mini';
+      ssylka.href = '#' + (sektsiya && sektsiya.id ? sektsiya.id : id);
+      /* Шрифт и цвет — как у оригинала, а не как у ячейки карты: иначе мини-экран выглядит иначе. */
+      var otkuda = getComputedStyle(ekran.parentNode);
+      ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'color'].forEach(function (s) {
+        ssylka.style[s] = otkuda[s];
+      });
+      ssylka.style.height = Math.round(ekran.offsetHeight * k) + 'px';
+      ssylka.appendChild(kopiya);
+      mesto.insertBefore(ssylka, mesto.firstChild);
+    });
+    document.querySelectorAll('.k-sektsiya[id]').forEach(function (s) {
+      if (!s.closest('#ne-vybrano') && !naideno[s.id]) oshibki.push('экран #' + s.id + ' не стоит ни на одном этапе');
+    });
+    var itog = document.getElementById('cjm-proverka');
+    if (itog) { itog.hidden = !oshibki.length; itog.textContent = oshibki.join(' · '); }
+  }
+  /* Второй проход — после загрузки шрифтов каталога: с ними меняется высота экрана. */
+  window.addEventListener('load', function () {
+    sobratKartu();
+    if (document.fonts) document.fonts.ready.then(sobratKartu);
+  });
+
+  function zapasnoy(tekst) {
+    var t = document.createElement('textarea');
+    t.value = tekst; t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(t);
+    return ok;
+  }
+</script>
+</body>
+</html>

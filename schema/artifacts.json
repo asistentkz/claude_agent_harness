@@ -1,0 +1,706 @@
+{
+  "manifest": {
+    "path": "project.yaml",
+    "writer": "ah-start",
+    "readers": [
+      "validate-manifest",
+      "status-mark",
+      "ah-check",
+      "ah-flow"
+    ],
+    "steps": [
+      "0.2",
+      "2.2",
+      "7.0"
+    ],
+    "kind": "file",
+    "required_when": "always",
+    "template": "templates/project/project.yaml",
+    "note": "маркер проекта; правит человек по слову или validate-manifest --migrate"
+  },
+  "status": {
+    "path": "00-status.md",
+    "writer": "status-mark",
+    "readers": [
+      "ah-flow",
+      "status-print",
+      "ah-stop-check"
+    ],
+    "steps": [
+      "0.2"
+    ],
+    "kind": "file",
+    "required_when": "always",
+    "template": "templates/docs/00-status.md",
+    "note": "доска; прямую запись блокирует ah-guard"
+  },
+  "run_log": {
+    "path": "docs/run-log.md",
+    "writer": "run-log",
+    "readers": [
+      "ah-flow"
+    ],
+    "steps": [],
+    "kind": "file",
+    "required_when": "always",
+    "note": "журнал переходов и проверок"
+  },
+  "harness_copy": {
+    "path": ".harness/",
+    "writer": "sync-to-project",
+    "readers": [
+      "ah-guard",
+      "ah-flow"
+    ],
+    "steps": [],
+    "kind": "dir",
+    "required_when": "always",
+    "note": "копия харнесса; правит только sync-to-project"
+  },
+  "context_pack": {
+    "path": ".harness-pack/",
+    "writer": "context-pack",
+    "readers": [
+      "ah-reviewer",
+      "ah-security"
+    ],
+    "steps": [],
+    "kind": "dir",
+    "required_when": "optional",
+    "note": "в .gitignore"
+  },
+  "project_settings": {
+    "path": ".claude/settings.json",
+    "writer": "sync-to-project",
+    "readers": [
+      "claude-code"
+    ],
+    "steps": [],
+    "kind": "file",
+    "required_when": "always"
+  },
+  "claude_md": {
+    "path": "CLAUDE.md",
+    "writer": "sync-to-project",
+    "readers": [
+      "claude-code"
+    ],
+    "steps": [
+      "0.3"
+    ],
+    "kind": "file",
+    "required_when": "always"
+  },
+  "ci_workflow": {
+    "path": ".github/workflows/ah-check.yml",
+    "writer": "sync-to-project",
+    "readers": [
+      "github-actions"
+    ],
+    "steps": [
+      "0.3"
+    ],
+    "kind": "file",
+    "required_when": "always",
+    "template": "templates/project/ci/ah-check.yml.tmpl"
+  },
+  "repo_skeleton": {
+    "path": "backend/",
+    "writer": "ah-repo",
+    "readers": [
+      "ah-check"
+    ],
+    "steps": [
+      "0.3"
+    ],
+    "kind": "dir",
+    "required_when": "always",
+    "note": "каркас из templates/backend-<язык>/"
+  },
+  "env": {
+    "path": ".env",
+    "writer": "init-env",
+    "readers": [
+      "run"
+    ],
+    "steps": [
+      "0.3"
+    ],
+    "kind": "file",
+    "required_when": "always",
+    "note": "агент не читает: permissions.deny и ah-guard"
+  },
+  "secrets_dir": {
+    "path": "secrets/",
+    "writer": "init-env",
+    "readers": [
+      "qa-run"
+    ],
+    "steps": [],
+    "kind": "dir",
+    "required_when": "optional",
+    "note": "в .gitignore; агент знает только путь"
+  },
+  "security_exceptions": {
+    "path": "security-exceptions.yaml",
+    "writer": "human",
+    "readers": [
+      "ah-check",
+      "ah-security"
+    ],
+    "steps": [],
+    "kind": "file",
+    "required_when": "optional",
+    "template": "templates/project/security-exceptions.yaml",
+    "schema": "schema/security-exceptions.schema.json",
+    "note": "агент по слову человека (строку предлагает ah-security); ah-check печатает исключения, добавленные в ветке; ah-security отмечает каждое исключение"
+  },
+  "pre_commit": {
+    "path": ".git/hooks/pre-commit",
+    "writer": "sync-to-project",
+    "readers": [
+      "git"
+    ],
+    "steps": [],
+    "kind": "file",
+    "required_when": "optional",
+    "note": "копия hooks/pre-commit-gitleaks; ставит скрипт (запись агента в .git/hooks блокирует ah-guard)"
+  },
+  "kontekst": {
+    "path": "docs/05-kontekst.md",
+    "writer": "ah-brief",
+    "readers": [
+      "ah-verifier",
+      "ah-spec",
+      "ah-tz"
+    ],
+    "steps": [
+      "1.1"
+    ],
+    "kind": "file",
+    "required_when": "always",
+    "template": "templates/docs/05-kontekst.md",
+    "note": "ah-scout только читает и возвращает записку; файл пишет ah-brief"
+  },
+  "biznes_tz": {
+    "path": "docs/10-biznes-tz.md",
+    "writer": "ah-brief",
+    "readers": [
+      "ah-verifier",
+      "ah-design-verifier",
+      "ah-spec",
+      "ah-tz",
+      "ah-qa-scenarist",
+      "qa-run"
+    ],
+    "steps": [
+      "1.2",
+      "1.3",
+      "1.5"
+    ],
+    "kind": "file",
+    "required_when": "always",
+    "template": "templates/docs/10-biznes-tz.md"
+  },
+  "paket_priyomki": {
+    "path": "design/paket-priyomki.html",
+    "writer": "paket-page",
+    "readers": [
+      "human"
+    ],
+    "steps": [
+      "1.4",
+      "1.5",
+      "2.8",
+      "5.5"
+    ],
+    "kind": "file",
+    "required_when": "always",
+    "template": "templates/design/paket-priyomki.html",
+    "note": "готовят ah-brief (1.4, 1.5) и ah-draw (2.8); принимает человек"
+  },
+  "profil": {
+    "path": "design/profil.md",
+    "writer": "ah-start",
+    "readers": [
+      "ah-catalog",
+      "ah-spec",
+      "ah-draw",
+      "validate-manifest"
+    ],
+    "steps": [],
+    "kind": "file",
+    "required_when": "frontend.kind != none",
+    "note": "без languages, customer, acceptor (E18)",
+    "template": "templates/design/profil.md"
+  },
+  "katalog_ds": {
+    "path": "design/katalog.md",
+    "writer": "ah-catalog",
+    "readers": [
+      "ah-spec",
+      "ah-draw",
+      "ah-design-verifier",
+      "ui-lint"
+    ],
+    "steps": [
+      "2.1"
+    ],
+    "kind": "file",
+    "required_when": "frontend.kind != none"
+  },
+  "katalog_tokens": {
+    "path": "design/katalog/tokens.css",
+    "writer": "ah-catalog",
+    "readers": [
+      "ah-draw",
+      "ah-design-handoff",
+      "paket-page",
+      "ui-lint"
+    ],
+    "steps": [
+      "2.1"
+    ],
+    "kind": "file",
+    "required_when": "frontend.kind != none",
+    "note": "CSS-переменные дизайн-системы с её же именами"
+  },
+  "katalog_layout": {
+    "path": "design/katalog/layout.css",
+    "writer": "ah-catalog",
+    "readers": [
+      "ah-draw",
+      "ah-design-handoff",
+      "paket-page"
+    ],
+    "steps": [],
+    "kind": "file",
+    "required_when": "optional",
+    "note": "скругления, тени, отступы, если их нет в tokens.css"
+  },
+  "katalog_snimki": {
+    "path": "design/katalog/snimki/",
+    "writer": "ah-catalog",
+    "readers": [
+      "ah-scout",
+      "ah-draw",
+      "paket-page"
+    ],
+    "steps": [],
+    "kind": "dir",
+    "required_when": "optional",
+    "note": "снимки настоящих экранов + INDEX.md, если экраны уже есть"
+  },
+  "dizayn_tz": {
+    "path": "docs/20-dizayn-tz.md",
+    "writer": "ah-spec",
+    "readers": [
+      "ah-draw",
+      "ah-design-verifier",
+      "ah-tz",
+      "qa-run"
+    ],
+    "steps": [
+      "2.3",
+      "2.4"
+    ],
+    "kind": "file",
+    "required_when": "frontend.kind != none",
+    "template": "templates/docs/20-dizayn-tz.md"
+  },
+  "revyu_pokrytiya": {
+    "path": "docs/25-revyu-pokrytiya.md",
+    "writer": "ah-design-verify",
+    "readers": [
+      "ah-draw",
+      "human"
+    ],
+    "steps": [
+      "2.6",
+      "2.7"
+    ],
+    "kind": "file",
+    "required_when": "frontend.kind != none",
+    "template": "templates/docs/25-revyu-pokrytiya.md",
+    "note": "итог агента ah-design-verifier (режимы maket, review); агент только читает, файл пишет скилл"
+  },
+  "maket": {
+    "path": "design/maket.html",
+    "writer": "ah-draw",
+    "readers": [
+      "ah-design-verifier",
+      "ah-design-handoff",
+      "ah-qa-scenarist",
+      "qa-run"
+    ],
+    "steps": [
+      "2.5"
+    ],
+    "kind": "file",
+    "required_when": "frontend.kind != none",
+    "template": "templates/design/maket.html"
+  },
+  "maket_itog": {
+    "path": "design/maket-itog.html",
+    "writer": "ah-design-handoff",
+    "readers": [
+      "human",
+      "ah-tz",
+      "ah-qa-scenarist"
+    ],
+    "steps": [
+      "2.9"
+    ],
+    "kind": "file",
+    "required_when": "frontend.kind != none"
+  },
+  "log_novogo": {
+    "path": "docs/90-log-novogo.md",
+    "writer": "ah-draw",
+    "readers": [
+      "ah-design-verifier",
+      "ah-tz"
+    ],
+    "steps": [],
+    "kind": "file",
+    "required_when": "frontend.kind != none",
+    "note": "собранное руками и дефекты дизайн-системы",
+    "template": "templates/docs/90-log-novogo.md"
+  },
+  "tz_obshchee": {
+    "path": "docs/30-tz-obshchee.md",
+    "writer": "ah-tz",
+    "readers": [
+      "ah-reviewer",
+      "ah-verifier",
+      "ah-task",
+      "ah-qa-scenarist"
+    ],
+    "steps": [
+      "3.1",
+      "3.2"
+    ],
+    "kind": "file",
+    "required_when": "always",
+    "template": "templates/docs/30-tz-obshchee.md"
+  },
+  "tz_back": {
+    "path": "docs/31-tz-back.md",
+    "writer": "ah-tz",
+    "readers": [
+      "ah-reviewer",
+      "ah-verifier",
+      "ah-task"
+    ],
+    "steps": [
+      "3.3",
+      "3.4"
+    ],
+    "kind": "file",
+    "required_when": "scope == produkt && kit == full",
+    "template": "templates/docs/31-tz-back.md"
+  },
+  "tz_front": {
+    "path": "docs/32-tz-front.md",
+    "writer": "ah-tz",
+    "readers": [
+      "ah-reviewer",
+      "ah-verifier",
+      "ah-task"
+    ],
+    "steps": [
+      "3.5",
+      "3.6"
+    ],
+    "kind": "file",
+    "required_when": "frontend.kind != none && scope == produkt && kit == full",
+    "template": "templates/docs/32-tz-front.md"
+  },
+  "sverka": {
+    "path": "docs/33-sverka.md",
+    "writer": "ah-tz",
+    "readers": [
+      "ah-tz",
+      "human"
+    ],
+    "steps": [
+      "3.7"
+    ],
+    "kind": "file",
+    "required_when": "always",
+    "template": "templates/docs/33-sverka.md",
+    "note": "ah-verifier режим sverka (3.7) возвращает таблицу текстом, файл пишет ведущий ah-tz"
+  },
+  "tasks_table": {
+    "path": "00-status.md",
+    "writer": "status-mark",
+    "readers": [
+      "ah-build",
+      "ah-flow"
+    ],
+    "steps": [
+      "4.6"
+    ],
+    "kind": "file",
+    "required_when": "always",
+    "section": "Задачи фазы 4"
+  },
+  "e2e_http": {
+    "path": "docs/50-e2e.md",
+    "writer": "ah-qa",
+    "readers": [
+      "ah-check",
+      "ah-security"
+    ],
+    "steps": [
+      "5.1"
+    ],
+    "kind": "file",
+    "required_when": "frontend.kind == none",
+    "also": [
+      "backend/e2e/"
+    ]
+  },
+  "security_report": {
+    "path": "docs/55-security.md",
+    "writer": "ah-qa",
+    "readers": [
+      "human",
+      "ah-handoff"
+    ],
+    "steps": [
+      "5.2"
+    ],
+    "kind": "file",
+    "required_when": "always",
+    "note": "ah-security режим product (5.2) возвращает отчёт текстом, файл пишет ведущий ah-qa"
+  },
+  "qa_plan": {
+    "path": "qa/scenarios/*.json",
+    "writer": "ah-qa-scenarist",
+    "readers": [
+      "qa-run",
+      "qa/plan-check"
+    ],
+    "steps": [],
+    "kind": "glob",
+    "required_when": "frontend.kind != none"
+  },
+  "qa_report": {
+    "path": "docs/50-qa-report.md",
+    "writer": "qa-report",
+    "readers": [
+      "human",
+      "ah-qa-second-judge"
+    ],
+    "steps": [
+      "5.3",
+      "5.3а"
+    ],
+    "kind": "file",
+    "required_when": "frontend.kind != none",
+    "template": "templates/docs/50-qa-report.md"
+  },
+  "qa_map": {
+    "path": "docs/52-karta-produkta.md",
+    "writer": "qa-map",
+    "readers": [
+      "human"
+    ],
+    "steps": [
+      "5.3б"
+    ],
+    "kind": "file",
+    "required_when": "frontend.kind != none"
+  },
+  "qa_tochnost": {
+    "path": "docs/51-qa-tochnost.md",
+    "writer": "qa-tochnost",
+    "readers": [
+      "human"
+    ],
+    "steps": [
+      "5.6"
+    ],
+    "kind": "file",
+    "required_when": "frontend.kind != none && !acceptor.self"
+  },
+  "qa_memory": {
+    "path": "qa/pamyat.md",
+    "writer": "ah-qa",
+    "readers": [
+      "ah-qa-scenarist",
+      "qa-run"
+    ],
+    "steps": [],
+    "kind": "file",
+    "required_when": "frontend.kind != none",
+    "template": "templates/project/qa/pamyat.md"
+  },
+  "qa_stop": {
+    "path": "qa/karta-stop.json",
+    "writer": "human",
+    "readers": [
+      "qa-map"
+    ],
+    "steps": [],
+    "kind": "file",
+    "required_when": "frontend.kind != none",
+    "template": "templates/project/qa/karta-stop.json",
+    "note": "исключения карты (опасные кнопки); пишет агент по слову человека"
+  },
+  "qa_trap": {
+    "path": "qa/_lovushka.json",
+    "writer": "sync-to-project",
+    "readers": [
+      "qa-run"
+    ],
+    "steps": [],
+    "kind": "file",
+    "required_when": "frontend.kind != none",
+    "template": "templates/project/qa/_lovushka.json",
+    "note": "заготовку кладёт sync-to-project, если файла нет; одно слово меняет человек; запись агента блокирует ah-guard"
+  },
+  "qa_user": {
+    "path": "secrets/qa-user.json",
+    "writer": "qa/login",
+    "readers": [
+      "qa/driver"
+    ],
+    "steps": [],
+    "kind": "file",
+    "required_when": "frontend.kind != none && auth == own-accounts",
+    "note": "агент не читает"
+  },
+  "spec": {
+    "path": "docs/SPEC.md",
+    "writer": "ah-handoff",
+    "readers": [
+      "human"
+    ],
+    "steps": [
+      "6.1"
+    ],
+    "kind": "file",
+    "required_when": "always",
+    "template": "templates/docs/SPEC.md"
+  },
+  "api": {
+    "path": "docs/API.md",
+    "writer": "ah-handoff",
+    "readers": [
+      "human"
+    ],
+    "steps": [
+      "6.1"
+    ],
+    "kind": "file",
+    "required_when": "always",
+    "template": "templates/docs/API.md"
+  },
+  "schema_doc": {
+    "path": "docs/SCHEMA.md",
+    "writer": "ah-handoff",
+    "readers": [
+      "human"
+    ],
+    "steps": [
+      "6.1"
+    ],
+    "kind": "file",
+    "required_when": "storage.type == postgres",
+    "template": "templates/docs/SCHEMA.md"
+  },
+  "runbook": {
+    "path": "docs/RUNBOOK.md",
+    "writer": "ah-handoff",
+    "readers": [
+      "human",
+      "ah-flow"
+    ],
+    "steps": [
+      "6.1",
+      "7.6"
+    ],
+    "kind": "file",
+    "required_when": "always",
+    "template": "templates/docs/RUNBOOK.md"
+  },
+  "privacy": {
+    "path": "docs/PRIVACY.md",
+    "writer": "ah-handoff",
+    "readers": [
+      "human"
+    ],
+    "steps": [
+      "6.1"
+    ],
+    "kind": "file",
+    "required_when": "storage.type != none",
+    "template": "templates/docs/PRIVACY.md"
+  },
+  "changelog": {
+    "path": "CHANGELOG.md",
+    "writer": "ah-handoff",
+    "readers": [
+      "human"
+    ],
+    "steps": [
+      "6.1"
+    ],
+    "kind": "file",
+    "required_when": "always",
+    "template": "templates/docs/CHANGELOG.md"
+  },
+  "delivery": {
+    "path": "docs/60-postavka.md",
+    "writer": "ah-handoff",
+    "readers": [
+      "human"
+    ],
+    "steps": [
+      "6.2"
+    ],
+    "kind": "file",
+    "required_when": "always"
+  },
+  "itogi": {
+    "path": "docs/60-itogi.md",
+    "writer": "ah-handoff",
+    "readers": [
+      "ah-flow"
+    ],
+    "steps": [
+      "6.3"
+    ],
+    "kind": "file",
+    "required_when": "always",
+    "template": "templates/docs/60-itogi.md"
+  },
+  "server_doc": {
+    "path": "docs/70-server.md",
+    "writer": "ah-server",
+    "readers": [
+      "human"
+    ],
+    "steps": [
+      "7.1",
+      "7.2",
+      "7.3",
+      "7.4",
+      "7.5"
+    ],
+    "kind": "file",
+    "required_when": "hosting.kind != local-demo",
+    "template": "templates/docs/70-server.md"
+  },
+  "repo_ruleset": {
+    "location": "github",
+    "writer": "ah-repo",
+    "readers": [],
+    "steps": [],
+    "kind": "file",
+    "required_when": "always",
+    "note": "защита main через gh api; факт — строка в docs/run-log.md"
+  }
+}

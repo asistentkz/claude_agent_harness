@@ -1,0 +1,12 @@
+.git
+.github
+.harness
+.harness-pack
+.env
+.env.*
+secrets
+qa/runs
+docs
+design
+node_modules
+backend/bin
