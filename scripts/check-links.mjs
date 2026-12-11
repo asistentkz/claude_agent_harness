@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Битые ссылки: относительные ссылки и якоря в *.md, ссылки на правила rule:<id> в *.mjs и *.md,
-// пути «вид из проекта» .harness/… (разрешаются в корень харнесса). Критерий 2.
+// пути «вид из проекта» .harness/… (разрешаются в корень харнесса), href/src и якоря страниц *.html в корне. Критерий 2.
 //   node check-links.mjs [--root <каталог>] [--json]
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -101,7 +101,26 @@ export function checkLinks(root) {
       }
     });
   }
-  return { files: files.length, broken };
+  // страницы в корне (SHEMA.html): относительные href/src и якоря внутри страницы
+  const pages = walk(root, ['.html'], [], IGNORED).filter((f) => !rel(root, f).includes('/'));
+  for (const file of pages) {
+    const r = rel(root, file);
+    const text = readFileSync(file, 'utf8');
+    const ids = new Set([...text.matchAll(/\sid=["']([^"']+)["']/g)].map((m) => m[1]));
+    text.split(/\r?\n/).forEach((line, i) => {
+      for (const m of line.matchAll(/\s(?:href|src)=["']([^"']+)["']/g)) {
+        const target = m[1];
+        if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('//')) continue;
+        const [p, hash] = target.split('#');
+        if (!p) {
+          if (hash && !ids.has(decodeURIComponent(hash))) broken.push({ where: `${r}:${i + 1}`, target, why: 'нет такого id на странице' });
+          continue;
+        }
+        if (!existsSync(resolve(dirname(file), decodeURIComponent(p)))) broken.push({ where: `${r}:${i + 1}`, target, why: 'файла нет' });
+      }
+    });
+  }
+  return { files: files.length + pages.length, broken };
 }
 
 if (isMain(import.meta.url)) {

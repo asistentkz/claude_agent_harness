@@ -1,0 +1,1723 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Харнесс для вайбкодера — весь путь одной страницей</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700&family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+  :root{
+    color-scheme:light;
+    --paper:#F6F7F9; --card:#FFFFFF; --ink:#131820; --muted:#5A6472; --line:#DEE2E9;
+    --accent:#0E6E60; --accent-soft:#E4F1EE; --stop:#B4451F; --stop-soft:#FBEBE4;
+    --warn:#8A6D1F; --warn-soft:#FAF2DC;
+    --term-bg:#12161C; --term-ink:#D9DFE7; --term-dim:#79848F;
+    --tg:#7BC49A; --tr:#E38173; --ty:#D9B25F; --tp:#8FD3FF;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      color-scheme:dark;
+      --paper:#0D1015; --card:#151A21; --ink:#E7EBF1; --muted:#98A2B1; --line:#252C36;
+      --accent:#4FBFA8; --accent-soft:#152621; --stop:#E29070; --stop-soft:#2A1A14;
+      --warn:#D6B569; --warn-soft:#241E10;
+      --term-bg:#0A0D11; --term-ink:#D9DFE7; --term-dim:#6E7A87;
+    }
+  }
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --paper:#0D1015; --card:#151A21; --ink:#E7EBF1; --muted:#98A2B1; --line:#252C36;
+    --accent:#4FBFA8; --accent-soft:#152621; --stop:#E29070; --stop-soft:#2A1A14;
+    --warn:#D6B569; --warn-soft:#241E10;
+    --term-bg:#0A0D11; --term-ink:#D9DFE7; --term-dim:#6E7A87;
+  }
+
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0; background:var(--paper); color:var(--ink);
+    font-family:"Golos Text","Segoe UI",system-ui,-apple-system,sans-serif; font-size:16px; line-height:1.55;
+    overflow-wrap:break-word;}
+  .wrap{max-width:920px; margin:0 auto; padding:40px 22px 80px;}
+  h1,h2,h3,h4{font-family:"Bitter",Georgia,serif; text-wrap:balance; margin:0;}
+  h1{font-size:2.35rem; font-weight:700; letter-spacing:-.01em; line-height:1.12;}
+  h2{font-size:1.45rem; font-weight:700; margin:0 0 6px;}
+  h3{font-size:1.08rem; font-weight:700;}
+  p{margin:0 0 12px; max-width:66ch;}
+  a{color:var(--accent);}
+  code{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace; font-size:.87em;
+    background:var(--accent-soft); color:var(--ink); padding:1px 5px; border-radius:4px;
+    overflow-wrap:anywhere;}
+
+  header{border-bottom:2px solid var(--ink); padding-bottom:22px; margin-bottom:28px;}
+  .top{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px;}
+  .kicker{font-family:"JetBrains Mono",monospace; font-size:.72rem; letter-spacing:.16em;
+    text-transform:uppercase; color:var(--muted);}
+  .theme{font-family:"JetBrains Mono",monospace; font-size:.72rem; letter-spacing:.04em;
+    background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:6px;
+    padding:6px 10px; cursor:pointer;}
+  .theme:hover{border-color:var(--accent);}
+  .theme:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+  .lede{font-size:1.05rem; color:var(--muted); max-width:62ch; margin-top:14px;}
+
+  .legend{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; margin:20px 0 18px;}
+  .legend div{background:var(--card); border:1px solid var(--line); border-radius:8px; padding:11px 13px; font-size:.86rem;}
+  .legend div:first-child{border-color:var(--accent); border-width:1px 1px 1px 3px;}
+  .legend b{display:block; font-family:"JetBrains Mono",monospace; font-size:.76rem;
+    letter-spacing:.04em; margin-bottom:3px;}
+
+  .part{margin:54px 0 26px; padding-top:16px; border-top:1px solid var(--line);}
+  .part .num{font-family:"JetBrains Mono",monospace; font-size:.74rem; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--accent); font-weight:700;}
+  .part p{margin-top:8px; color:var(--muted); font-size:.95rem;}
+
+  .step{background:var(--card); border:1px solid var(--line); border-left:3px solid var(--accent);
+    border-radius:6px; padding:18px 20px; margin:0 0 16px;}
+  .step.stop{border-left-color:var(--stop);}
+  .step-head{display:flex; gap:12px; align-items:baseline; margin-bottom:6px; flex-wrap:wrap;}
+  .id{font-family:"JetBrains Mono",monospace; font-weight:700; font-size:.8rem;
+    background:var(--ink); color:var(--paper); padding:2px 7px; border-radius:4px; white-space:nowrap;}
+  .step.stop .id{background:var(--stop); color:#fff;}
+  .who{font-family:"JetBrains Mono",monospace; font-size:.75rem; color:var(--muted);}
+  .step h3{flex:1 1 260px;}
+
+  .lbl{font-family:"JetBrains Mono",monospace; font-size:.7rem; letter-spacing:.12em;
+    text-transform:uppercase; color:var(--muted); margin:16px 0 6px;}
+
+  pre{background:var(--term-bg); color:var(--term-ink); font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;
+    font-size:.79rem; line-height:1.5; padding:13px 15px; border-radius:7px;
+    overflow-x:auto; margin:0 0 4px; max-width:100%;}
+  pre .p{color:var(--tp);}
+  pre .g{color:var(--tg);} pre .r{color:var(--tr);} pre .y{color:var(--ty);}
+  pre .d{color:var(--term-dim);}
+  .real{font-size:.7rem; color:var(--muted); font-family:"JetBrains Mono",monospace; margin:0 0 12px;}
+
+  .ask{background:var(--accent-soft); border-left:3px solid var(--accent); border-radius:7px;
+    padding:12px 15px; margin:0 0 8px; font-size:1rem; max-width:66ch;}
+  .ask b{font-family:"JetBrains Mono",monospace; font-size:.7rem; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--accent); display:block; margin-bottom:5px;}
+  .did{font-size:.85rem; color:var(--muted); margin:0 0 14px; padding-left:20px;}
+  .did li{margin-bottom:2px;}
+  .did code{background:none; padding:0; font-size:.95em;}
+
+  .say{background:var(--card); border:1px solid var(--line); border-radius:7px; padding:11px 14px;
+    margin:0 0 12px; font-size:.95rem; max-width:62ch;}
+  .say b{font-family:"JetBrains Mono",monospace; font-size:.72rem; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--muted); display:block; margin-bottom:3px;}
+
+  table{width:100%; border-collapse:collapse; font-size:.9rem; margin:0 0 12px;}
+  .scroll{overflow-x:auto; margin-bottom:12px; max-width:100%;}
+  .scroll table{margin:0;}
+  th,td{text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:top;}
+  th{font-family:"JetBrains Mono",monospace; font-size:.7rem; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--muted); font-weight:400; border-bottom:1px solid var(--ink);}
+  td:first-child{font-weight:600;}
+  .fork td:first-child{color:var(--accent); white-space:nowrap;}
+  .map td:first-child{white-space:nowrap; font-family:"JetBrains Mono",monospace; font-size:.8rem;}
+  .stopcell{color:var(--stop); font-weight:600;}
+  @media (max-width:600px){
+    .wrap{padding:28px 14px 72px;}
+    h1{font-size:1.8rem;}
+    .step{padding:15px 14px;}
+    .fork td:first-child{white-space:normal; min-width:7.5em;}
+    th,td{padding:6px 7px;}
+  }
+
+  .note, .flag{border-radius:6px; padding:12px 15px; margin:0 0 14px; font-size:.9rem;}
+  .note{background:var(--warn-soft); border-left:3px solid var(--warn);}
+  .flag{background:var(--stop-soft); border-left:3px solid var(--stop);}
+  .note p:last-child, .flag p:last-child, .step p:last-child{margin-bottom:0;}
+  ul,ol{margin:0 0 12px; padding-left:22px;} li{margin-bottom:5px;}
+  .why{color:var(--muted); font-size:.88rem; font-style:italic; max-width:62ch;}
+  footer{margin-top:56px; padding-top:20px; border-top:1px solid var(--line);
+    color:var(--muted); font-size:.85rem;}
+
+  [id]{scroll-margin-top:18px;}
+  @media (prefers-reduced-motion: no-preference){ html{scroll-behavior:smooth;} }
+  .toc{background:var(--card); border:1px solid var(--line); border-radius:8px; margin:0 0 22px;}
+  .toc summary{cursor:pointer; list-style:none; display:flex; gap:10px; align-items:baseline; flex-wrap:wrap;}
+  .toc summary::-webkit-details-marker{display:none;}
+  .toc summary::before{content:"▸"; color:var(--accent); font-size:.8em; flex:none;
+    transition:transform .15s; display:inline-block;}
+  .toc details[open] > summary::before{transform:rotate(90deg);}
+  #toc-root > summary{padding:14px 18px;}
+  .toc-title{font-family:"Bitter",Georgia,serif; font-weight:700; font-size:1.05rem;}
+  .toc-hint{font-size:.8rem; color:var(--muted);}
+  .toc ol{list-style:none; padding:0; margin:0;}
+  .toc-parts{padding:0 18px 12px !important;}
+  .toc-parts > li{margin:0; border-top:1px solid var(--line);}
+  .toc-parts > li > details > summary, .toc-solo > a{padding:9px 0; font-weight:600;}
+  .toc .cnt{margin-left:auto; font-family:"JetBrains Mono",monospace; font-size:.7rem;
+    color:var(--muted); font-weight:400;}
+  .toc-steps{padding:0 0 8px 22px !important;}
+  .toc-steps li{margin:0;}
+  .toc a{display:flex; gap:10px; align-items:baseline; color:var(--ink); text-decoration:none;}
+  .toc-steps a{padding:4px 0; font-size:.92rem;}
+  .toc-go a{color:var(--muted); font-size:.85rem;}
+  .toc a:hover, .toc a:focus-visible, .toc summary:hover{color:var(--accent);}
+  .toc a:focus-visible, .toc summary:focus-visible, .totop:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+  .toc .n{font-family:"JetBrains Mono",monospace; font-size:.72rem; font-weight:700;
+    color:var(--accent); min-width:5.2em; flex:none;}
+  .toc .stopn{color:var(--stop);}
+  @media (max-width:600px){ .toc .n{min-width:4.2em;} .toc-steps{padding-left:8px !important;} }
+  @media (prefers-reduced-motion: reduce){ .toc summary::before{transition:none;} }
+  .totop{position:fixed; right:16px; bottom:16px; background:var(--ink); color:var(--paper);
+    font-family:"JetBrains Mono",monospace; font-size:.72rem; letter-spacing:.06em;
+    padding:8px 11px; border-radius:6px; text-decoration:none; opacity:.85;}
+  .totop:hover{opacity:1;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="top">
+    <div class="kicker">claude_agent_harness · версия 0.1.0</div>
+    <button class="theme" type="button" id="theme-btn" aria-label="Переключить тему">Тема: как в системе</button>
+  </div>
+  <h1>Весь путь вайбкодера одной страницей</h1>
+  <p class="lede">Что пишешь агенту обычными словами, что он делает сам, где нужен ты и что
+  выбираешь на развилках. От чистого компьютера до сданного продукта на сервере и жизни
+  после сдачи. Для того, кто будет этим работать, и для его руководителя.</p>
+</header>
+
+<div class="legend">
+  <div><b>✎ пишешь агенту</b>готовая фраза: копируй как есть или говори своими словами</div>
+  <div><b>⏹ остановка</b>шаг делает человек: без тебя агент дальше не идёт</div>
+  <div><b>⑃ развилка</b>что ты ответил или что видишь — и что будет дальше</div>
+  <div><b>▮ в терминале</b>как выглядит вывод; под блоком подписано, живой он или схема</div>
+</div>
+
+<div class="flag"><b>Харнесс 0.1 живьём ещё не прогонялся.</b> Он собран по спецификации
+и покрыт своими тестами, но на настоящем проекте не проверен. Поэтому в итогах каждого проекта
+есть обязательный раздел «Где харнесс соврал», а расхождения пишутся в Issues репозитория
+харнесса. Эта страница описывает версию из файла <a href="KIT_VERSION">KIT_VERSION</a>;
+если она разошлась с документами — правы документы (<a href="README.md">README.md</a>,
+<a href="INSTRUKCIYA.md">INSTRUKCIYA.md</a>, <a href="process/00-flow.md">process/</a>).</div>
+
+<nav class="toc" id="soderzhanie" aria-label="Содержание">
+<details id="toc-root">
+<summary><span class="toc-title">Содержание</span><span class="toc-hint">13 частей · 63 разделов · нажми, чтобы раскрыть</span></summary>
+<ol class="toc-parts">
+<li class="toc-solo"><a href="#vybor"><span class="n">0.2</span>Первым делом: MVP или полный продукт</a></li>
+<li class="toc-solo"><a href="#esli-ne-tak"><span class="n stopn">⏹</span>Если агент ведёт себя не так</a></li>
+<li class="toc-solo"><a href="#s-sekrety"><span class="n stopn">⏹</span>Секреты — никогда в чат</a></li>
+<li class="toc-solo"><a href="#s-zastryali"><span class="n">тупик</span>Что говорить, когда всё встало</a></li>
+<li class="toc-solo"><a href="#s-karta"><span class="n">карта</span>Что на каком шаге происходит</a></li>
+<li><details>
+<summary><span class="n">Начало</span>Что это и кому<span class="cnt">5</span></summary>
+<ol class="toc-steps">
+<li class="toc-go"><a href="#part-intro">↳ к началу части</a></li>
+<li><a href="#s-chto-eto"><span class="n">суть</span>Всю работу делает агент, ты говоришь словами</a></li>
+<li><a href="#s-v-01"><span class="n">версия</span>Что умеет версия 0.1 — и чего не умеет</a></li>
+<li><a href="#s-skolko"><span class="n">время</span>Сколько это занимает</a></li>
+<li><a href="#vybor"><span class="n">0.2</span>Первым делом: MVP или полный продукт</a></li>
+<li><a href="#esli-ne-tak"><span class="n stopn">⏹</span>Если агент ведёт себя не так</a></li>
+</ol></details></li>
+<li><details>
+<summary><span class="n">Часть 0</span>До первого проекта<span class="cnt">7</span></summary>
+<ol class="toc-steps">
+<li class="toc-go"><a href="#part-0">↳ к началу части</a></li>
+<li><a href="#s-0-a"><span class="n">0.а</span>Заведи аккаунт на GitHub</a></li>
+<li><a href="#s-0-b"><span class="n">0.б</span>Поставь Claude Code — единственное, что руками</a></li>
+<li><a href="#s-0-v"><span class="n">0.в</span>Попроси поставить харнесс</a></li>
+<li><a href="#s-0-g"><span class="n">0.г</span>Проверь, что харнесс встал</a></li>
+<li><a href="#s-0-d"><span class="n">0.д</span>Прогони учебную задачу — не пропускай</a></li>
+<li><a href="#s-0-e"><span class="n">0.е</span>Прочитай два файла</a></li>
+<li><a href="#s-0-zh"><span class="n stopn">⏹</span>Пароли, ключи и токены в чат не пишутся — никогда</a></li>
+</ol></details></li>
+<li><details>
+<summary><span class="n">Часть 1</span>Старт проекта: одно сообщение и свой репозиторий<span class="cnt">9</span></summary>
+<ol class="toc-steps">
+<li class="toc-go"><a href="#part-1">↳ к началу части</a></li>
+<li><a href="#s-0-1"><span class="n">0.1</span>Осмотр машины</a></li>
+<li><a href="#s-0-2"><span class="n stopn">0.2 ⏹</span>Одно стартовое сообщение — остальное агент решает сам</a></li>
+<li><a href="#s-0-2-klass"><span class="n">0.2</span>Как агент классифицирует проект</a></li>
+<li><a href="#s-manifest"><span class="n">0.2</span>Паспорт проекта — project.yaml</a></li>
+<li><a href="#s-0-2a"><span class="n stopn">0.2а · 0.2б ⏹</span>Установка программ и плановый перезапуск</a></li>
+<li><a href="#s-0-3"><span class="n stopn">0.3 ⏹</span>Свой приватный репозиторий</a></li>
+<li><a href="#s-0-4"><span class="n">0.4</span>Первая проверка — обе зелёные</a></li>
+<li><a href="#s-doska"><span class="n">доска</span>Доска 00-status.md — главная страница проекта</a></li>
+<li><a href="#s-sessii"><span class="n">сессии</span>Одна фаза — одна сессия, в коде — одна задача</a></li>
+</ol></details></li>
+<li><details>
+<summary><span class="n">Часть 2</span>Бизнес-ТЗ: что и для кого делаем<span class="cnt">3</span></summary>
+<ol class="toc-steps">
+<li class="toc-go"><a href="#part-2">↳ к началу части</a></li>
+<li><a href="#s-1-1"><span class="n">1.1–1.3</span>Контекст, бизнес-ТЗ и его проверка</a></li>
+<li><a href="#s-1-4"><span class="n stopn">1.4 + 1.5 ⏹</span>Страница бизнес-ТЗ: вопросы и приёмка одним ответом</a></li>
+<li><a href="#s-paket"><span class="n stopn">пакет ⏹</span>Пакет приёмки — одна страница вместо трёх ожиданий</a></li>
+</ol></details></li>
+<li><details>
+<summary><span class="n">Часть 3</span>Дизайн без дизайнера<span class="cnt">6</span></summary>
+<ol class="toc-steps">
+<li class="toc-go"><a href="#part-3">↳ к началу части</a></li>
+<li><a href="#s-ds"><span class="n">2.1–2.2</span>Дизайн-система, каталог и поверхность</a></li>
+<li><a href="#s-2-3"><span class="n">2.3–2.4</span>ТЗ дизайнера и его проверка</a></li>
+<li><a href="#s-2-5"><span class="n">2.5</span>Отрисовка макета</a></li>
+<li><a href="#s-2-6"><span class="n">2.6–2.7</span>Две проверки макета — и они разные</a></li>
+<li><a href="#s-2-8"><span class="n stopn">2.8 ⏹</span>Приёмка макетов — единственная остановка фазы</a></li>
+<li><a href="#s-2-9"><span class="n">2.9</span>Переезд принятого макета</a></li>
+</ol></details></li>
+<li><details>
+<summary><span class="n">Часть 4</span>Тех-задания: план работы без тебя<span class="cnt">2</span></summary>
+<ol class="toc-steps">
+<li class="toc-go"><a href="#part-4">↳ к началу части</a></li>
+<li><a href="#s-3-1"><span class="n">3.1–3.7</span>Общее ТЗ, ТЗ сторон, ревью и сверка</a></li>
+<li><a href="#s-3-konec"><span class="n stopn">конец прогона ⏹</span>PR документов и новая сессия</a></li>
+</ol></details></li>
+<li><details>
+<summary><span class="n">Часть 5</span>Код: задача за задачей<span class="cnt">7</span></summary>
+<ol class="toc-steps">
+<li class="toc-go"><a href="#part-5">↳ к началу части</a></li>
+<li><a href="#s-4-marshrut"><span class="n">старт</span>Маршрут задачи — печатается, подтверждения не ждёт</a></li>
+<li><a href="#s-4-1"><span class="n">4.1–4.2</span>Тест до кода — и почему тест не подгонят</a></li>
+<li><a href="#s-4-3"><span class="n">4.3</span>Проверка скриптом — вердикт не пересматривается</a></li>
+<li><a href="#s-4-4"><span class="n">4.4–4.5</span>Ревью отдельными агентами и разбор замечаний</a></li>
+<li><a href="#s-4-7"><span class="n stopn">4.6–4.7 ⏹</span>Закрытие и «отправляй»</a></li>
+<li><a href="#s-4-stuck"><span class="n stopn">⛔</span>Три попытки — потом стоп</a></li>
+<li><a href="#s-4-optim"><span class="n">оптимизация</span>Задача «Оптимизация (бэк)» и слово «тормозит»</a></li>
+</ol></details></li>
+<li><details>
+<summary><span class="n">Часть 6</span>Проверка готового продукта<span class="cnt">7</span></summary>
+<ol class="toc-steps">
+<li class="toc-go"><a href="#part-6">↳ к началу части</a></li>
+<li><a href="#s-5-1"><span class="n">5.1–5.2</span>Сквозные тесты и ревью безопасности всего продукта</a></li>
+<li><a href="#s-5-3"><span class="n">5.3–5.3б</span>Проверка через экран: робот, ловушка и два судьи</a></li>
+<li><a href="#s-lovushka"><span class="n stopn">5.3 ⏹</span>Ловушка честности — одно слово, один раз за проект</a></li>
+<li><a href="#s-5-4"><span class="n">5.4</span>Цикл исправлений — до трёх кругов</a></li>
+<li><a href="#s-5-5"><span class="n stopn">5.5 ⏹</span>Приёмка на демо — самая важная</a></li>
+<li><a href="#s-samopriyomka"><span class="n">самоприёмка</span>Если принимаешь сам</a></li>
+<li><a href="#s-5-6"><span class="n stopn">5.6 ⏹</span>Согласие робота с человеком — строки копируешь ты</a></li>
+</ol></details></li>
+<li><details>
+<summary><span class="n">Часть 7</span>Сдача: документы, поставка, итоги<span class="cnt">3</span></summary>
+<ol class="toc-steps">
+<li class="toc-go"><a href="#part-7">↳ к началу части</a></li>
+<li><a href="#s-6-1"><span class="n">6.1</span>Документация в репозитории</a></li>
+<li><a href="#s-6-2"><span class="n stopn">6.2 ⏹</span>Сборка поставки из чистого клона</a></li>
+<li><a href="#s-6-3"><span class="n">6.3</span>Итоги и «Где харнесс соврал»</a></li>
+</ol></details></li>
+<li><details>
+<summary><span class="n">Часть 8</span>Сервер: перенести продукт с компьютера<span class="cnt">4</span></summary>
+<ol class="toc-steps">
+<li class="toc-go"><a href="#part-8">↳ к началу части</a></li>
+<li><a href="#s-7-hosting"><span class="n">7.0</span>Где живёт и сколько адресов</a></li>
+<li><a href="#s-7-1"><span class="n">7.1</span>Изучить сервер — только чтение</a></li>
+<li><a href="#s-7-2"><span class="n stopn">7.2 ⏹</span>План размещения и твоё «да»</a></li>
+<li><a href="#s-7-3"><span class="n">7.3–7.6</span>Подготовка, перенос, проверка, откат</a></li>
+</ol></details></li>
+<li><details>
+<summary><span class="n">Часть 9</span>Жизнь после сдачи<span class="cnt">1</span></summary>
+<ol class="toc-steps">
+<li class="toc-go"><a href="#part-9">↳ к началу части</a></li>
+<li><a href="#s-8"><span class="n">8.1–8.6</span>Что делать, когда что-то случилось</a></li>
+</ol></details></li>
+<li><details>
+<summary><span class="n">Часть 10</span>MVP: короткий путь и ворота к живым<span class="cnt">3</span></summary>
+<ol class="toc-steps">
+<li class="toc-go"><a href="#part-mvp">↳ к началу части</a></li>
+<li><a href="#s-mvp"><span class="n">MVP</span>Где ты нужен и что отложено</a></li>
+<li><a href="#s-mvp-vorota"><span class="n stopn">Ж.1–Ж.9 ⏹</span>Ворота к живым пользователям</a></li>
+<li><a href="#s-mvp-perehod"><span class="n">переход</span>MVP → полный продукт на том же коде</a></li>
+</ol></details></li>
+<li><details>
+<summary><span class="n">Справка</span>Секреты, тупики, карта шагов<span class="cnt">6</span></summary>
+<ol class="toc-steps">
+<li class="toc-go"><a href="#spravka">↳ к началу части</a></li>
+<li><a href="#s-sekrety"><span class="n stopn">⏹</span>Секреты — никогда в чат</a></li>
+<li><a href="#s-zastryali"><span class="n">тупик</span>Что говорить, когда всё встало</a></li>
+<li><a href="#s-karta"><span class="n">карта</span>Что на каком шаге происходит</a></li>
+<li><a href="#s-skilly"><span class="n">скиллы</span>Команды, которые можно назвать</a></li>
+<li><a href="#s-ogranicheniya"><span class="n">огр.</span>Известные ограничения версии</a></li>
+<li><a href="#s-obnovlenie"><span class="n">харнесс</span>Обновить или удалить харнесс</a></li>
+</ol></details></li>
+</ol>
+</details>
+</nav>
+
+<div class="part" id="part-intro">
+  <div class="num">Начало · 10 минут</div>
+  <h2>Что это и кому</h2>
+  <p>Набор правил, процедур, проверок, скиллов и агентов для Claude Code. Он помогает человеку
+  без опыта программирования сделать <b>отдельный сервис</b> — бота, API или веб-приложение
+  с экраном — и довести его от идеи до работающего продукта на сервере.</p>
+</div>
+
+<div class="step" id="s-chto-eto">
+  <div class="step-head"><span class="id">суть</span><h3>Всю работу делает агент, ты говоришь словами</h3></div>
+  <p>Ты не набираешь команд и не принимаешь технических решений. Ты рассказываешь, что нужно,
+  отвечаешь на вопросы о поведении продукта и принимаешь результат. Проверки делают скрипты,
+  ревью — отдельные агенты. Команды на этой странице показаны, чтобы ты их <b>узнавал</b>,
+  а не набирал.</p>
+  <div class="lbl">Кто что решает</div>
+  <div class="scroll"><table>
+    <tr><th>Ты</th><th>Агент — и называет допущение одной строкой</th></tr>
+    <tr><td>MVP или полный продукт; что делаем и для кого; кто принимает; где будет жить сервис; где покажешь результат; ответы на вопросы о поведении; годится ли результат; можно ли отправлять наружу</td><td>язык программирования и библиотеки, нужна ли база, как устроен вход, объём задачи, как разложить код, каталог и порт на сервере</td></tr>
+  </table></div>
+  <p>Ошибся агент с объёмом — скажи «это больше, чем кажется» или «это мелочь», он
+  переключится.</p>
+  <div class="lbl">Каждый ответ агента начинается так</div>
+  <div class="say"><b>Простыми словами</b>Что случилось и что нужно от тебя, в 2–3 коротких
+  предложениях без терминов. Последняя строка — «От тебя нужно: …» или «От тебя ничего не
+  нужно». Красное остаётся красным: «не работает», а не «почти получилось».</div>
+  <p class="why">Дальше идут подробности для следующей сессии — читать их необязательно. Блок
+  требует стиль ответа харнесса, а ответ без него возвращает на переписывание стоп-хук.</p>
+</div>
+
+<div class="step" id="s-v-01">
+  <div class="step-head"><span class="id">версия</span><h3>Что умеет версия 0.1 — и чего не умеет</h3></div>
+  <div class="scroll"><table>
+    <tr><th></th><th>Сейчас</th><th>Позже</th></tr>
+    <tr><td>сервер</td><td>Go (chi, pgx, goose)</td><td>Python — 0.2, PHP — 0.3</td></tr>
+    <tr><td>экран</td><td>нет экрана или страницы с сервера</td><td>интерфейс на Vite (React / Vue / Svelte) — 0.4</td></tr>
+    <tr><td>макеты</td><td>страницей в браузере</td><td>Фигма — к 1.0</td></tr>
+    <tr><td>хостинг</td><td>свой Linux-сервер по SSH — полностью; показ с компьютера</td><td>платформы и обычный хостинг — ограничения в 0.2</td></tr>
+    <tr><td>вход пользователей</td><td>по приглашению админа; служебный токен для программ</td><td>—</td></tr>
+  </table></div>
+  <p>Чего нет в версии, агент скажет на старте и предложит доступное. <b>Обхода нет</b> — так
+  задумано: например, самописный «живой» интерфейс поверх страниц с сервера — это и есть обход.</p>
+  <div class="lbl">Чего харнесс не делает</div>
+  <ul>
+    <li><b>Не заменяет продуктовое решение.</b> Проверяет, что сделано то, что описано, а не что
+    описано верно. Ошибка в замысле пройдёт все проверки.</li>
+    <li><b>Не проверяет удобство.</b> Неудобство видит только человек на живом продукте.</li>
+    <li><b>Не выбирает и не оплачивает хостинг</b> и не регистрирует домен.</li>
+    <li><b>Не отправляет ничего наружу сам:</b> <code>push</code>, выкладка, письма — только по
+    твоему слову.</li>
+    <li><b>Не заменяет дизайнера на новом паттерне:</b> экран без готовых компонентов соберётся,
+    но это долг.</li>
+  </ul>
+  <p class="why">Прототип «посмотреть, как это может выглядеть» харнесс не нужен — его быстрее
+  сделать несколькими запросами к агенту. Харнесс — для того, что увидят живые пользователи или
+  что придётся поддерживать.</p>
+</div>
+
+<div class="step" id="s-skolko">
+  <div class="step-head"><span class="id">время</span><h3>Сколько это занимает</h3></div>
+  <div class="scroll"><table>
+    <tr><th>Что</th><th>Сколько</th></tr>
+    <tr><td>установка с чистого компьютера</td><td>30–60 минут, большая часть — ожидание загрузок</td></tr>
+    <tr><td>MVP: одна функция, один-два экрана</td><td>1–3 дня</td></tr>
+    <tr><td>полный продукт: несколько экранов, своя база, вход по приглашению, сервер</td><td>1–2 недели</td></tr>
+  </table></div>
+  <p>Оценки — по устройству процесса, живьём не замерены. Время уходит не на шаги, а на ожидание
+  людей (до пяти рабочих дней на каждой приёмке), круги правок после ревью и перенос на сервер.</p>
+</div>
+
+<div class="step" id="vybor">
+  <div class="step-head"><span class="id">0.2</span><h3>Первым делом: MVP или полный продукт</h3><span class="who">твой выбор</span></div>
+  <p>Первый вопрос агента в каждом новом проекте и <b>главный выбор, который делаешь ты</b>.
+  Остальное на старте агент решает сам.</p>
+  <div class="scroll"><table>
+    <tr><th></th><th><a href="mvp/README.md">MVP</a></th><th>Полный продукт</th></tr>
+    <tr><td>зачем</td><td>показать заказчику и проверить идею</td><td>выпустить к живым пользователям</td></tr>
+    <tr><td>кто увидит</td><td>только заказчик — у тебя на компьютере или на тестовом адресе</td><td>все, кому продукт предназначен</td></tr>
+    <tr><td>где нужен ты</td><td><b>3 раза</b>: стартовое сообщение, пакет приёмки, демо</td><td>5–7 раз</td></tr>
+    <tr><td>документы</td><td>те же, короче; меньше проверок документов</td><td>полный набор</td></tr>
+    <tr><td>код</td><td colspan="2"><b>одинаково</b>: тест до кода, проверка скриптом, ревью кода и безопасности</td></tr>
+    <tr><td>потом</td><td>к живым — через <a href="#s-mvp-vorota">ворота</a>; в полный продукт — <b>на том же коде</b></td><td>—</td></tr>
+  </table></div>
+  <div class="lbl">⑃ Развилка</div>
+  <div class="scroll"><table class="fork">
+    <tr><th>Твой ответ</th><th>Что произойдёт</th></tr>
+    <tr><td>MVP</td><td><code>kit: mvp</code> в манифесте, дальше <a href="#part-mvp">маршрут MVP</a></td></tr>
+    <tr><td>полный продукт</td><td><code>kit: full</code>, весь путь этой страницы</td></tr>
+    <tr><td>не выбрал</td><td>«не знаю», «как лучше», ответа нет — <b>MVP без переспроса</b>, и одной строкой: «Начинаю как MVP — это быстрее и ничего не закрывает»</td></tr>
+  </table></div>
+  <p class="why">Почему этот вопрос задаётся, а остальные нет: «показываем идею или делаем
+  продукт для людей» — решение о продукте, ответить на него может только человек. Из MVP
+  в полный продукт перейти можно без переписывания кода, обратно — нет.</p>
+</div>
+
+<div class="step stop" id="esli-ne-tak">
+  <div class="step-head"><span class="id">⏹</span><h3>Если агент ведёт себя не так</h3></div>
+  <p>Всё перечисленное — <b>ошибки агента, а не твои</b>, и на каждую есть готовая фраза.</p>
+  <div class="scroll"><table class="fork">
+    <tr><th>Что происходит</th><th>Что сказать</th></tr>
+    <tr><td>задаёт технические вопросы, которых ты не понимаешь</td><td>«Я не смогу это оценить — реши сам и скажи одной строкой, что выбрал»</td></tr>
+    <tr><td>спрашивает одно и то же дважды</td><td>«Я уже ответил, делай»</td></tr>
+    <tr><td>после каждого шага спрашивает «продолжаем?»</td><td>«Иди по фазе сам до остановки». Такой вопрос в конце ответа один раз ловит хук <code>ah-stop-ritorika</code></td></tr>
+    <tr><td>просит прислать пароль или ключ</td><td>«Пароль в чат не присылают. Дай инструкцию — сделаю сам»</td></tr>
+    <tr><td>записал в ТЗ ровно твои слова и ничего не предложил</td><td>«Где «Что предлагаю сверх сказанного»? Пройди: пусто, ошибка, кто ещё, правка и удаление, границы»</td></tr>
+    <tr><td>идёт долго, а задача маленькая</td><td>«Это одна задача, не продукт»</td></tr>
+    <tr><td>задач очень много, многие крошечные</td><td>«Укрупни задачи»</td></tr>
+    <tr><td>просит открыть новую сессию посреди фазы</td><td>«Сначала запиши «Передачу» на доске»</td></tr>
+    <tr><td>нарисовал один вариант, а это полный продукт</td><td>«Где три варианта?»</td></tr>
+    <tr><td>не понимаешь объяснение</td><td>«Не понял, скажи короче и на примере»; второй раз — «реши сам»</td></tr>
+  </table></div>
+  <div class="flag"><b>И главное.</b> Ловишь себя на том, что отвечаешь «да» не вчитываясь, —
+  скажи вслух: «я не понимаю, о чём ты спрашиваешь». Харнесс держится на нескольких точках, где
+  человек смотрит по-настоящему; «да» не глядя выключает их. Агент и сам скажет, если ты
+  соглашался трижды подряд без единого уточнения.</div>
+</div>
+
+<div class="part" id="part-0">
+  <div class="num">Часть 0 · один вечер</div>
+  <h2>До первого проекта</h2>
+  <p>Руками ты заводишь аккаунт и ставишь <b>одну</b> программу. Всё остальное ставит агент —
+  ты просишь словами. Порядок — <a href="USTANOVKA.md">USTANOVKA.md</a>.</p>
+</div>
+
+<div class="step" id="s-0-a">
+  <div class="step-head"><span class="id">0.а</span><h3>Заведи аккаунт на GitHub</h3><span class="who">ты, в браузере</span></div>
+  <p>У каждого проекта будет свой <b>приватный</b> репозиторий на GitHub: там живут код,
+  история и проверки. Аккаунта нет — заведи на github.com, бесплатного достаточно. Запомни
+  логин: агент попросит разрешить вход в браузере.</p>
+</div>
+
+<div class="step" id="s-0-b">
+  <div class="step-head"><span class="id">0.б</span><h3>Поставь Claude Code — единственное, что руками</h3><span class="who">ты</span></div>
+  <p>Проще всего — приложение Claude Code для Windows или macOS с сайта Claude Code, двойным
+  щелчком. Привычнее терминал — сначала Node.js с nodejs.org, потом:</p>
+  <pre><span class="p">&gt;</span> npm install -g @anthropic-ai/claude-code</pre>
+  <p class="real">команда из USTANOVKA.md</p>
+  <div class="lbl">Что поставит агент, когда попросишь</div>
+  <div class="scroll"><table>
+    <tr><th>Программа</th><th>Когда</th></tr>
+    <tr><td>git, Node.js, GitHub CLI</td><td>при установке харнесса</td></tr>
+    <tr><td>Go</td><td>на старте проекта, шаг 0.2а</td></tr>
+    <tr><td>PostgreSQL</td><td>на старте, если продукт хранит своё</td></tr>
+    <tr><td>Chrome</td><td>на старте, если у продукта есть экран — в нём пойдут проверки через экран</td></tr>
+  </table></div>
+  <p>Android Studio, Xcode, эмуляторы, облачная база <b>не нужны вовсе</b>.</p>
+</div>
+
+<div class="step" id="s-0-v">
+  <div class="step-head"><span class="id">0.в</span><h3>Попроси поставить харнесс</h3><span class="who">агент · install.ps1 / install.sh</span></div>
+  <div class="ask"><b>✎ пишешь агенту</b>Вот ссылка на харнесс:
+  <code>https://github.com/asistentkz/claude_agent_harness</code>. Поставь его мне на этот
+  компьютер: скачай, установи всё, что для него нужно, и проверь, что установка прошла. Я в
+  разработке ничего не понимаю — если чего-то не хватает, поставь сам и потом скажи, что
+  сделал.</div>
+  <ul class="did">
+    <li>поставит git и Node.js, если их нет</li>
+    <li>скачает харнесс в короткую папку — не в «Program Files» и не в папку, которую синхронизирует облако</li>
+    <li>запустит <code>install.ps1</code> на Windows или <code>install.sh</code> на macOS и Linux</li>
+    <li>разложит скиллы <code>ah-*</code>, агентов <code>ah-*</code>, стиль ответа и хуки в <code>~/.claude</code></li>
+    <li>допишет хуки в <code>~/.claude/settings.json</code> — с резервной копией, чужие настройки не трогает</li>
+    <li>запишет, где лежит харнесс: <code>~/.claude/agent-harness.json</code></li>
+  </ul>
+  <div class="lbl">Где понадобишься ты</div>
+  <div class="scroll"><table class="fork">
+    <tr><th>Что увидишь</th><th>Что сделать</th></tr>
+    <tr><td>Windows: «Разрешить этому приложению вносить изменения?»</td><td>нажать <b>«Да»</b>; агент предупредит заранее</td></tr>
+    <tr><td>macOS: нужен Homebrew, а его нет</td><td>агент даст одну строку — вставь её в «Терминал» и введи там пароль от компьютера. В чат пароль не пиши</td></tr>
+    <tr><td>браузер открыл GitHub со страницей кода</td><td>нажать «Continue» и «Authorize» — это вход GitHub CLI в твой аккаунт</td></tr>
+    <tr><td>SmartScreen или антивирус ругается</td><td>разрешить, если агент сказал, что это его установка</td></tr>
+  </table></div>
+  <div class="lbl">▮ В конце — сводка</div>
+  <pre><span class="g">[ok]</span>   скиллы: …
+<span class="g">[ok]</span>   агенты: …
+<span class="g">[ok]</span>   стиль: ah-prostymi-slovami
+<span class="g">[ok]</span>   хуки: …
+<span class="g">[ok]</span>   settings.json: …
+<span class="g">[ok]</span>   указатель: ~/.claude/agent-harness.json
+<span class="r">[!!]</span>   doctor: нет gh — …</pre>
+  <p class="real">схема вывода из USTANOVKA.md</p>
+  <div class="lbl">⑃ Развилка</div>
+  <div class="scroll"><table class="fork">
+    <tr><th>Что видишь</th><th>Что писать</th></tr>
+    <tr><td><code>[ok]</code></td><td>ничего — готово</td></tr>
+    <tr><td><code>[--]</code></td><td>ничего — пропущено намеренно</td></tr>
+    <tr><td><code>[!!]</code></td><td>«Почини то, что с [!!]». Не разбирайся в выводе сам</td></tr>
+  </table></div>
+  <p class="why">Установку безопасно повторять: при повторе печатается «без изменений». Go,
+  PostgreSQL и Chrome на этом шаге могут быть не нужны — агент поставит их на старте проекта.</p>
+</div>
+
+<div class="step" id="s-0-g">
+  <div class="step-head"><span class="id">0.г</span><h3>Проверь, что харнесс встал</h3><span class="who">ah-flow</span></div>
+  <div class="ask"><b>✎ пишешь агенту</b>Начнём проект. Что дальше?</div>
+  <div class="lbl">⑃ Развилка</div>
+  <div class="scroll"><table class="fork">
+    <tr><th>Ответ агента</th><th>Что это значит</th></tr>
+    <tr><td>не нашёл проект, предлагает начать новый с вопроса «MVP или полный продукт?»</td><td>харнесс установлен. То же даёт команда <code>/ah-flow</code></td></tr>
+    <tr><td>не понял, о чём речь</td><td>скиллы не доехали: «Харнесс не подключился, проверь установку и переустанови»</td></tr>
+  </table></div>
+</div>
+
+<div class="step" id="s-0-d">
+  <div class="step-head"><span class="id">0.д</span><h3>Прогони учебную задачу — не пропускай</h3></div>
+  <p>Первый настоящий проект — плохое место, чтобы разбираться в процессе.</p>
+  <div class="ask"><b>✎ пишешь агенту</b>Давай прогоним учебную задачу, чтобы я понял процесс.
+  Продукт: бот, который раз в день присылает напоминание из списка. Пройди со мной шаги до 1.5
+  и код не пиши.</div>
+  <p>Увидишь доску и почему она в файле, стартовое сообщение и выводы агента, почему вопросы
+  бизнесу нельзя обойти, как выглядит красная проверка.</p>
+</div>
+
+<div class="step" id="s-0-e">
+  <div class="step-head"><span class="id">0.е</span><h3>Прочитай два файла</h3></div>
+  <div class="scroll"><table>
+    <tr><th>Файл</th><th>Сколько</th><th>Зачем</th></tr>
+    <tr><td><a href="INSTRUKCIYA.md">INSTRUKCIYA.md</a></td><td>10 минут</td><td>как устроен процесс</td></tr>
+    <tr><td><a href="rules/security.md">rules/security.md</a> и <a href="rules/privacy.md">rules/privacy.md</a></td><td>10 минут</td><td>границы, нарушение которых — причина не принять продукт</td></tr>
+  </table></div>
+  <p>Остальное агент прочитает сам на нужном шаге. Тому, кто принимает результат, — одна
+  страница <a href="process/priyomka.md">process/priyomka.md</a>.</p>
+</div>
+
+<div class="step stop" id="s-0-zh">
+  <div class="step-head"><span class="id">⏹</span><h3>Пароли, ключи и токены в чат не пишутся — никогда</h3></div>
+  <p>Ни тобой, ни агентом. Переписка — не разговор, а файл: она сохраняется, сжимается,
+  попадает в журналы и в следующие сессии. <b>Секрет из переписки считается утёкшим и
+  меняется.</b> Как агент обходится без этого — <a href="#s-sekrety">раздел про секреты</a>.</p>
+</div>
+
+<div class="part" id="part-1">
+  <div class="num">Часть 1 · фаза 0 · шаги 0.1–0.4</div>
+  <h2>Старт проекта: одно сообщение и свой репозиторий</h2>
+  <p>Обычно фазы 0–3 идут <b>одним прогоном</b> <code>ah-prep</code>: каждый шаг делает свежий
+  агент, ведущий держит только сводки, а ты нужен только там, где без тебя нельзя. Процедуры —
+  <a href="process/13-prep.md">13-prep</a> и <a href="process/01-start.md">01-start</a>.</p>
+</div>
+
+<div class="step" id="s-0-1">
+  <div class="step-head"><span class="id">0.1</span><h3>Осмотр машины</h3><span class="who">ah-start · doctor.mjs</span></div>
+  <p>Агент проверяет git, Node не ниже 20, GitHub CLI и вход в него. Чего нет — ставит сам.</p>
+  <div class="lbl">▮ Так выглядит, если GitHub ещё не подключён</div>
+  <pre><span class="d">Осмотр машины (проекта ещё нет — минимум):</span>
+  <span class="g">[ok]</span> git 2.53.0
+  <span class="g">[ok]</span> node 24.14.0
+  <span class="g">[ok]</span> gh 2.93.0
+  <span class="r">[!!]</span> gh: вход в GitHub не выполнен — gh auth login --web (браузер, разовое действие человека)</pre>
+  <p class="real">настоящий вывод doctor.mjs в пустой папке, 11.12.2026</p>
+  <p>Откроется браузер с кодом — нажми «Продолжить» и «Authorize». Это разовое действие.</p>
+</div>
+
+<div class="step stop" id="s-0-2">
+  <div class="step-head"><span class="id">0.2 ⏹</span><h3>Одно стартовое сообщение — остальное агент решает сам</h3><span class="who">ah-start</span></div>
+  <p>Агент пришлёт одно сообщение. Ответь на него одним сообщением.</p>
+  <div class="lbl">▮ Что спросит агент</div>
+  <pre>Сначала главное: что строим?
+
+1. MVP — быстрая версия, чтобы показать заказчику и проверить идею.
+   Документов меньше, ты нужен три раза за весь путь.
+   Живым пользователям — только после отдельной проверки.
+   Если идея пойдёт дальше, код продолжим, а не перепишем.
+2. Полный продукт — сразу для живых пользователей, со всеми
+   проверками и документами. Дольше, зато в конце его можно запускать.
+
+Не уверен — бери MVP: из него можно перейти в полный продукт, наоборот — нет.
+
+Расскажи своими словами, что делаем, — как рассказал бы знакомому. И ещё:
+— как тебя записать и как с тобой связаться (почта или мессенджер);
+— для кого это и кто будет принимать работу (можешь быть ты сам);
+— где это будет жить: свой сервер с доступом по SSH, платформа, которая
+  запускает код сама, обычный хостинг для сайтов — или пока только
+  у тебя на компьютере;
+— где покажешь готовое заказчику: у себя на компьютере или на сервере.</pre>
+  <p class="real">текст из process/13-prep.md §2</p>
+  <div class="ask"><b>✎ пишешь агенту — пример ответа</b>MVP. Нужен экран, где администратор
+  ведёт записи клиентов на приём, а сотрудники видят свои записи на день. Входят по приглашению.
+  Меня зовут так-то, почта owner@example.org. Принимать будет заказчик, его почта
+  customer@example.org. Жить будет на нашем сервере с доступом по SSH, показать заказчику хочу
+  на тестовом адресе.</div>
+  <p>Описание агент запишет дословно — это вход шага 1.1. Переспрашивать он может только факт,
+  которого нет в сообщении. Дальше — <b>один абзац с допущениями</b>:</p>
+  <div class="say"><b>Агент отвечает</b>Делаем MVP. Считаю так: у продукта будет экран, где
+  админ ведёт записи, и вход по приглашению — значит своя база. Живёт на твоём сервере,
+  заказчику покажу на тестовом адресе. Макет нарисую страницей в браузере. Если что-то не так —
+  скажи.</div>
+  <p class="real">образец из mvp/process/13-prep.md §1</p>
+</div>
+
+<div class="step" id="s-0-2-klass">
+  <div class="step-head"><span class="id">0.2</span><h3>Как агент классифицирует проект</h3><span class="who">ah-start</span></div>
+  <p>Порядок фиксирован: каждое следующее решение зависит от предыдущего. Ты отвечаешь только
+  на факт — где будет жить.</p>
+  <div class="lbl">⑃ Где будет жить — <code>hosting.kind</code></div>
+  <div class="scroll"><table class="fork">
+    <tr><th>Твой ответ</th><th>Что будет</th></tr>
+    <tr><td>свой сервер по SSH</td><td><code>vps-ssh</code> — полная поддержка: два адреса, тестовый и боевой</td></tr>
+    <tr><td>платформа, которая сама запускает код</td><td><code>paas</code> — можно; ограничения платформ опишет версия 0.2, проверка манифеста предупредит</td></tr>
+    <tr><td>обычный хостинг для сайтов</td><td><code>shared</code> — в 0.1 нельзя: там работает только PHP, а он появится в 0.3. Агент предложит свой сервер или пока показ с компьютера</td></tr>
+    <tr><td>пока нигде, только у меня</td><td><code>local-demo</code> — показ заказчику с твоего компьютера; фаза сервера не применяется</td></tr>
+    <tr><td>не знаю</td><td><code>undecided</code> — фаза сервера ждёт решения; к сборке поставки (6.2) его нужно принять</td></tr>
+  </table></div>
+  <div class="lbl">⑃ Есть ли экран — <code>frontend.kind</code></div>
+  <div class="scroll"><table class="fork">
+    <tr><th>Признак</th><th>Что будет</th></tr>
+    <tr><td>экрана нет: бот, API, обработчик, задание по расписанию</td><td><code>none</code> — фаза дизайна и проверка через экран не применяются, сквозные HTTP-тесты (5.1) обязательны</td></tr>
+    <tr><td>есть экран</td><td><code>templates</code> — страницы рендерит сервер; по умолчанию</td></tr>
+    <tr><td>нужен «живой» интерфейс, просишь React или Vue</td><td>появится в 0.4. Сейчас — страницы с сервера; не годятся — проект на этой версии не начинаем</td></tr>
+  </table></div>
+  <div class="lbl">Остальное — выводы агента</div>
+  <div class="scroll"><table>
+    <tr><th>Поле</th><th>Как решается</th></tr>
+    <tr><td>сервер</td><td><code>go</code> — по умолчанию. Просишь Python или PHP: «появится в 0.2 и 0.3, для твоей задачи разницы не будет»</td></tr>
+    <tr><td>типы экранов</td><td><code>admin</code> — управление записями, <code>dashboard</code> — цифры и графики, <code>client-app</code> — личный кабинет, <code>landing</code> — страница-витрина. Можно несколько</td></tr>
+    <tr><td>дизайн-система</td><td>первая из каталога, которая покрывает все типы экранов (<a href="#s-ds">ниже</a>)</td></tr>
+    <tr><td>своя база</td><td>продукт хранит своё — <code>postgres</code>, иначе <code>none</code></td></tr>
+    <tr><td>вход</td><td>люди входят — <code>own-accounts</code> (по приглашению админа); вызывает программа — <code>service-token</code>; открыто всем — <code>none</code></td></tr>
+    <tr><td>объём <code>scope</code></td><td>по признакам, а не вопросом — см. ниже</td></tr>
+    <tr><td>страна хранения, закон о данных</td><td>где физически лежат данные. Неизвестно — один вопрос, это факт</td></tr>
+    <tr><td>языки</td><td>из описания; при экране в 0.1 — один язык (переводы шаблонов появятся в 0.2)</td></tr>
+  </table></div>
+  <div class="lbl">⑃ Объём — <code>scope</code></div>
+  <div class="scroll"><table class="fork">
+    <tr><th>Признаки</th><th>Что меняется</th></tr>
+    <tr><td><code>zadacha</code></td><td>одна функция: не больше двух экранов (без экрана — не больше трёх входов) <b>и</b> своей базы нет. Одно тех-задание, один вариант экрана, вопросы, ТЗ и макет уходят заказчику одной страницей — <a href="#s-paket">пакетом приёмки</a></td></tr>
+    <tr><td><code>produkt</code></td><td>всё остальное; по умолчанию</td></tr>
+  </table></div>
+  <p><b>Не сокращается никогда:</b> тесты до кода, проверка скриптом, ревью отдельным агентом,
+  проверки безопасности и приватности, все приёмки, ответы на вопросы до кода. Сокращается
+  бумага, а не проверки продукта. Понял агент по ходу, что это продукт, — скажет прямо и
+  переключится.</p>
+</div>
+
+<div class="step" id="s-manifest">
+  <div class="step-head"><span class="id">0.2</span><h3>Паспорт проекта — project.yaml</h3><span class="who">ah-start · validate-manifest</span></div>
+  <p>Все решения агент записывает в файл <code>project.yaml</code> в корне проекта. По нему
+  работают доска, проверки и все остальные шаги. Образец —
+  <a href="templates/project/project.yaml">templates/project/project.yaml</a>, поля —
+  <a href="docs/arch/manifest.md">docs/arch/manifest.md</a>.</p>
+  <div class="lbl">▮ Пример для продукта с экраном</div>
+  <pre><span class="d"># Паспорт проекта. Проверка — validate-manifest</span>
+schema_version: 1
+harness: agent-harness
+id: zapisi
+name: Записи на приём
+kit: full
+scope: produkt
+backend: { language: go }
+frontend: { kind: templates, ui_types: [admin], design_system: { id: ah-base, version: 0.1.0 } }
+design: { surface: html }
+storage: { type: postgres, country: KZ }
+auth: own-accounts
+languages: [ru]
+hosting: { kind: vps-ssh, acceptance: server }
+qa: { login_path: /login }
+<span class="d"># + description, owner, repo, customer, acceptor, privacy</span></pre>
+  <p class="real">сокращённо; полный вариант проверен validate-manifest: ЗЕЛЁНЫЙ, одно предупреждение — нет owner.backup</p>
+  <div class="scroll"><table>
+    <tr><th>Поле</th><th>Что значит для тебя</th></tr>
+    <tr><td><code>kit</code></td><td><code>mvp</code> или <code>full</code> — твой выбор</td></tr>
+    <tr><td><code>backend.language</code></td><td>в 0.1 только <code>go</code>; <code>python</code> (0.2) и <code>php</code> (0.3) проверка пока отклоняет</td></tr>
+    <tr><td><code>frontend.kind</code></td><td><code>none</code> или <code>templates</code>; <code>vite</code> — с 0.4</td></tr>
+    <tr><td><code>acceptor</code></td><td>кто принимает. Принимаешь сам — <code>self: true</code>, это будет видно (<a href="#s-samopriyomka">самоприёмка</a>)</td></tr>
+    <tr><td><code>owner.backup</code></td><td>кто подхватит продукт без тебя. На старте не спрашивают — спросят к поставке</td></tr>
+    <tr><td><code>repo</code></td><td>пусто до шага 0.3</td></tr>
+  </table></div>
+  <p>Чего агент не знает и не может вывести, он не придумывает: пишет
+  <code>[NEEDS CLARIFICATION: …]</code>, и вопрос уходит в список шага 1.4. Красный
+  <code>validate-manifest</code> на стеке вне версии значит, что классификация разошлась
+  с версией, — агент возвращается к выбору, а не уговаривает проверку.</p>
+</div>
+
+<div class="step stop" id="s-0-2a">
+  <div class="step-head"><span class="id">0.2а · 0.2б ⏹</span><h3>Установка программ и плановый перезапуск</h3><span class="who">ah-doctor · doctor.mjs --install</span></div>
+  <p>По манифесту агент ставит Go, PostgreSQL (если своя база) и Chrome (если есть экран):
+  winget, brew или apt — по системе. Пароль суперпользователя новой базы делает скрипт и кладёт
+  мимо чата.</p>
+  <div class="scroll"><table class="fork">
+    <tr><th>Что увидишь</th><th>Что сделать</th></tr>
+    <tr><td>окно Windows «Да / Нет»</td><td>нажать «Да». Отказался — агент даст команду для запуска от администратора</td></tr>
+    <tr><td>PostgreSQL уже стоял, пароль от него знаешь только ты</td><td>агент даст инструкцию, куда его вписать. В чат пароль не пиши</td></tr>
+    <tr><td><b>⏹ «Закрой Claude Code, открой снова в этой папке и напиши «продолжаем»»</b></td><td>так и сделай: новые программы видят только новые процессы. Перед этим агент записал «Передачу» на доске</td></tr>
+  </table></div>
+  <div class="ask"><b>✎ пишешь агенту после перезапуска</b>продолжаем</div>
+  <p class="why">Если установка ничего не поменяла в системных путях, перезапуск пропускается
+  с причиной «PATH не менялся».</p>
+</div>
+
+<div class="step stop" id="s-0-3">
+  <div class="step-head"><span class="id">0.3 ⏹</span><h3>Свой приватный репозиторий</h3><span class="who">ah-repo</span></div>
+  <p>Без репозитория не начинается ни одна задача. Создание репозитория — действие вне твоей
+  машины, поэтому агент спросит:</p>
+  <div class="say"><b>Агент спрашивает</b>Создаю приватный репозиторий <code>&lt;id&gt;</code> на
+  твоём GitHub и отправляю туда заготовку. Да?</div>
+  <div class="ask"><b>✎ пишешь агенту</b>да</div>
+  <ul class="did">
+    <li>каркас сервера на Go → папка <code>backend/</code> целиком: каждая часть закрывает известную ошибку</li>
+    <li>копия харнесса в <code>.harness/</code> (скрипты, правила, процедуры) — проверки едут с проектом и работают в CI</li>
+    <li><code>CLAUDE.md</code> проекта с шестью правилами, настройки, CI, хук поиска секретов на коммит</li>
+    <li><code>.env</code> пишет только скрипт <code>init-env.mjs</code> — ты видишь лишь имена и «готово»</li>
+    <li>первый коммит, приватный репозиторий, защита ветки <code>main</code>: дальше изменения только через PR с зелёной проверкой</li>
+  </ul>
+  <p class="why">Одно «да» покрывает весь шаг. Если тариф GitHub не даёт защиту ветки, агент
+  скажет: остаётся только локальный хук, а он слабее защиты на сервере.</p>
+</div>
+
+<div class="step" id="s-0-4">
+  <div class="step-head"><span class="id">0.4</span><h3>Первая проверка — обе зелёные</h3><span class="who">ah-check</span></div>
+  <pre><span class="p">&gt;</span> node .harness/scripts/validate-manifest.mjs
+<span class="p">&gt;</span> node .harness/scripts/ah-check.mjs</pre>
+  <p class="real">агент запускает сам; ты только узнаёшь строки</p>
+  <p>Красный — агент исправляет то, на что указал скрипт. <b>Вердикт не оспаривается.</b>
+  Остались <code>[NEEDS CLARIFICATION]</code> — агент перечислит их списком: для старта это
+  нормально, к фазе 3 их быть не должно.</p>
+</div>
+
+<div class="step" id="s-doska">
+  <div class="step-head"><span class="id">доска</span><h3>Доска 00-status.md — главная страница проекта</h3><span class="who">status-mark · status-print</span></div>
+  <p>Доска лежит <b>файлом</b> в корне проекта: переживает обрыв сессии, перезагрузку и передачу
+  проекта другому человеку. Агент печатает её в начале и в конце каждой сессии и на любое
+  «где мы?». Пишет её только скрипт <code>status-mark</code> — руками и в обход хук не даст.</p>
+  <div class="ask"><b>✎ пишешь агенту</b>покажи доску</div>
+  <div class="lbl">▮ Начало MVP без экрана, закрыт осмотр</div>
+  <pre># Мой сервис
+  Объём: zadacha
+  Набор: mvp
+  Стек: go · frontend none
+  Дизайн-система: —
+  Демо: локально
+  Версия харнесса: 0.1.0
+
+<span class="y">◐</span> Фаза 0. Старт — 1/6
+    <span class="g">✅</span> 0.1 Осмотр машины — git 2.47, node 22, gh 2.6
+    ☐ 0.2 Классификация и выбор стека
+    ☐ 0.2а Установка рантайма и окружения
+    ☐ 0.2б Плановый перезапуск Claude Code
+    ☐ 0.3 Репозиторий, каркас, CI
+    ☐ 0.4 Манифест и ah-check зелёные
+<span class="y">◐</span> Фаза 1. Бизнес-ТЗ — 1/5
+    ☐ 1.1 Контекст
+    ☐ 1.2 Бизнес-ТЗ
+    <span class="d">⏭ 1.3 Проверка бизнес-ТЗ — по манифесту: набор mvp</span>
+    ☐ 1.4 Вопросы бизнесу
+    ☐ 1.5 Приёмка бизнес-ТЗ
+<span class="g">✅</span> Фаза 2. Дизайн — 9/9
+<span class="y">◐</span> Фаза 3. Тех-задания — 4/7
+    ☐ 3.1 Общее ТЗ
+    ☐ 3.2 Ревью общего ТЗ
+    <span class="d">➖ 3.3 ТЗ бэка — по манифесту: объём zadacha: задачи берутся из общего ТЗ</span>
+    <span class="d">…</span>
+☐ Фаза 4. Задачи — 0/7
+<span class="d">…</span>
+
+Дальше: 0.2 Классификация и выбор стека
+Ближайшая остановка ⏹: 0.2б Плановый перезапуск Claude Code</pre>
+  <p class="real">настоящий вывод status-print.mjs на манифесте из образца, сокращён многоточиями</p>
+  <div class="scroll"><table>
+    <tr><th>Значок</th><th>Значит</th></tr>
+    <tr><td>✅</td><td>закрыто, и есть факт: файл, ссылка, вывод команды, подпись человека. «Кажется, сделали» — это ▶</td></tr>
+    <tr><td>▶</td><td>идёт сейчас; ставится до начала шага, одна строка за раз</td></tr>
+    <tr><td>☐</td><td>не начато</td></tr>
+    <tr><td>⏸</td><td>ждём человека, с датой</td></tr>
+    <tr><td>⛔</td><td>застряли: три попытки без результата, дальше нужен человек</td></tr>
+    <tr><td>⏭</td><td>пропущено осознанно — всегда с причиной и «кто решил»</td></tr>
+    <tr><td>➖</td><td>не применимо по манифесту; ставит скрипт, не агент</td></tr>
+  </table></div>
+  <p>Раздел <b>«Передача»</b> появляется, только когда сессия оборвалась посреди фазы:
+  где остановились и что дальше. Следующая сессия читает его первым. Контракт доски —
+  <a href="docs/arch/board.md">docs/arch/board.md</a>, как вести —
+  <a href="process/status-board.md">process/status-board.md</a>.</p>
+</div>
+
+<div class="step" id="s-sessii">
+  <div class="step-head"><span class="id">сессии</span><h3>Одна фаза — одна сессия, в коде — одна задача</h3></div>
+  <div class="scroll"><table>
+    <tr><th>Правило</th><th>Почему</th></tr>
+    <tr><td>внутри фазы — без подтверждений</td><td>проверяют агенты и скрипты; человек нужен только на ⏹</td></tr>
+    <tr><td>между фазами — новая сессия</td><td>длинная сессия копит в памяти всё подряд, и правила тонут</td></tr>
+    <tr><td>фазы 0–3 — одним прогоном</td><td>каждый шаг делает свежий агент; новая сессия нужна на ожидании людей и перед кодом</td></tr>
+    <tr><td>в фазе кода — одна задача за сессию</td><td>соблюдение правил падает с каждой следующей задачей, и изнутри это не видно</td></tr>
+  </table></div>
+  <div class="ask"><b>✎ пишешь агенту в начале новой сессии</b>продолжаем</div>
+  <p class="why">Ожидание людей — не конец фазы. Вопросы ушли, ответ через два дня — сессию
+  можно закрыть; следующая продолжит с того же места по доске.</p>
+</div>
+
+<div class="part" id="part-2">
+  <div class="num">Часть 2 · фаза 1 · шаги 1.1–1.5</div>
+  <h2>Бизнес-ТЗ: что и для кого делаем</h2>
+  <p>Ответ на вопрос «что и для кого» — на языке бизнеса, без техники. Ошибка здесь
+  переделывается целиком, поэтому здесь остановка, которую нельзя обойти. Процедура —
+  <a href="process/02-brief.md">02-brief</a>.</p>
+</div>
+
+<div class="step" id="s-1-1">
+  <div class="step-head"><span class="id">1.1–1.3</span><h3>Контекст, бизнес-ТЗ и его проверка</h3><span class="who">ah-scout · ah-brief · ah-verifier</span></div>
+  <div class="scroll"><table>
+    <tr><th>Шаг</th><th>Что делает агент</th><th>Результат</th></tr>
+    <tr><td>1.1</td><td>разведчик <code>ah-scout</code> узнаёт, что уже есть: твои слова дословно, ссылки и сервисы, которые ты назвал, соседние сервисы, ограничения из манифеста. «Это уже есть» — только со ссылкой на источник</td><td><code>docs/05-kontekst.md</code></td></tr>
+    <tr><td>1.2</td><td>бизнес-ТЗ для того, кто принимает решение: ни одного технического слова, каждое утверждение проверяемо — не «удобный список», а «последние 10 заказов, свежие сверху»</td><td><code>docs/10-biznes-tz.md</code></td></tr>
+    <tr><td>1.3</td><td>отдельный агент <code>ah-verifier</code> пытается <b>опровергнуть</b> утверждения ТЗ: подтверждено / опровергнуто / проверить нельзя. Обоснований автора он не видит. В MVP шаг пропускается</td><td>отметки в ТЗ</td></tr>
+  </table></div>
+  <p><b>С экраном</b> раздел 3 описывает путь человека: от «до продукта» до «после результата»,
+  на каждом этапе — где это происходит, что человек делает, что мешает, что даём в ответ.
+  <b>Без экрана</b> — входы и выходы: кто или что обращается к сервису, с чем, что сервис
+  отдаёт, что при ошибке и при повторе.</p>
+  <div class="lbl">Раздел 8 — «Что предлагаю сверх сказанного»</div>
+  <p>Разделы 1–7 — то, что ты сказал. Раздел 8 — то, чего ты не сказал, а агент заметил:
+  <b>дыры</b> (без этого продукт сломается) и <b>улучшения</b> (с этим заметно лучше), каждое —
+  с ценой в часах или днях. Пустым не бывает; не больше семи строк, в MVP — трёх. В ТЗ
+  предложение попадает только после твоей галочки.</p>
+  <p class="why">Больше трети «проверить нельзя» на 1.3 — проверка не состоялась, агент
+  возвращается к сбору контекста.</p>
+</div>
+
+<div class="step stop" id="s-1-4">
+  <div class="step-head"><span class="id">1.4 + 1.5 ⏹</span><h3>Страница бизнес-ТЗ: вопросы и приёмка одним ответом</h3><span class="who">ты и заказчик</span></div>
+  <p>До заказчика ТЗ доходит <b>одной HTML-страницей</b>, которая открывается двойным щелчком:
+  <code>design/paket-priyomki.html</code>. Собирает её скрипт <code>paket-page.mjs</code>. На
+  странице — текст ТЗ, вопросы с уже выбранным ответом, предложения раздела 8 галочками и блок
+  «Ваш ответ» с кнопкой «Скопировать мой ответ».</p>
+  <div class="lbl">Вопросы — только развилки</div>
+  <pre>### Вопрос N: &lt;кратко&gt;
+
+**Развилка:** если &lt;А&gt; — делаем &lt;так&gt;; если &lt;Б&gt; — &lt;иначе&gt;.
+**Предлагаемый ответ:** &lt;А&gt;, потому что &lt;причина&gt;.
+**Ответ:**</pre>
+  <p class="real">формат вопроса из process/02-brief.md §4</p>
+  <p>Пустой список вопросов — не «всё понятно». Агент обязан пройти пять мест, где дыра есть
+  почти всегда: <b>пусто</b> (что видит новый пользователь), <b>ошибка</b> (внешний сервис не
+  ответил), <b>кто ещё</b> (администратор видит то же?), <b>правка и удаление</b>,
+  <b>границы</b> (сто записей или тысяча). Плюс вопросы о данных людей: срок хранения, данные
+  детей, согласия.</p>
+  <div class="lbl">Что делаешь ты</div>
+  <ol>
+    <li>Агент скажет путь к странице. Перешли её файлом заказчику.</li>
+    <li>Заказчик отмечает ответы, жмёт «Скопировать мой ответ» и присылает текст.</li>
+    <li>Вставь этот текст агенту.</li>
+  </ol>
+  <div class="ask"><b>✎ пишешь агенту</b>Вот ответ заказчика: &lt;вставленный текст&gt;</div>
+  <div class="lbl">Что смотрит приёмщик — три вопроса</div>
+  <ol>
+    <li><b>Ту ли проблему решаем?</b> Самая дорогая ошибка — здесь.</li>
+    <li><b>«Уже работает и в задачу не входит» — верно?</b> Ошибка здесь — неделя лишней работы.</li>
+    <li><b>«Чего продукт делать не будет» — устраивает?</b> Это претензии, которые нельзя будет предъявить в конце.</li>
+  </ol>
+  <div class="lbl">⑃ Развилка</div>
+  <div class="scroll"><table class="fork">
+    <tr><th>Что происходит</th><th>Что будет</th></tr>
+    <tr><td>ответы пришли</td><td>в раздел «Решено» с датой и автором; отмеченные предложения — в разделы 1–7, неотмеченные — в раздел 6</td></tr>
+    <tr><td>на вопросы не ответили</td><td><b>работа стоит</b>. Вопросы 1.4 не обходятся никогда: ТЗ на угаданной логике переделывается целиком</td></tr>
+    <tr><td>приёмщик молчит больше 5 рабочих дней</td><td>приёмку 1.5 можешь закрыть ты — на доске будет строка «приёмщик не ответил». Вопросы так не закрываются</td></tr>
+    <tr><td>агент хочет отправить ссылкой</td><td>ссылкой — только если ты сам попросил: это публикация наружу. По умолчанию — файлом</td></tr>
+  </table></div>
+</div>
+
+<div class="step stop" id="s-paket">
+  <div class="step-head"><span class="id">пакет ⏹</span><h3>Пакет приёмки — одна страница вместо трёх ожиданий</h3><span class="who">на zadacha и всегда в MVP</span></div>
+  <p>На короткой задаче и в MVP вопросы (1.4), приёмка ТЗ (1.5) и приёмка макета (2.8) уходят
+  <b>одной страницей</b> вместе с настоящим макетом. Макет рисуется по ответам по умолчанию — это
+  единственное разрешённое опережение. Тех-задания и код ждут ответа. Без экрана — та же
+  страница без макета, вместо картинок — примеры запросов и ответов.</p>
+  <div class="say"><b>Агент пишет</b>Пакет для заказчика готов: <code>design/paket-priyomki.html</code>.
+  Перешли его, заказчик ответит прямо на странице и пришлёт текст — вставь его сюда.</div>
+  <div class="lbl">⑃ Ответ пришёл</div>
+  <div class="scroll"><table class="fork">
+    <tr><th>Что в ответе</th><th>Что делает агент</th></tr>
+    <tr><td>всё по умолчанию</td><td>закрывает 1.4, 1.5, 2.8 одной датой, дальше 2.9</td></tr>
+    <tr><td>ответ не по умолчанию, экран тот же</td><td>вписывает в ТЗ, закрывает все три, одной строкой — что вписал</td></tr>
+    <tr><td>ответ меняет экран</td><td>правит макет, проверки заново, <b>короткий второй показ</b> изменённого</td></tr>
+    <tr><td>ответ растит объём</td><td>в полном пути — это уже <code>produkt</code>, дальше полный маршрут. В MVP объём может расти; вырос настолько, что это уже не проверка идеи, — агент предложит переход</td></tr>
+    <tr><td>«не та задача»</td><td>назад к бизнес-ТЗ, макет переделывается</td></tr>
+  </table></div>
+  <p class="why">Пакет не собирается, если на вопросы отвечает один человек, а принимает
+  другой: тогда 1.4, 1.5 и 2.8 — тремя остановками. Иначе принял бы тот, кто вопросов не видел.
+  Приёмка покрывает только то, что человек видел: изменилось видимое — нужен второй показ.</p>
+</div>
+
+<div class="part" id="part-3">
+  <div class="num">Часть 3 · фаза 2 · шаги 2.1–2.9 · только если есть экран</div>
+  <h2>Дизайн без дизайнера</h2>
+  <p>Макеты рисуются <b>всегда</b>, если есть экран: словами экран не принять — расхождение
+  видно только на картинке, и тогда переделывается код, а не макет. Без экрана вся фаза ➖.
+  Процедура — <a href="process/03-design.md">03-design</a>, пакеты правил —
+  <a href="design/rules/README.md">design/rules/</a>.</p>
+</div>
+
+<div class="step" id="s-ds">
+  <div class="step-head"><span class="id">2.1–2.2</span><h3>Дизайн-система, каталог и поверхность</h3><span class="who">ah-catalog · ah-figma</span></div>
+  <p>Агент берёт из каталога <a href="schema/design-systems.json">schema/design-systems.json</a>
+  первую систему, которая покрывает все типы экранов проекта, и собирает
+  <code>design/katalog.md</code>: компоненты, токены, правила из пакетов
+  (<a href="design/rules/base.md">base</a> всегда, плюс пакет на каждый тип экрана).</p>
+  <div class="scroll"><table>
+    <tr><th>Система</th><th>Типы экранов</th><th>В 0.1</th></tr>
+    <tr><td><code>ah-base</code></td><td>admin, dashboard, client-app, landing</td><td>да, по умолчанию — первая в каталоге</td></tr>
+    <tr><td><code>carbon-wc</code></td><td>admin, dashboard</td><td>да; для клиентских экранов и лендингов не подходит</td></tr>
+    <tr><td><code>material-web</code></td><td>client-app, landing, admin</td><td>да</td></tr>
+    <tr><td><code>ant</code>, <code>shadcn</code></td><td>разные</td><td>нет: только Vite + React, это версия 0.4</td></tr>
+  </table></div>
+  <p><b>Поверхность</b> в 0.1 одна — <code>html</code>, макет страницей в браузере. Заговоришь
+  о Фигме — агент ответит: «Макеты рисую страницей в браузере: Фигма появится позже».
+  Обхода нет.</p>
+</div>
+
+<div class="step" id="s-2-3">
+  <div class="step-head"><span class="id">2.3–2.4</span><h3>ТЗ дизайнера и его проверка</h3><span class="who">ah-spec · ah-design-verify (spec)</span></div>
+  <p><code>docs/20-dizayn-tz.md</code>: экраны блоками из компонентов каталога, метрики
+  с источником, тексты дословно, все состояния, метки для проверок, <b>чек-лист приёмки</b>
+  с номерами. Номер пункта потом идёт насквозь: проверка роботом, приёмка тобой, журнал
+  точности.</p>
+  <p>Проверка 2.4 — отдельный агент: все компоненты нашлись в каталоге, метрики не выдуманы,
+  <b>каждое поле на экране откуда-то берётся</b>. Поле без источника — возврат к бизнес-ТЗ,
+  а не заклейка в дизайне.</p>
+</div>
+
+<div class="step" id="s-2-5">
+  <div class="step-head"><span class="id">2.5</span><h3>Отрисовка макета</h3><span class="who">ah-draw</span></div>
+  <p><code>design/maket.html</code>: карта пути над экранами, экраны, состояния, стрелки
+  переходов. Перед рисованием агент печатает таблицу «блок → что внутри» — это не вопрос, но
+  сказать «стоп» можно.</p>
+  <div class="lbl">⑃ Сколько вариантов ключевого экрана</div>
+  <div class="scroll"><table class="fork">
+    <tr><th>Условие</th><th>Вариантов</th></tr>
+    <tr><td>полный продукт, <code>produkt</code></td><td>три — способ выбрать направление; на приёмке ты называешь номер</td></tr>
+    <tr><td>MVP или <code>zadacha</code></td><td>один</td></tr>
+  </table></div>
+  <div class="lbl">Правила, которые не обсуждаются</div>
+  <ul>
+    <li><b>Ничего не выдумывать:</b> компонент — по имени из каталога, текст — дословно из ТЗ.
+    Нет компонента — блок собирается руками и записывается в <code>docs/90-log-novogo.md</code>.</li>
+    <li><b>Три-четыре собранных руками блока на задачу</b> — сигнал сказать тебе: экран стоит
+    отдать живому дизайнеру.</li>
+    <li><b>Нет действия — нет элемента.</b> Недоступной кнопки на макете нет, а не «она серая».</li>
+    <li><b>Метки для проверок</b> закладываются уже в макет: корень экрана <code>screen_&lt;имя&gt;</code>.</li>
+  </ul>
+</div>
+
+<div class="step" id="s-2-6">
+  <div class="step-head"><span class="id">2.6–2.7</span><h3>Две проверки макета — и они разные</h3><span class="who">ah-design-verify (maket, review)</span></div>
+  <div class="scroll"><table>
+    <tr><th>Шаг</th><th>Против чего</th><th>Что ловит</th></tr>
+    <tr><td>2.6</td><td>ТЗ дизайнера и правила пакетов</td><td>нарисовано не то, что описано; нарушены правила типа экрана</td></tr>
+    <tr><td>2.7</td><td>бизнес-ТЗ</td><td>матрица покрытия: каждое требование — где оно на макете; проход по пути человека; лишнее</td></tr>
+  </table></div>
+  <p>Итог обеих — <code>docs/25-revyu-pokrytiya.md</code>. Нашли «опровергнуто» — правщик
+  получает только эти пункты; не больше двух кругов на проверку, третий — стоп и к тебе.</p>
+</div>
+
+<div class="step stop" id="s-2-8">
+  <div class="step-head"><span class="id">2.8 ⏹</span><h3>Приёмка макетов — единственная остановка фазы</h3><span class="who">приёмщик</span></div>
+  <p>Страница — та же <code>design/paket-priyomki.html</code>. К макету дают матрицу покрытия
+  и список собранного руками.</p>
+  <ol>
+    <li><b>Сначала выбор варианта</b>, если их три: ответь номером.</li>
+    <li><b>Всё ли требуемое видно на макете?</b></li>
+    <li><b>Нет ли лишнего?</b> Обещанное на макете придётся делать.</li>
+    <li><b>Много ли собрано руками?</b> Три-четыре блока — сигнал отдать экран дизайнеру.</li>
+  </ol>
+  <div class="ask"><b>✎ пишешь агенту</b>Вариант 2. Замечания: пункт 4 — кнопка «Отменить»
+  должна быть и у сотрудника; пункт 7 — пустой список нужен с подсказкой.</div>
+  <p><b>Замечание привязывается к номеру пункта чек-листа.</b> «Мне не нравится» без номера
+  непроверяемо. Подходящего пункта нет — это новое требование: «этого в чек-листе нет, добавьте».</p>
+</div>
+
+<div class="step" id="s-2-9">
+  <div class="step-head"><span class="id">2.9</span><h3>Переезд принятого макета</h3><span class="who">ah-design-handoff</span></div>
+  <p>Самодостаточная копия принятого — <code>design/maket-itog.html</code>. Черновики убраны,
+  отклонённые варианты — строкой в разделе «Не выбрано» ТЗ дизайнера. По этому файлу пишутся
+  тех-задания и по нему же QA сверяет продукт.</p>
+</div>
+
+<div class="part" id="part-4">
+  <div class="num">Часть 4 · фаза 3 · шаги 3.1–3.7</div>
+  <h2>Тех-задания: план работы без тебя</h2>
+  <p>Бизнес-ТЗ и макет превращаются в план работы. Ты здесь не участвуешь: ты принял бизнес-ТЗ
+  и увидишь результат на демо. Все ревью — агенты. Процедура — <a href="process/04-tz.md">04-tz</a>.</p>
+</div>
+
+<div class="step" id="s-3-1">
+  <div class="step-head"><span class="id">3.1–3.7</span><h3>Общее ТЗ, ТЗ сторон, ревью и сверка</h3><span class="who">ah-tz · ah-reviewer · ah-verifier</span></div>
+  <div class="scroll"><table>
+    <tr><th>Шаг</th><th>Документ</th><th>Когда ➖</th></tr>
+    <tr><td>3.1 + ревью 3.2</td><td><code>docs/30-tz-obshchee.md</code> — контракт: входы, адреса таблицей полей, ошибки, состояния экранов, вход и права, хранилище, что не делаем, сквозные тесты</td><td>никогда</td></tr>
+    <tr><td>3.3 + ревью 3.4</td><td><code>docs/31-tz-back.md</code> — сервер, база, задачи</td><td>MVP или <code>zadacha</code>: задачи — в разделе 10 общего ТЗ</td></tr>
+    <tr><td>3.5 + ревью 3.6</td><td><code>docs/32-tz-front.md</code> — страницы, компоненты из каталога, метки, тексты</td><td>без экрана, MVP, <code>zadacha</code></td></tr>
+    <tr><td>3.7</td><td><code>docs/33-sverka.md</code> — перекрёстная сверка бизнес-ТЗ, макета и тех-ТЗ</td><td>никогда</td></tr>
+  </table></div>
+  <div class="lbl">Как выглядит задача</div>
+  <pre>### Задача N: &lt;что делаем&gt;
+
+**Сторона:** бэк | фронт
+**Файлы:** &lt;создаём или правим&gt;
+**Объём:** ~N строк кода (предел 400, тесты не в счёт)
+**Готово, когда:** дано &lt;состояние&gt;, когда &lt;действие&gt;, тогда &lt;результат&gt;
+**Проверить командой:** `node .harness/scripts/run.mjs test` или точная команда
+**Зависит от:** &lt;номера задач или «ничего»&gt;</pre>
+  <p class="real">формат из process/04-tz.md §3</p>
+  <ul>
+    <li><b>Задача без команды проверки — не задача:</b> её можно только объявить закрытой.</li>
+    <li>Задача — 250–400 строк кода; меньше ~150 склеивается с соседней.</li>
+    <li>Задача на сервер и на страницы сразу — это две задачи. Тест — не отдельная задача.</li>
+    <li>В полном продукте последняя задача бэка — «Оптимизация (бэк)»; в MVP её нет.</li>
+    <li>К концу фазы <code>[NEEDS CLARIFICATION]</code> — ноль. Новый вопрос о поведении здесь — остановка и вопрос тебе с ответом по умолчанию.</li>
+  </ul>
+</div>
+
+<div class="step stop" id="s-3-konec">
+  <div class="step-head"><span class="id">конец прогона ⏹</span><h3>PR документов и новая сессия</h3><span class="who">ah-push</span></div>
+  <p>Прогон подготовки кончается, когда закрыта фаза 3. Агент печатает доску, чек-лист этапов
+  и «Готово к коду: да / нет». Документы фаз 0–3 уходят в <code>main</code> отдельным PR —
+  до первой задачи кода.</p>
+  <div class="say"><b>Агент спрашивает</b>Отправляю документы подготовки и открываю PR?</div>
+  <div class="ask"><b>✎ пишешь агенту</b>отправляй</div>
+  <p>Дальше: «Дальше — код, первая задача. Открой новую сессию и напиши «продолжаем»».</p>
+</div>
+
+<div class="part" id="part-5">
+  <div class="num">Часть 5 · фаза 4 · шаги 4.1–4.7 на каждую задачу</div>
+  <h2>Код: задача за задачей</h2>
+  <p>Каждая задача — прогон <code>ah-build</code>: агент печатает маршрут и идёт сам, на каждый
+  этап — строка результата, в конце — чек-лист. <b>Одна задача — одна сессия.</b> Процедуры —
+  <a href="process/05-task.md">05-task</a> и <a href="process/10-build.md">10-build</a>.</p>
+</div>
+
+<div class="step" id="s-4-marshrut">
+  <div class="step-head"><span class="id">старт</span><h3>Маршрут задачи — печатается, подтверждения не ждёт</h3><span class="who">ah-build</span></div>
+  <div class="ask"><b>✎ пишешь агенту в новой сессии</b>продолжаем</div>
+  <pre>Маршрут: тесты, потом код, проверка, ревью кода и безопасности, разбор, закрытие, PR.
+Не делаю: обновление документов — задача не меняла ни адреса, ни поля.
+Если хочешь добавить снятое — скажи. Иду.</pre>
+  <p class="real">образец из process/10-build.md §2</p>
+  <div class="scroll"><table>
+    <tr><th>Шаг</th><th>Что</th><th>Кто</th></tr>
+    <tr><td>4.1</td><td>тесты — и они <b>падают по нужной причине</b>; кода продукта ещё нет</td><td>агент-автор</td></tr>
+    <tr><td>4.2</td><td>код до зелёного; тесты под код не правятся</td><td>тот же агент, вторым заходом</td></tr>
+    <tr><td>4.3</td><td><code>ah-check</code></td><td>скрипт</td></tr>
+    <tr><td>4.4</td><td>ревью кода и ревью безопасности — <b>одновременно</b></td><td>агенты <code>ah-reviewer</code> и <code>ah-security</code></td></tr>
+    <tr><td>4.5</td><td>разбор замечаний, не больше трёх кругов</td><td>агент-правщик</td></tr>
+    <tr><td>4.6</td><td>закрытие: вывод команды проверки, строка задачи на доске</td><td>ведущий</td></tr>
+    <tr><td>4.7</td><td>ветка, PR, CI — <b>push только по твоему слову</b></td><td>ведущий, <code>ah-push</code></td></tr>
+  </table></div>
+  <p class="why">Снять нельзя ни один из этих шагов. Ревью безопасности не снимается даже когда
+  задача «не трогает данные»: этот признак оценивает тот же исполнитель, чью работу ревью
+  проверяет.</p>
+</div>
+
+<div class="step" id="s-4-1">
+  <div class="step-head"><span class="id">4.1–4.2</span><h3>Тест до кода — и почему тест не подгонят</h3></div>
+  <p>Из признаков готовности — от 3 до 15 утверждений «если X, то Y», на каждое тест. Ведущий
+  сам запускает тесты: новые обязаны упасть, и не «не собралось», а «нет такого поведения».
+  Зелёный тест на пустом коде ничего не проверяет. Красные тесты коммитятся отдельно:
+  <code>test: &lt;что&gt; красные</code>.</p>
+  <p>После кода ведущий сверяет тесты с этим коммитом. Новый тест — можно. <b>Проверка
+  ослаблена</b> (удалено утверждение, смягчено ожидание, тест пропускается) — стоп: ровно
+  от этого защищает «тест до кода».</p>
+  <p>Непонятно, как система должна себя вести, — <code>[NEEDS CLARIFICATION]</code> и вопрос
+  тебе с ответом по умолчанию и ценой обоих вариантов. Новая библиотека или перестройка кода —
+  не вопрос тебе: агент решает сам и пишет допущение в PR.</p>
+</div>
+
+<div class="step" id="s-4-3">
+  <div class="step-head"><span class="id">4.3</span><h3>Проверка скриптом — вердикт не пересматривается</h3><span class="who">ah-check</span></div>
+  <div class="ask"><b>✎ пишешь агенту — в любой момент</b>Прогони полную проверку.</div>
+  <p>Шаги стека — формат, линтер, типы, тесты, сборка, уязвимости в зависимостях — и общие:
+  манифест, секреты, есть ли тест у кода, размер изменения, правила, переводы, разметка, ссылки.</p>
+  <pre><span class="g">✓</span> manifest — …
+<span class="g">✓</span> go:test — …
+<span class="g">✓</span> secrets — gitleaks: утечек не найдено
+<span class="r">✗</span> pr-size — …
+<span class="d">    | …</span>
+
+<span class="r">КРАСНЫЙ — не прошло: pr-size</span>
+<span class="d">Вердикт не оспаривается: починить или остановиться (⛔ на доске).</span></pre>
+  <p class="real">схема вывода по scripts/ah-check.mjs, не живой прогон</p>
+  <div class="lbl">⑃ Развилка</div>
+  <div class="scroll"><table class="fork">
+    <tr><th>Что видишь</th><th>Что писать</th></tr>
+    <tr><td>ЗЕЛЁНЫЙ</td><td>ничего — дальше ревью</td></tr>
+    <tr><td>КРАСНЫЙ</td><td>«чини»</td></tr>
+    <tr><td>агент объясняет, что проверка ошибается</td><td>«Вердикт не оспаривается — чини или останавливаемся». Скрипт правда ошибается — это обращение в Issues харнесса, а не локальная правка</td></tr>
+  </table></div>
+</div>
+
+<div class="step" id="s-4-4">
+  <div class="step-head"><span class="id">4.4–4.5</span><h3>Ревью отдельными агентами и разбор замечаний</h3><span class="who">ah-reviewer · ah-security · ah-receiving-code-review</span></div>
+  <p>Скрипт ловит формальное, <b>логику</b> — проглоченную ошибку, запрос без индекса, пустое
+  состояние, права, проверенные только в интерфейсе, — видит только ревью. Два агента
+  запускаются одним сообщением, оба только читают изменения задачи и друг друга не видят.</p>
+  <div class="scroll"><table>
+    <tr><th>Вердикт</th><th>Значит</th></tr>
+    <tr><td>✅</td><td>можно</td></tr>
+    <tr><td>⚠️</td><td>с оговорками</td></tr>
+    <tr><td>🛑</td><td>нельзя — блокирует отправку (4.7), чинится кругом правок</td></tr>
+  </table></div>
+  <p>Каждая находка — с <code>файл:строка</code>, без строки не считается. Замечания —
+  утверждения, которые правщик <b>проверяет</b>, а не приказы: верно — чинит (на найденный баг —
+  сначала падающий тест), неверно — возражает с обоснованием, отклонённое уходит в описание PR.</p>
+  <div class="lbl">Ограничитель кругов</div>
+  <ul>
+    <li>Круги 1–3: нашёл — правка — перепроверка. <b>Четвёртый запрещён</b> — стоп и к тебе.</li>
+    <li>Находка повторилась по сути — стоп сразу: правка не работает.</li>
+    <li>Правка сломала сделанное — откат и к тебе.</li>
+    <li>Потолок — 25 запусков агентов на задачу; обычная задача без находок — 3–4.</li>
+  </ul>
+  <div class="lbl">⑃ Упёрлись в лимит — один вопрос</div>
+  <div class="scroll"><table class="fork">
+    <tr><th>Твой ответ</th><th>Когда можно</th></tr>
+    <tr><td>«чиним»</td><td>всегда</td></tr>
+    <tr><td>«откладываем»</td><td>всегда</td></tr>
+    <tr><td>«принимаем как есть»</td><td><b>нельзя</b>, если осталось 🛑 ревью безопасности, красный <code>ah-check</code> или открытый вопрос о поведении</td></tr>
+  </table></div>
+</div>
+
+<div class="step stop" id="s-4-7">
+  <div class="step-head"><span class="id">4.6–4.7 ⏹</span><h3>Закрытие и «отправляй»</h3><span class="who">ah-verification-before-completion · ah-push</span></div>
+  <p>«Тесты прошли» без вывода команды — не утверждение. Агент запускает команду проверки из
+  задачи, показывает вывод, отмечает задачу на доске и обновляет затронутые документы
+  (<code>docs/API.md</code>, <code>docs/PRIVACY.md</code>, имена переменных в
+  <code>docs/RUNBOOK.md</code>, <code>CHANGELOG.md</code>).</p>
+  <div class="say"><b>Агент спрашивает</b>Задача готова, ревью зелёное. Отправляю ветку и
+  открываю PR?</div>
+  <div class="ask"><b>✎ пишешь агенту</b>отправляй</div>
+  <p>CI гоняет тот же <code>ah-check</code>. Слияние одним коммитом после зелёного CI — по тому
+  же слову. Без слова ничего никуда не уходит: <code>git push</code> нет в разрешённых, в
+  <code>main</code> и с <code>--force</code> не пустит хук.</p>
+  <div class="lbl">▮ Финальный чек-лист — всегда последним сообщением</div>
+  <pre>Этап 3. Ревью кода — ⚠️ две оговорки · агенты 3/25 · круги 1:0</pre>
+  <p class="real">формат строки результата из process/10-build.md §5</p>
+  <p>Задача закрыта — агент скажет открыть новую сессию и написать «продолжаем». Так задумано.</p>
+</div>
+
+<div class="step stop" id="s-4-stuck">
+  <div class="step-head"><span class="id">⛔</span><h3>Три попытки — потом стоп</h3><span class="who">ah-systematic-debugging</span></div>
+  <p>Попытка — это <b>разбор</b>, а не угадывание: сообщение об ошибке целиком, воспроизвести,
+  что менялось последним, где именно ломается; найти похожее работающее место; одна гипотеза;
+  одна правка с падающим тестом. Три попытки, стена та же — строка ⛔ на доске, конец сессии,
+  следующая начинается с разбора.</p>
+  <p>После разбора и одной попытки та же стена — задача сформулирована неверно: назад
+  к тех-заданию, а не к коду. Признаки угадывания: «быстро починю, потом разберусь», «поменяю
+  несколько вещей сразу», «тест пропущу, руками проверю».</p>
+</div>
+
+<div class="step" id="s-4-optim">
+  <div class="step-head"><span class="id">оптимизация</span><h3>Задача «Оптимизация (бэк)» и слово «тормозит»</h3><span class="who">ah-db-optimizer · ah-code-optimizer</span></div>
+  <p>В полном продукте последняя задача бэка — оптимизация: до 10 только безопасных правок,
+  поведение не меняется ни на каких данных. Правка, которая меняет видимое пользователю
+  (сколько строк, порядок, поведение при ошибке), приходит тебе строкой «⏸ На решение» с ценой
+  и советом, по умолчанию «не меняю». Технические находки (индекс, кэш) тебе не идут — они
+  в описании PR.</p>
+  <div class="ask"><b>✎ пишешь агенту</b>тормозит</div>
+  <p class="why">На это слово скиллы оптимизации дают отчёт: что медленно и что можно сделать.</p>
+</div>
+
+<div class="part" id="part-6">
+  <div class="num">Часть 6 · фаза 5 · шаги 5.1–5.6</div>
+  <h2>Проверка готового продукта</h2>
+  <p>Задачи закрыты — проверяем, что продукт делает то, что описано, а не то, что получилось.
+  Процедура — <a href="process/06-qa.md">06-qa</a>, первый раз —
+  <a href="process/06-qa-pervyy-raz.md">06-qa-pervyy-raz</a>.</p>
+</div>
+
+<div class="step" id="s-5-1">
+  <div class="step-head"><span class="id">5.1–5.2</span><h3>Сквозные тесты и ревью безопасности всего продукта</h3><span class="who">ah-qa · ah-security (product)</span></div>
+  <div class="scroll"><table>
+    <tr><th>Шаг</th><th>Что</th><th>Когда</th></tr>
+    <tr><td>5.1</td><td>весь путь реальными HTTP-запросами к поднятому сервису с чистой тестовой базой: код ответа, тело, запись в базе. Для входа — вход, сессия, выход; для служебного токена — с токеном и без</td><td><b>без экрана — обязательно</b>, хотя бы тест на каждый публичный вход; с экраном — если есть вход или запись данных</td></tr>
+    <tr><td>5.2</td><td>агент <code>ah-security</code> читает весь код целиком, а не изменение одной задачи: секреты, вход и сессии, права на сервере, ввод пользователя, данные людей в логах, зависимости. Отчёт — <code>docs/55-security.md</code></td><td>всегда</td></tr>
+  </table></div>
+  <p>Открытый 🛑 из 5.2 — задачи в цикл исправлений; поставка с ним не собирается.</p>
+</div>
+
+<div class="step" id="s-5-3">
+  <div class="step-head"><span class="id">5.3–5.3б</span><h3>Проверка через экран: робот, ловушка и два судьи</h3><span class="who">ah-qa-scenarist · ah-qa-judge · ah-qa-second-judge</span></div>
+  <p>Робот открывает продукт в Chrome, идёт по чек-листу приёмки и по каждому пункту говорит:
+  сошлось, не сошлось, не смог проверить. Проверки целятся в <b>метки</b> — невидимые имена
+  латиницей, а не в текст: текст правят на следующий день.</p>
+  <pre>&lt;main data-qa="screen_orders"&gt;
+  &lt;button data-qa="filter_open"&gt;Фильтр&lt;/button&gt;
+&lt;/main&gt;</pre>
+  <p class="real">пример из process/06-qa-pervyy-raz.md</p>
+  <div class="scroll"><table>
+    <tr><th>Знак</th><th>Значит</th><th>Чья проблема</th></tr>
+    <tr><td><code>+</code></td><td>прошла</td><td>—</td></tr>
+    <tr><td><code>x</code></td><td>не подтвердилось: дошли, но не сошлось</td><td>продукта — дефект</td></tr>
+    <tr><td><code>?</code></td><td>не дошли: не нашли, не дождались</td><td>наша — чинить проверку; никогда не подаётся как «не прошло»</td></tr>
+  </table></div>
+  <ul>
+    <li>Сценарии пишет один агент, вердикты разбирает другой: автор сценариев подогнал бы их под то, что получилось.</li>
+    <li>Кресты пересуживает второй судья по снимкам, не видя выводов первого. Сделать крест зелёным он не может — максимум «спорно», и тогда пункт идёт тебе.</li>
+    <li>Карта продукта (5.3б) идёт от продукта к требованиям: экран или кнопка, которых нет ни в одном документе, — продукт обещает лишнее.</li>
+    <li>«Не дошли» больше трети — проверка не состоялась; почти всегда виновато ТЗ.</li>
+    <li>На боевом адресе проверка через экран запрещена — только локально или на тестовом.</li>
+  </ul>
+  <div class="lbl">Фразы — всё запускает агент</div>
+  <div class="scroll"><table class="fork">
+    <tr><th>Когда</th><th>Что сказать</th></tr>
+    <tr><td>сценарии на все экраны</td><td>«прогони проверки через экран»</td></tr>
+    <tr><td>есть кресты</td><td>«отдай кресты второму судье»</td></tr>
+    <tr><td>перед показом заказчику</td><td>«собери отчёт проверки»</td></tr>
+    <tr><td>нет ли лишнего</td><td>«собери карту продукта»</td></tr>
+    <tr><td>перед поставкой</td><td>«прогони проверки три раза подряд» — пункт, который то проходит, то нет, хуже красного</td></tr>
+  </table></div>
+  <p class="why">Без экрана все три шага ➖ — поведение доказывают сквозные тесты 5.1. В MVP
+  шаги отложены: на демо смотрит заказчик, а к живым они вернутся на воротах.</p>
+</div>
+
+<div class="step stop" id="s-lovushka">
+  <div class="step-head"><span class="id">5.3 ⏹</span><h3>Ловушка честности — одно слово, один раз за проект</h3><span class="who">ты</span></div>
+  <p>Опаснее красного вердикта — зелёный ни о чём: робот смотрит не туда и «подтверждает» всё.
+  Поэтому первым всегда идёт файл <code>qa/_lovushka.json</code> — три пункта с заранее
+  известным исходом.</p>
+  <div class="scroll"><table>
+    <tr><th>Пункт</th><th>Обязан</th><th>Что доказывает</th></tr>
+    <tr><td>1</td><td>пройти</td><td>оснастка видит корень страницы</td></tr>
+    <tr><td>2</td><td>не пройти</td><td>не подтверждает текст, которого нет</td></tr>
+    <tr><td>3</td><td>не пройти</td><td>не подтверждает отсутствие того, что есть</td></tr>
+  </table></div>
+  <p><b>Твоё дело:</b> открыть <code>qa/_lovushka.json</code>, заменить слово-заглушку
+  <code>screen_ЗАМЕНИ</code> на метку корневой страницы (какую — скажет агент) и сохранить.
+  Агенту эта правка запрещена хуком: иначе однажды ловушку «починят» под зелёный результат.
+  Не заменена — прогон не начнётся.</p>
+</div>
+
+<div class="step" id="s-5-4">
+  <div class="step-head"><span class="id">5.4</span><h3>Цикл исправлений — до трёх кругов</h3><span class="who">ah-build</span></div>
+  <p>По каждому «не подтвердилось», 🛑 безопасности и провалу 5.1 — задача в ТЗ и обычный
+  прогон <code>ah-build</code> с тестом и ревью, каждая — своя сессия. Потом перепроверка
+  не прошедшего плюс главный путь целиком. Счётчик — «круг K» на строке 5.4 доски.
+  Четвёртый круг — стоп и к тебе: либо признак готовности сформулирован неверно, либо задача
+  не для этого процесса.</p>
+</div>
+
+<div class="step stop" id="s-5-5">
+  <div class="step-head"><span class="id">5.5 ⏹</span><h3>Приёмка на демо — самая важная</h3><span class="who">приёмщик</span></div>
+  <p>Где смотреть — скажет агент: на твоём компьютере или по тестовому адресу. Если адрес
+  боевой (тестового нет) — спроси отдельно, <b>закрыт ли он от посторонних</b>: приёмка
+  на открытом всем адресе — это уже выкладка.</p>
+  <div class="lbl">⑃ Как принимать</div>
+  <div class="scroll"><table class="fork">
+    <tr><th>Продукт</th><th>Что делает приёмщик</th></tr>
+    <tr><td>с экраном</td><td>идёт по нумерованному чек-листу; отдельно — пустое состояние, ошибка, длинный текст, вход и права, удобство</td></tr>
+    <tr><td>без экрана</td><td>принимает по протоколу: агент показывает пример запроса и ответ, сообщение бота, запись в базе — по каждому пункту; приёмщик сверяет с бизнес-ТЗ</td></tr>
+  </table></div>
+  <p>Вместе с продуктом дают отчёт: прошло, не прошло, <b>не смогли проверить</b>. Смотри
+  третье: больше трети — зелёный отчёт ничего не значит. Последнюю колонку отчёта «Человек»
+  заполняет приёмщик — по тем же номерам.</p>
+  <p class="why">Проверка не видит удобство и вкус, ошибку самого ТЗ, смысл текстов, медленную
+  сеть, гонки и обрывы связи. Это твоя часть.</p>
+</div>
+
+<div class="step" id="s-samopriyomka">
+  <div class="step-head"><span class="id">самоприёмка</span><h3>Если принимаешь сам</h3></div>
+  <p>Можно, если заказчика нет или заказчик — ты. Это разрешено, но <b>видно</b>: в манифесте
+  <code>acceptor.self: true</code>, на доске пометка «приёмщик = автор», сравнение робота
+  с человеком (5.6) пропускается — сравнивать не с кем.</p>
+  <ul>
+    <li>приёмки те же и по тем же чек-листам — отвечаешь ты;</li>
+    <li>автор видит то, что хотел сделать. Поэтому смотри <b>по номерам чек-листа</b>, а не «в целом», и отдельно — пустое состояние и ошибку;</li>
+    <li>есть хоть один человек, которому продукт предназначен, — покажи ему хотя бы демо.</li>
+  </ul>
+  <p class="why">Приёмщик назначен, но молчит больше пяти рабочих дней и решил ты — это тоже
+  самоприёмка по этому пункту.</p>
+</div>
+
+<div class="step stop" id="s-5-6">
+  <div class="step-head"><span class="id">5.6 ⏹</span><h3>Согласие робота с человеком — строки копируешь ты</h3><span class="who">qa-tochnost.mjs</span></div>
+  <div class="ask"><b>✎ пишешь агенту</b>напечатай строки для журнала точности</div>
+  <pre><span class="p">&gt;</span> node .harness/scripts/qa-tochnost.mjs otmetit --scenario &lt;имя&gt; --n &lt;номер&gt; --chelovek da|net
+<span class="p">&gt;</span> node .harness/scripts/qa-tochnost.mjs svodka</pre>
+  <p class="real">вид строк из process/06-qa.md §5; агент печатает их готовыми</p>
+  <p>Скопируй каждую в терминал и нажми Enter. Это твоя оценка робота — он не должен ставить
+  её себе сам. Сводка ниже 0,40 — вердиктам робота без человека верить нельзя. Самая дорогая
+  строка — робот «прошло», человек «сломано»: это недостающая проверка.</p>
+  <p class="why">Шаг пропускается при самоприёмке и в MVP; без экрана — ➖.</p>
+</div>
+
+<div class="part" id="part-7">
+  <div class="num">Часть 7 · фаза 6 · шаги 6.1–6.3</div>
+  <h2>Сдача: документы, поставка, итоги</h2>
+  <p>Продукт работает и принят. Осталось сделать так, чтобы его мог поддержать не только автор.
+  Процедура — <a href="process/07-handoff.md">07-handoff</a>, состав поставки —
+  <a href="rules/delivery.md">rules/delivery.md</a>.</p>
+</div>
+
+<div class="step" id="s-6-1">
+  <div class="step-head"><span class="id">6.1</span><h3>Документация в репозитории</h3><span class="who">ah-handoff</span></div>
+  <div class="scroll"><table>
+    <tr><th>Файл</th><th>Что</th><th>Когда не нужен</th></tr>
+    <tr><td><code>docs/SPEC.md</code></td><td>что продукт <b>делает</b>, включая отличия от замысла и известные ограничения. Самый важный: если код решат переписать, это готовое задание</td><td>никогда</td></tr>
+    <tr><td><code>docs/API.md</code></td><td>адреса, поля, коды ошибок — как в работающем коде; без своего API — входы сервиса</td><td>никогда</td></tr>
+    <tr><td><code>docs/SCHEMA.md</code></td><td>таблицы, индексы, миграции</td><td>своей базы нет</td></tr>
+    <tr><td><code>docs/RUNBOOK.md</code></td><td>где что живёт, переменные (только имена), как развернуть, как понять, что живо, откат, как выключить, кому звонить</td><td>никогда</td></tr>
+    <tr><td><code>docs/PRIVACY.md</code></td><td>поля о людях, зачем, кто видит, где лежат и в какой стране, срок, закон, данные детей</td><td>нет базы и нет данных людей</td></tr>
+    <tr><td><code>CHANGELOG.md</code></td><td>версии; изменения, требующие повторной приёмки, — с меткой <code>[ПОВЕРХНОСТЬ]</code></td><td>никогда</td></tr>
+  </table></div>
+  <p>В MVP и на <code>zadacha</code> файлы те же, но короче.</p>
+</div>
+
+<div class="step stop" id="s-6-2">
+  <div class="step-head"><span class="id">6.2 ⏹</span><h3>Сборка поставки из чистого клона</h3><span class="who">ah-handoff · ah-check --delivery</span></div>
+  <p>Половина «работает у меня» — файлы, которых нет в репозитории. Поэтому поставка
+  проверяется в чистом клоне:</p>
+  <pre><span class="p">&gt;</span> node .harness/scripts/ah-check.mjs --delivery
+<span class="d">  (сначала в рабочей копии — годен ли отчёт проверки через экран)</span>
+<span class="p">&gt;</span> node .harness/scripts/ah-check.mjs --delivery --clean-clone</pre>
+  <p class="real">флаги из scripts/ah-check.mjs и process/07-handoff.md §2</p>
+  <div class="lbl">Поставка стоит, если</div>
+  <ul>
+    <li>аудит зависимостей «не проверено (нет сети)» — в режиме поставки он обязан пройти с сетью;</li>
+    <li>открыт 🛑 ревью безопасности продукта;</li>
+    <li>отчёт проверки через экран не годится: ловушка не сработала, сценарии старше ТЗ, «не дошли» больше трети, прогон на другом коммите — прогоняется заново, а не чинится отчёт;</li>
+    <li>правило в манифесте помечено «сделано», а не сделано. <b>Ложное «сделано» дороже незакрытого правила</b>;</li>
+    <li>найден секрет — ещё раз отдельно гоняется <code>secret-scan.mjs</code>.</li>
+  </ul>
+  <div class="say"><b>Агент спрашивает</b>Кто подхватит продукт, если тебя не будет? Имя и контакт.</div>
+  <p>Это <code>owner.backup</code> — в полном продукте спрашивается здесь, одним вопросом;
+  в MVP не спрашивается. Хостинг всё ещё «не знаю» — агент скажет, что фаза сервера без
+  решения не начнётся. Тег <code>v0.1.0</code> и его отправка — по твоему слову:</p>
+  <div class="ask"><b>✎ пишешь агенту</b>отправляй</div>
+  <p class="why">Собранное само никуда не уходит. Передача кому-то ещё — ссылка на репозиторий,
+  которую даёшь ты; агент от твоего имени не пишет.</p>
+</div>
+
+<div class="step" id="s-6-3">
+  <div class="step-head"><span class="id">6.3</span><h3>Итоги и «Где харнесс соврал»</h3><span class="who">ah-handoff</span></div>
+  <p><code>docs/60-itogi.md</code>: сроки (дней всего, из них ожидания людей, сессий, задач,
+  кругов исправлений), что помогло, что мешало. <b>Раздел «Где харнесс соврал» обязателен</b>
+  и не бывает пустым «всё совпало» без разбора: файла нет, команда не работает, процедура
+  противоречит другой. Каждое расхождение — кандидат в Issues харнесса; отправка — по твоему
+  слову.</p>
+</div>
+
+<div class="part" id="part-8">
+  <div class="num">Часть 8 · фаза 7 · шаги 7.0–7.6</div>
+  <h2>Сервер: перенести продукт с компьютера</h2>
+  <p>Полная поддержка в 0.1 — свой Linux-сервер с доступом по SSH. Сначала тестовый адрес,
+  боевой — только по твоему «да». Процедура — <a href="process/09-server.md">09-server</a>.</p>
+</div>
+
+<div class="step" id="s-7-hosting">
+  <div class="step-head"><span class="id">7.0</span><h3>Где живёт и сколько адресов</h3><span class="who">ah-server</span></div>
+  <div class="lbl">⑃ По <code>hosting.kind</code></div>
+  <div class="scroll"><table class="fork">
+    <tr><th>Хостинг</th><th>Как идёт фаза</th></tr>
+    <tr><td><code>vps-ssh</code></td><td>полностью, по процедуре</td></tr>
+    <tr><td><code>paas</code></td><td>в пределах платформы: переменные — в её настройках, миграции — её командой запуска. Чего платформа не даёт, агент говорит прямо. Подробные ограничения — в 0.2</td></tr>
+    <tr><td><code>shared</code></td><td>в 0.1 не бывает: обычный хостинг тянет только PHP (0.3)</td></tr>
+    <tr><td><code>local-demo</code></td><td>вся фаза ➖</td></tr>
+    <tr><td><code>undecided</code></td><td>ждёт твоего решения; дальше итогов (6.3) не идём</td></tr>
+  </table></div>
+  <div class="lbl">⑃ Тестовый и боевой адрес — вывод агента, а не вопрос</div>
+  <div class="scroll"><table class="fork">
+    <tr><th>Что есть</th><th>Что будет</th></tr>
+    <tr><td>один сервер и свой домен</td><td>два адреса на нём: <code>test.example.com</code> и <code>example.com</code>, фаза дважды</td></tr>
+    <tr><td>два сервера</td><td>тестовый на одном, боевой на другом</td></tr>
+    <tr><td>второй адрес завести нельзя</td><td>сразу боевой — и действуют четыре правила: откат проверяется до того, как адрес кому-то дадут; база начинается пустой; приёмка на боевом, закрытом от посторонних; выкладка не в рабочее время</td></tr>
+  </table></div>
+  <p><b>Порядок относительно приёмки:</b> приёмка на сервере — тестовый адрес проходит фазу
+  до демо 5.5, боевой — после итогов 6.3. Приёмка локально — вся фаза после 6.3.</p>
+  <p>Записи домена (DNS) ты делаешь в панели регистратора сам — по инструкции агента: какая
+  запись, какое имя, какое значение, как проверить. Доступ к серверу — <b>по ключу, не по
+  паролю</b>: агент сам создаёт пару ключей и показывает только открытую часть, она не секрет.</p>
+  <div class="ask"><b>✎ пишешь агенту, когда добавил ключ в панели хостинга</b>проверь доступ к серверу</div>
+</div>
+
+<div class="step" id="s-7-1">
+  <div class="step-head"><span class="id">7.1</span><h3>Изучить сервер — только чтение</h3><span class="who">ah-server</span></div>
+  <p>Половина поломок этой фазы — деплой поверх чужого. Агент ничего не меняет и записывает
+  в <code>docs/70-server.md</code>: система, свободный диск, кто слушает порты, какие службы
+  запущены, веб-сервер и его сайты, задания по расписанию, базы, сертификаты, чей сервер и кто
+  ещё им пользуется, есть ли бэкап. Итог — <b>список того, что придётся затронуть в чужом</b>.
+  Пустой список — лучший исход.</p>
+</div>
+
+<div class="step stop" id="s-7-2">
+  <div class="step-head"><span class="id">7.2 ⏹</span><h3>План размещения и твоё «да»</h3><span class="who">ты</span></div>
+  <p>Технические пункты плана (каталог, порт, пользователь, сертификат) тебе на согласование
+  не идут — агент решает сам. Вопросы двух видов, одним сообщением:</p>
+  <div class="say"><b>1 · Начать работу на хосте</b>Начинаю ставить продукт на тестовый сервер
+  по плану; займёт около часа, чужое не трогаю. Да?</div>
+  <div class="say"><b>2 · По каждому пункту в чужом</b>На сервере уже работает сайт. Чтобы
+  открыть мой адрес, я добавлю строку в общие настройки веб-сервера. Перед этим сделаю копию;
+  если сайт перестанет открываться — верну копию за минуту. Делаю?</div>
+  <div class="ask"><b>✎ пишешь агенту</b>да</div>
+  <p>Одно «да» на хост покрывает 7.3–7.6 этого хоста. Для боевого — отдельное «да», после
+  приёмки. Без «да» пункт в чужом не выполняется.</p>
+</div>
+
+<div class="step" id="s-7-3">
+  <div class="step-head"><span class="id">7.3–7.6</span><h3>Подготовка, перенос, проверка, откат</h3><span class="who">ah-server</span></div>
+  <div class="scroll"><table>
+    <tr><th>Шаг</th><th>Что делает агент</th></tr>
+    <tr><td>7.3</td><td>бэкап того, что меняет — до правки; свой пользователь без входа в систему; своя база со своим паролем, который генерирует скрипт на сервере; служба с автозапуском; свой блок веб-сервера, проверенный до перезапуска; HTTPS с автообновлением; файрвол. После каждого изменения общего — проверка, что чужое живо</td></tr>
+    <tr><td>7.4</td><td>код из git (тег или коммит), не копированием с ноутбука; переменные — значения вписываются на сервере; миграции командой каркаса. Локальные данные на сервер не переносятся</td></tr>
+    <tr><td>7.5</td><td>по списку: HTTPS и сертификат; та же сборка, что в репозитории; <code>/healthz</code> снаружи — 200, служебные адреса снаружи недоступны; сквозные тесты и проверка через экран — против тестового хоста; <b>сервер перезагружен, продукт поднялся сам</b>; секретов нет в логах</td></tr>
+    <tr><td>7.6</td><td><code>docs/RUNBOOK.md</code> и <b>откат, проверенный на деле</b>: откатиться один раз и убедиться, что получилось</td></tr>
+  </table></div>
+  <p>На боевом хосте — тот же список, кроме сквозных тестов и проверки через экран: они пишут
+  данные, на боевом допустим только смоук без записи. Плюс выдержка: вход для пользователей —
+  не раньше чем через сутки после тестового.</p>
+  <div class="flag"><b>Сломал чужое — сначала верни из бэкапа</b>, потом разбирайся. На
+  боевой — только по твоему «да», отдельным решением, а не продолжением работы.</div>
+</div>
+
+<div class="part" id="part-9">
+  <div class="num">Часть 9 · фаза 8 · по событию</div>
+  <h2>Жизнь после сдачи</h2>
+  <p>Между <code>push</code> и живым человеком больше нет промежуточного контроля — поэтому
+  короткого пути нет. Строки 8.1–8.6 на доске появляются по событию. Процедура —
+  <a href="process/08-lifecycle.md">08-lifecycle</a>.</p>
+</div>
+
+<div class="step" id="s-8">
+  <div class="step-head"><span class="id">8.1–8.6</span><h3>Что делать, когда что-то случилось</h3></div>
+  <div class="scroll"><table class="fork">
+    <tr><th>Событие</th><th>Что происходит</th></tr>
+    <tr><td>8.1 любое изменение</td><td>карточка в <code>docs/90-log-novogo.md</code>; правка внутри задачи — задача и прогон <code>ah-build</code>, новое поведение — снова бизнес-ТЗ; сквозные тесты целиком; тестовый адрес и <b>сутки выдержки</b>; боевой — по «да». Правка «на одну строку» исключением не является</td></tr>
+    <tr><td>8.2 повторная приёмка</td><td>нужна, когда меняется поверхность: модель данных, вход, права, суммы, куда уходят данные. Тексты, вёрстка, исправления — без приёмки. Сомневаешься — считай, что нужна</td></tr>
+    <tr><td>8.3 обновление зависимостей</td><td>уязвимость или прошло больше трёх месяцев — отдельной задачей. Исправления нет — исключение со сроком до 30 дней правит человек по предложению агента</td></tr>
+    <tr><td>8.4 обновление харнесса</td><td>«Обнови харнесс и переустанови его. И обнови проверки в моём проекте.» — агент обновит харнесс, папку <code>.harness/</code>, расскажет, что изменилось, и прогонит проверку целиком</td></tr>
+    <tr><td>8.5 сбой</td><td>сначала сказать владельцу и заказчику; вернуть как было по <code>RUNBOOK</code>; не чинить на боевом; постмортем. Утечка данных людей — молчать нельзя</td></tr>
+    <tr><td>8.6 выключение или передача</td><td>остановить службы, выгрузить и удалить данные по сроку, отозвать секреты и доступы, репозиторий не удалять. Уходишь, а продукт остаётся — преемник ставит харнесс и запускает <code>/ah-flow</code> на проекте, пока доступы живы</td></tr>
+  </table></div>
+  <div class="ask"><b>✎ пишешь агенту</b>Хочу изменить: &lt;что и зачем&gt;. Заведи карточку и скажи,
+  нужна ли повторная приёмка.</div>
+  <p class="why">Тестового адреса нет — самое слабое место: выдержать негде. Тогда обязательно:
+  откат проверен до выкладки, выкладка не в рабочее время, следующее изменение — не раньше чем
+  через сутки.</p>
+</div>
+
+<div class="part" id="part-mvp">
+  <div class="num">Часть 10 · маршрут MVP</div>
+  <h2>MVP: короткий путь и ворота к живым</h2>
+  <p>Те же шаги под теми же номерами, но меньше бумаги и проверок бумаги. Не сокращается то, что
+  делает код годным для продолжения. Документы — <a href="mvp/README.md">mvp/README.md</a>,
+  маршрут — <a href="mvp/process/00-flow.md">mvp/process/00-flow.md</a>.</p>
+</div>
+
+<div class="step" id="s-mvp">
+  <div class="step-head"><span class="id">MVP</span><h3>Где ты нужен и что отложено</h3></div>
+  <div class="scroll"><table>
+    <tr><th>#</th><th>Место</th><th>Что от тебя</th></tr>
+    <tr><td>1</td><td>стартовое сообщение (0.2)</td><td>выбрал MVP, описал задачу, назвал, кто принимает и где будет жить</td></tr>
+    <tr><td>2</td><td>пакет приёмки (1.4, 1.5, 2.8)</td><td>заказчик отвечает на странице с ТЗ и макетом — <b>всегда пакетом</b>, на любом объёме</td></tr>
+    <tr><td>3</td><td>приёмка на демо (5.5)</td><td>заказчик смотрит продукт по чек-листу</td></tr>
+  </table></div>
+  <p>Плюс разовые действия установки, «отправляй» перед каждым <code>push</code> и «да» на
+  тестовый сервер, если приёмка на сервере.</p>
+  <div class="scroll"><table>
+    <tr><th>В MVP не делается</th><th>Почему не страшно</th></tr>
+    <tr><td>проверка бизнес-ТЗ агентом (1.3)</td><td>«уже работает?» спрашивает страница заказчика</td></tr>
+    <tr><td>три варианта дизайна</td><td>рисуется один</td></tr>
+    <tr><td>отдельные ТЗ сервера и страниц (3.3–3.6)</td><td>одно общее, задачи — в его разделе 10</td></tr>
+    <tr><td>проверка роботом через экран (5.3) и журнал точности (5.6)</td><td>на демо смотрит заказчик; к живым — на воротах</td></tr>
+    <tr><td>задача оптимизации</td><td>появится при переходе в полный продукт</td></tr>
+    <tr><td>боевой адрес</td><td>только через ворота к живым</td></tr>
+  </table></div>
+  <div class="flag"><b>Чего в MVP нельзя даже ради скорости:</b> другой стек; данные людей
+  в браузере (нужно хранить — своя база с первого дня); снимать ревью безопасности; код без
+  теста; свой вход в обход стандарта; боевой адрес и живые пользователи без ворот.</div>
+</div>
+
+<div class="step stop" id="s-mvp-vorota">
+  <div class="step-head"><span class="id">Ж.1–Ж.9 ⏹</span><h3>Ворота к живым пользователям</h3><span class="who">mvp/process/k-zhivym.md</span></div>
+  <p>«Живые» — все, кроме заказчика. Сам агент на ворота не поведёт: выйти к людям —
+  продуктовое решение.</p>
+  <div class="ask"><b>✎ пишешь агенту</b>показываем пользователям</div>
+  <p>Предусловия: приёмка на демо пройдена; ревью безопасности было в каждой задаче и на 5.2 —
+  на сильной модели; нет ⛔ и открытых 🛑; хостинг решён и это не <code>local-demo</code>.</p>
+  <div class="scroll"><table>
+    <tr><th>#</th><th>Что</th><th>Где нужен ты</th></tr>
+    <tr><td>Ж.1</td><td>манифест к живым: запасной контакт, данные людей, боевой адрес; строгая проверка манифеста</td><td>запасной контакт — один вопрос</td></tr>
+    <tr><td>Ж.2</td><td>проверка через экран 5.3–5.3б, если есть экран</td><td>одно слово в ловушке</td></tr>
+    <tr><td>Ж.3</td><td>сквозные тесты по всем публичным входам — с экраном тоже</td><td>—</td></tr>
+    <tr><td>Ж.4</td><td>ревью безопасности продукта заново</td><td>—</td></tr>
+    <tr><td>Ж.5</td><td>документы полностью: <code>RUNBOOK</code> с откатом и выключением, <code>PRIVACY</code></td><td>—</td></tr>
+    <tr><td>Ж.6</td><td>поставка с аудитом по сети, тег</td><td>«отправляй»</td></tr>
+    <tr><td>Ж.7</td><td>боевой хост, откат проверен до того, как адрес кому-то дали</td><td>«да» на боевой и по чужому на сервере</td></tr>
+    <tr><td>Ж.8–Ж.9</td><td>строка «Ворота к живым» в <code>CHANGELOG.md</code>; дальше — правила жизни продукта</td><td>—</td></tr>
+  </table></div>
+  <p class="why">Ворота — не переход в полный продукт: по документам он остаётся MVP.</p>
+</div>
+
+<div class="step" id="s-mvp-perehod">
+  <div class="step-head"><span class="id">переход</span><h3>MVP → полный продукт на том же коде</h3><span class="who">mvp/PEREHOD.md</span></div>
+  <div class="ask"><b>✎ пишешь агенту</b>делаем полный продукт</div>
+  <p>Стек, раскладка, манифест, имена документов и тесты у MVP те же. Досдаётся отложенное:
+  проверка бизнес-ТЗ, ТЗ сторон и сверка, задача оптимизации, проверка через экран и журнал
+  точности, полные документы, боевой хост — в днях работы агента без ожидания людей. Три
+  варианта экрана задним числом не рисуются. Подробно — <a href="mvp/PEREHOD.md">mvp/PEREHOD.md</a>.</p>
+  <div class="scroll"><table class="fork">
+    <tr><th>Ты сказал</th><th>Что это</th></tr>
+    <tr><td>«показываем пользователям», «запускаем»</td><td>MVP выходит к живым — ворота</td></tr>
+    <tr><td>«делаем полный продукт»</td><td>маршрут меняется на полный, код тот же</td></tr>
+  </table></div>
+</div>
+
+<div class="part" id="spravka">
+  <div class="num">Справка</div>
+  <h2>Секреты, тупики, карта шагов</h2>
+</div>
+
+<div class="step stop" id="s-sekrety">
+  <div class="step-head"><span class="id">⏹</span><h3>Секреты — никогда в чат</h3><span class="who">process/11-sekrety.md</span></div>
+  <p>Пароль, токен, ключ, строка подключения, содержимое <code>.env</code> и <code>secrets/</code>
+  не появляются в переписке. Всё, что можно сгенерировать, генерирует скрипт: пароль базы,
+  секрет сессий, ссылку первого админа и приглашения, тестового пользователя проверок. Агент
+  называет только <b>имя</b> переменной или <b>путь</b> к файлу.</p>
+  <p>Инструкция тебе нужна только там, где значение приходит извне: ключ чужого сервиса, доступ
+  к серверу, пароль уже установленной базы. Тогда агент не просит значение, а печатает
+  <b>инструкцию из шести разделов</b>:</p>
+  <div class="scroll"><table>
+    <tr><th>Раздел</th><th>Что в нём</th></tr>
+    <tr><td>1. Что получаем</td><td>что это за секрет и зачем он продукту</td></tr>
+    <tr><td>2. Где взять</td><td>сайт, раздел, кнопка</td></tr>
+    <tr><td>3. Куда положить</td><td>файл, имя переменной, вид значения на выдуманных символах — <code>MAIL_API_KEY=xxxxxxxxxxxx</code></td></tr>
+    <tr><td>4. Как проверить</td><td>действие, которое покажет «получилось», не печатая значение</td></tr>
+    <tr><td>5. Чего не делать</td><td>не присылать в чат, не класть в код, не коммитить, не слать в мессенджер</td></tr>
+    <tr><td>6. Если не вышло</td><td>что написать агенту — словами, без значения</td></tr>
+  </table></div>
+  <div class="ask"><b>✎ пишешь агенту, когда положил ключ</b>проверь отправку письма</div>
+  <div class="lbl">⑃ Секрет всё-таки попал в чат</div>
+  <div class="scroll"><table class="fork">
+    <tr><th>Что</th><th>Что делать</th></tr>
+    <tr><td>вставил в переписку</td><td>считаем скомпрометированным — удалить сообщение недостаточно. Новый ключ, старый отозвать</td></tr>
+    <tr><td>попал в коммит</td><td>удаления файла мало: ключ меняется в любом случае, владельцу продукта — сразу</td></tr>
+  </table></div>
+</div>
+
+<div class="step" id="s-zastryali">
+  <div class="step-head"><span class="id">тупик</span><h3>Что говорить, когда всё встало</h3><span class="who">process/escalation.md</span></div>
+  <div class="scroll"><table class="fork">
+    <tr><th>Что видишь</th><th>Что это и что сказать</th></tr>
+    <tr><td>красная проверка</td><td>«чини»</td></tr>
+    <tr><td>агент спорит с проверкой</td><td>«Вердикт не оспаривается — чини или останавливаемся»</td></tr>
+    <tr><td>⛔ на доске: три попытки без результата</td><td>не четвёртая попытка. Закрой сессию; в новой: «продолжаем» — она начнётся с разбора</td></tr>
+    <tr><td>исчерпан третий круг исправлений</td><td>это уже не техника: либо признак готовности сформулирован неверно, либо задача не для этого процесса. Попроси отчёт и список кругов и реши</td></tr>
+    <tr><td>не знаешь, где проект</td><td>«где мы?» — агент напечатает доску</td></tr>
+    <tr><td>сессия оборвалась</td><td>открой новую в папке проекта: «продолжаем». Доска и «Передача» держат место</td></tr>
+    <tr><td>агент ждёт человека</td><td>вопросы бизнесу ждут сколько нужно; приёмки — 5 рабочих дней, дальше решаешь ты; внешний ответ — напомнить один раз и работать над тем, что от него не зависит</td></tr>
+    <tr><td>команда «не находится»</td><td>«Осмотри машину и поставь, чего не хватает» — это <code>ah-doctor</code></td></tr>
+    <tr><td>харнесс соврал: файла нет, команда не работает, процедура противоречит другой</td><td>не обходить молча. «Подготовь сообщение в Issues харнесса» — см. ниже</td></tr>
+  </table></div>
+  <div class="lbl">Issues харнесса</div>
+  <p>Агент готовит текст, отправляет — <b>только по твоему «да»</b>:</p>
+  <pre><span class="p">&gt;</span> gh issue create -R &lt;владелец&gt;/&lt;репозиторий харнесса&gt; --title "&lt;коротко&gt;" --body-file &lt;файл&gt;</pre>
+  <p class="real">команда из process/escalation.md §4</p>
+  <p>В теле: версия из <code>.harness/KIT_VERSION</code>, система, шаг доски, что написано,
+  что произошло, вывод команды, минимальный пример. <b>Репозиторий харнесса публичный</b>:
+  никаких секретов, данных людей, адресов серверов, названий заказчика и кода проекта сверх
+  минимального примера. «Не работает» без деталей превращается в переписку на день.</p>
+  <div class="flag"><b>Ни в какой ситуации нельзя:</b> обходить проверку (<code>--no-verify</code>,
+  правка скрипта, отключение хука); ставить ✅ без факта; помечать правило «сделано», не сделав
+  его; молча менять объём; продолжать после ⛔.</div>
+</div>
+
+<div class="step" id="s-karta">
+  <div class="step-head"><span class="id">карта</span><h3>Что на каком шаге происходит</h3><span class="who">по docs/arch/board.md</span></div>
+  <p>Строки доски 0.1–8.6 есть всегда; что не относится к проекту, получает ➖ по манифесту.</p>
+  <div class="scroll"><table class="map">
+    <tr><th>Шаг</th><th>Что</th><th>Кто</th><th>Ты</th></tr>
+    <tr><td>0.1</td><td>осмотр машины</td><td><code>ah-start</code>, <code>doctor</code></td><td>вход в GitHub, один раз</td></tr>
+    <tr><td>0.2</td><td>классификация, <code>project.yaml</code>, доска</td><td><code>ah-start</code></td><td class="stopcell">стартовое сообщение</td></tr>
+    <tr><td>0.2а</td><td>Go, PostgreSQL, Chrome — по манифесту</td><td><code>ah-doctor</code></td><td>окно «Да»</td></tr>
+    <tr><td>0.2б</td><td>плановый перезапуск Claude Code</td><td>—</td><td class="stopcell">перезапуск, «продолжаем»</td></tr>
+    <tr><td>0.3</td><td>приватный репозиторий, каркас, <code>.harness/</code>, CI, защита <code>main</code></td><td><code>ah-repo</code></td><td>«да» на репозиторий</td></tr>
+    <tr><td>0.4</td><td>манифест и <code>ah-check</code> зелёные</td><td><code>ah-check</code></td><td>—</td></tr>
+    <tr><td>1.1</td><td>контекст</td><td>агент <code>ah-scout</code></td><td>—</td></tr>
+    <tr><td>1.2</td><td>бизнес-ТЗ</td><td><code>ah-brief</code></td><td>—</td></tr>
+    <tr><td>1.3</td><td>проверка бизнес-ТЗ (⏭ в MVP)</td><td>агент <code>ah-verifier</code></td><td>—</td></tr>
+    <tr><td>1.4–1.5</td><td>вопросы и приёмка ТЗ</td><td>страница <code>paket-page</code></td><td class="stopcell">ответ заказчика</td></tr>
+    <tr><td>2.1–2.2</td><td>каталог дизайн-системы, поверхность <code>html</code></td><td><code>ah-catalog</code>, <code>ah-figma</code></td><td>—</td></tr>
+    <tr><td>2.3–2.4</td><td>ТЗ дизайнера и проверка</td><td><code>ah-spec</code>, <code>ah-design-verify</code></td><td>—</td></tr>
+    <tr><td>2.5</td><td>отрисовка: 3 варианта или 1</td><td><code>ah-draw</code></td><td>—</td></tr>
+    <tr><td>2.6–2.7</td><td>проверки макета</td><td><code>ah-design-verify</code></td><td>—</td></tr>
+    <tr><td>2.8</td><td>приёмка макетов</td><td>страница <code>paket-page</code></td><td class="stopcell">вариант и замечания по номерам</td></tr>
+    <tr><td>2.9</td><td>переезд принятого макета</td><td><code>ah-design-handoff</code></td><td>—</td></tr>
+    <tr><td>3.1–3.7</td><td>тех-задания, ревью, сверка</td><td><code>ah-tz</code>, <code>ah-reviewer</code>, <code>ah-verifier</code></td><td>«отправляй» для PR документов</td></tr>
+    <tr><td>4.1–4.7</td><td>задача: тест, код, проверка, ревью ×2, разбор, закрытие, PR</td><td><code>ah-build</code></td><td>«отправляй»</td></tr>
+    <tr><td>5.1</td><td>сквозные HTTP-тесты</td><td><code>ah-qa</code></td><td>—</td></tr>
+    <tr><td>5.2</td><td>ревью безопасности продукта</td><td>агент <code>ah-security</code></td><td>—</td></tr>
+    <tr><td>5.3–5.3б</td><td>проверка через экран, пересуд, карта</td><td><code>ah-qa</code> и агенты QA</td><td>слово в ловушке, один раз</td></tr>
+    <tr><td>5.4</td><td>цикл исправлений, до трёх кругов</td><td><code>ah-build</code></td><td>—</td></tr>
+    <tr><td>5.5</td><td>приёмка на демо</td><td>—</td><td class="stopcell">приёмщик по чек-листу</td></tr>
+    <tr><td>5.6</td><td>согласие робота с человеком</td><td><code>qa-tochnost</code></td><td>строки в терминал</td></tr>
+    <tr><td>6.1–6.3</td><td>документы, поставка, итоги</td><td><code>ah-handoff</code></td><td>запасной контакт, «отправляй» для тега</td></tr>
+    <tr><td>7.0–7.6</td><td>сервер: адреса, изучение, план, перенос, проверка, откат</td><td><code>ah-server</code></td><td class="stopcell">«да» на хост и по чужому</td></tr>
+    <tr><td>8.1–8.6</td><td>изменения, приёмка, зависимости, харнесс, сбой, выключение</td><td>по событию</td><td>по событию</td></tr>
+  </table></div>
+</div>
+
+<div class="step" id="s-skilly">
+  <div class="step-head"><span class="id">скиллы</span><h3>Команды, которые можно назвать</h3></div>
+  <p>Набирать их не нужно: агент поднимает скиллы сам. Нужна только одна точка входа —
+  <code>/ah-flow</code>, или словами «начнём проект», «что дальше?», «где мы?». Остальные
+  можно назвать, если хочешь конкретный шаг.</p>
+  <div class="scroll"><table>
+    <tr><th>Скилл</th><th>Когда</th></tr>
+    <tr><td><code>/ah-flow</code></td><td>точка входа: найдёт шаг по доске, напечатает её и поведёт дальше</td></tr>
+    <tr><td><code>/ah-prep</code></td><td>фазы 0–3 одним прогоном — обычный путь до кода</td></tr>
+    <tr><td><code>/ah-build</code></td><td>одна задача фазы 4 целиком — обычный путь кода</td></tr>
+    <tr><td><code>/ah-task</code></td><td>та же задача пошагово — только если ты сам попросил</td></tr>
+    <tr><td><code>/ah-check</code></td><td>единая проверка проекта</td></tr>
+    <tr><td><code>/ah-doctor</code></td><td>осмотр машины и установка недостающего</td></tr>
+    <tr><td><code>/ah-qa</code></td><td>проверка готового продукта, фаза 5</td></tr>
+    <tr><td><code>/ah-handoff</code></td><td>документы и поставка, фаза 6</td></tr>
+    <tr><td><code>/ah-server</code></td><td>перенос на сервер, фаза 7</td></tr>
+    <tr><td><code>/ah-push</code></td><td>отправка в GitHub — после твоего «да»</td></tr>
+    <tr><td><code>/ah-systematic-debugging</code></td><td>разбор ошибки через причину — до правок</td></tr>
+  </table></div>
+  <p class="why">Ещё есть скиллы шагов (<code>ah-start</code>, <code>ah-repo</code>,
+  <code>ah-brief</code>, <code>ah-catalog</code>, <code>ah-figma</code>, <code>ah-spec</code>,
+  <code>ah-design-verify</code>, <code>ah-draw</code>, <code>ah-design-handoff</code>,
+  <code>ah-tz</code>, оптимизаторы, разбор ревью, гейт «готово») и агенты-проверяющие
+  (<code>ah-scout</code>, <code>ah-verifier</code>, <code>ah-reviewer</code>,
+  <code>ah-security</code>, <code>ah-design-verifier</code>, агенты QA). Их зовут прогоны.
+  Описания — <a href="skills/ah-flow/SKILL.md">skills/</a> и <a href="agents/ah-reviewer.md">agents/</a>.</p>
+</div>
+
+<div class="step" id="s-ogranicheniya">
+  <div class="step-head"><span class="id">огр.</span><h3>Известные ограничения версии</h3><span class="who">CHANGELOG.md</span></div>
+  <p>Защита харнесса — второй рубеж, а не первый. Что в 0.1 она пропускает или чего не проверяли:</p>
+  <ul>
+    <li>хук защиты не разбирает команды, завёрнутые во вложенную оболочку (<code>bash -c</code>, <code>pwsh -Command</code>, <code>eval</code> и т. п.);</li>
+    <li>рекурсивный поиск по корню проекта может прочитать <code>.env</code> и <code>secrets/</code>. Такие команды идут через окно «разрешить?» — <b>не разрешай их вслепую</b>;</li>
+    <li>не блокируются удаление и перенос защищённых папок через git и <code>find</code>, часть настроек git;</li>
+    <li>ключи SSH и файлы служебных учёток хук не защищает;</li>
+    <li>защита от одновременных неудачных входов не проверялась на живом PostgreSQL;</li>
+    <li>CI на ubuntu и macOS ещё не гонялся;</li>
+    <li>поиск с широким образцом блокируется, если в проекте лежит файл-ключ — ложная блокировка в пользу безопасности.</li>
+  </ul>
+  <p>Полный список — <a href="CHANGELOG.md">CHANGELOG.md</a>, раздел «Известные ограничения 0.1».</p>
+</div>
+
+<div class="step" id="s-obnovlenie">
+  <div class="step-head"><span class="id">харнесс</span><h3>Обновить или удалить харнесс</h3></div>
+  <div class="ask"><b>✎ обновить</b>Обнови харнесс и переустанови его. И обнови проверки в моём проекте.</div>
+  <div class="ask"><b>✎ удалить</b>Удали харнесс с этого компьютера.</div>
+  <p>Удаление уберёт только своё, с резервной копией настроек. Проекты не трогаются — они твои.
+  <code>/ah-flow</code> сам предупредит, если версия харнесса в проекте отстала.</p>
+</div>
+
+<footer>
+  Собрано по репозиторию харнесса, версия 0.1.0 (<a href="KIT_VERSION">KIT_VERSION</a>).
+  Источники: <a href="README.md">README.md</a>, <a href="INSTRUKCIYA.md">INSTRUKCIYA.md</a>,
+  <a href="USTANOVKA.md">USTANOVKA.md</a>, <a href="process/00-flow.md">process/</a>,
+  <a href="mvp/README.md">mvp/</a>, <a href="rules/process.md">rules/</a>,
+  <a href="docs/arch/board.md">docs/arch/board.md</a>. Живые выводы сняты 11.12.2026 на учебном
+  манифесте; где показана схема — подписано под блоком. Страница описывает процесс, а не
+  заменяет его: при расхождении правы документы, а само расхождение — повод для Issues.
+</footer>
+
+</div>
+
+<a class="totop" href="#soderzhanie">↑ Содержание</a>
+<script>
+  (function () {
+    var root = document.getElementById('toc-root');
+    function openToc() { if (root) root.open = true; }
+    var top = document.querySelector('.totop');
+    if (top) top.addEventListener('click', openToc);
+    if (location.hash === '#soderzhanie') openToc();
+
+    var KEY = 'ah-shema-theme';
+    var html = document.documentElement;
+    var btn = document.getElementById('theme-btn');
+    var order = ['auto', 'dark', 'light'];
+    var names = { auto: 'как в системе', dark: 'тёмная', light: 'светлая' };
+    function load() { try { return localStorage.getItem(KEY) || 'auto'; } catch (e) { return 'auto'; } }
+    function save(v) { try { localStorage.setItem(KEY, v); } catch (e) { /* file:// без хранилища */ } }
+    function apply(v) {
+      if (v === 'auto') html.removeAttribute('data-theme'); else html.setAttribute('data-theme', v);
+      if (btn) btn.textContent = 'Тема: ' + names[v];
+    }
+    var current = load();
+    if (order.indexOf(current) < 0) current = 'auto';
+    apply(current);
+    if (btn) btn.addEventListener('click', function () {
+      current = order[(order.indexOf(current) + 1) % order.length];
+      save(current);
+      apply(current);
+    });
+  })();
+</script>
+</body>
+</html>

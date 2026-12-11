@@ -2,13 +2,13 @@
 
 Файл собран из `trace.json` скриптом `scripts/dev/trace-check.mjs --write`; руками не правится.
 
-Версия: 0.1.0. Файлов: 356.
+Версия: 0.1.0. Файлов: 357.
 
 | Режим | Файлов |
 |---|---|
 | переработан | 177 |
 | без изменений | 2 |
-| новый | 177 |
+| новый | 178 |
 
 | Файл | Режим | Источник |
 |---|---|---|
@@ -24,6 +24,7 @@
 | `MODELS.md` | переработан | K:MODELS.md |
 | `NOTICE` | новый | — |
 | `README.md` | переработан | K:README.md |
+| `SHEMA.html` | новый | — |
 | `TRACE.md` | новый | — |
 | `USTANOVKA.md` | переработан | K:USTANOVKA.md |
 | `agents/ah-design-verifier.md` | переработан | D:agents/dp-verifier.md |

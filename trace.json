@@ -49,6 +49,9 @@
       "mode": "adapted",
       "from": "K:README.md"
     },
+    "SHEMA.html": {
+      "mode": "new"
+    },
     "TRACE.md": {
       "mode": "new"
     },

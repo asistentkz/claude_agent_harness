@@ -62,6 +62,18 @@ test("rule: 'id' есть в rules-index.json, но без записи в schem
   assert.match(r.out, /only-in-index/);
 });
 
+test('страница в корне: битая ссылка на файл и битый якорь — красный, рабочие — зелёный', (t) => {
+  const page = (body) => `<!doctype html><body><h2 id="est">Есть</h2>${body}</body>`;
+  const ok = links(tree(t, { 'SHEMA.html': page('<a href="docs/ok.md">док</a> <a href="#est">к разделу</a> <a href="https://example.com">внешняя</a>') }));
+  assert.equal(ok.code, 0, ok.out);
+  const badFile = links(tree(t, { 'SHEMA.html': page('<a href="docs/net.md">нет</a>') }));
+  assert.equal(badFile.code, 1, badFile.out);
+  assert.match(badFile.out, /SHEMA\.html/);
+  const badAnchor = links(tree(t, { 'SHEMA.html': page('<a href="#net-takogo">нет</a>') }));
+  assert.equal(badAnchor.code, 1, badAnchor.out);
+  assert.match(badAnchor.out, /net-takogo/);
+});
+
 test('сам репозиторий — 0 битых ссылок', () => {
   const r = run('scripts/check-links.mjs');
   assert.equal(r.code, 0, r.out);
