@@ -47,9 +47,12 @@ export function envWithout(names, base = process.env) {
   return out;
 }
 
+/** env без CI: на GitHub Actions CI=true включает режим CI в ah-check; тест, которому он нужен, задаёт его сам. */
+export const TEST_ENV = envWithout(['CI']);
+
 /** env с подменённым PATH. */
 export function envWithPath(pathValue, extra = {}) {
-  return { ...envWithout(['PATH']), PATH: pathValue, ...extra };
+  return { ...envWithout(['PATH'], TEST_ENV), PATH: pathValue, ...extra };
 }
 
 /** PATH, в котором есть только каталог текущего node (нет go, git, gh). */
@@ -61,7 +64,7 @@ export function nodeOnlyPath() {
  * Запуск скрипта харнесса: run('scripts/ah-check.mjs', ['--json'], { cwd }).
  * Возвращает { code, stdout, stderr, out } (out = stdout + stderr).
  */
-export function run(scriptRel, args = [], { cwd = ROOT, env = process.env, input, timeout = 120_000 } = {}) {
+export function run(scriptRel, args = [], { cwd = ROOT, env = TEST_ENV, input, timeout = 120_000 } = {}) {
   const script = path.join(ROOT, ...scriptRel.split('/'));
   const r = spawnSync(process.execPath, [script, ...args], {
     cwd,
