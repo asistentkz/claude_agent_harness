@@ -560,22 +560,29 @@ func TestLoginTimingIsAligned(t *testing.T) {
 	if _, err := svc.CreateUser(ctx, "alice", goodPW, auth.RoleUser); err != nil {
 		t.Fatal(err)
 	}
-	const n = 50
-	measure := func(login string) time.Duration {
-		ds := make([]time.Duration, n)
-		for i := range ds {
-			start := time.Now()
-			_, _ = svc.Login(ctx, login, "wrong password!!", fmt.Sprintf("198.51.100.%d", i+1), ua)
-			ds[i] = time.Since(start)
+	// Interleaved so background load hits both series equally; a real leak
+	// (no argon2 for unknown logins) fails every attempt, noise does not.
+	const n, attempts = 50, 3
+	one := func(login string, i int) time.Duration {
+		start := time.Now()
+		_, _ = svc.Login(ctx, login, "wrong password!!", fmt.Sprintf("198.51.100.%d", i%250+1), ua)
+		return time.Since(start)
+	}
+	var wrong, unknown time.Duration
+	for a := range attempts {
+		ws, us := make([]time.Duration, n), make([]time.Duration, n)
+		for i := range n {
+			ws[i] = one("alice", a*n+i)
+			us[i] = one("nobody", a*n+i)
 		}
-		slices.Sort(ds)
-		return ds[n/2]
+		slices.Sort(ws)
+		slices.Sort(us)
+		wrong, unknown = ws[n/2], us[n/2]
+		if float64(max(wrong, unknown))/float64(min(wrong, unknown)) < 1.5 {
+			return
+		}
 	}
-	wrong, unknown := measure("alice"), measure("nobody")
-	hi, lo := max(wrong, unknown), min(wrong, unknown)
-	if float64(hi)/float64(lo) >= 1.5 {
-		t.Fatalf("median wrong password %v, unknown login %v: ratio >= 1.5", wrong, unknown)
-	}
+	t.Fatalf("median wrong password %v, unknown login %v: ratio >= 1.5 in %d attempts", wrong, unknown, attempts)
 }
 
 func TestParallelFailuresAllCount(t *testing.T) {

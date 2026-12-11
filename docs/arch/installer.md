@@ -97,6 +97,16 @@
 - **Корень проекта** ищется от `payload.cwd`, а для файловых инструментов — от пути файла: вверх по дереву до `project.yaml` со строкой `harness: agent-harness`. Не нашёл — **вне проекта, exit 0**, ничего не печатает.
 - Блокировка = exit 2 и причина в stderr простыми словами и с тем, что делать.
 - `ah-guard` блокирует: запись в `.env*`, `.harness/`, `secrets/`, `qa/_lovushka.json`, `00-status.md` (прямая), `.git/hooks/`; `git push` в `main`/`master` (явно или с ветки `main`) и принудительный push (`-f`, `--force*`, `+ref`); `--no-verify`, `-n` у `commit`; `git switch -f`, `git branch -D`, `git reset --hard` по правилу; чтение `.env*` и `secrets/` через `cat`/`type`/`Get-Content`. Обычный `git push` в ветку хук **не** блокирует: его, как любую отправку наружу, согласует с человеком окно разрешения Claude Code (`git push` нет в `allow`). Первая отправка на 0.3 — `gh repo create <владелец>/<id> --private --source . --push` (команда `gh`, а не `git push`; ruleset на `main` ставится после неё). В командах оболочки запись ловится, только когда защищённый путь — **цель записи**: цель редиректа `>`/`>>`, аргумент `tee`, назначение `cp`/`install`/`Copy-Item`, аргумент `mv`/`rm`/`sed -i`/`Set-Content`/`Out-File` и подобных, путь внутри кода `python -c`/`node -e`. Упоминание без записи (`cat 00-status.md 2>&1`, `grep x .env.example`) не блокируется.
+- Дополнительно `ah-guard` (сверено с `hooks/ah-guard.mjs` и `tests/guard/cases/*.json`):
+  - защита `project.yaml`: правка допустима, только если строка-маркер `harness: agent-harness` осталась; через оболочку файл не правится;
+  - запись в `.claude/settings.json` и `.claude/settings.local.json`, а также в `.git` (не только `.git/hooks/`);
+  - matcher хука включает `Grep`: чтение защищённых путей запрещено и ему;
+  - `git push --all`, `--mirror`, `--delete`, `--prune`, удаление ветки на сервере (`:ref`), `+ref`, refspec со `*`;
+  - git с глобальными опциями (`git -C <путь>`, `-c`, `--git-dir`, `--work-tree`) разбирается так же, как без них;
+  - `rm`, `mv` по защищённым путям и по их предкам (удаление каталога, внутри которого лежит защищённое);
+  - `git checkout` и `git restore` путей, которые перезаписали бы защищённый файл;
+  - `core.hooksPath`, `core.fsmonitor`, `core.sshCommand`, `alias.*` со значением на `!`, `filter.*` (clean/smudge/process/required);
+  - `--upload-pack`, `--receive-pack`, `--exec`, `-u`: произвольный запуск команды.
 - `ah-stop-check` — замена `stop-vc-check` из кита, не 1:1. Перед остановкой агента: (1) запускает `.harness/scripts/ah-check.mjs --fast --json` (manifest, ui, l10n — без стека и сети; до шага 0.3 копии нет — пропуск). Красный — блок кодом 2 и список красных шагов в stderr агенту; **один раз**: повторная остановка с `stop_hook_active: true` проходит (exit 0), чтобы не зациклиться. Вывод не JSON (нет зависимостей) — не блокирует. (2) Проверяет, что `▶` на доске осмысленно (есть `Передача` или шаг закрыт): при `AGENT_HARNESS_STRICT_STOP=1` — блок кодом 2, без переменной только напоминает.
 - Стоп-хуки `ah-stop-prostymi-slovami`, `ah-stop-ritorika` проверяют ответ агента на жаргон и риторику; вне проекта — exit 0.
 

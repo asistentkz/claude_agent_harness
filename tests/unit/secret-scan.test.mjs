@@ -40,3 +40,22 @@ test('строка подключения с <пароль> в значении 
   const r = scan(t, { 'README.md': 'DATABASE_URL=postgres://app:<пароль>@db.example.org:5432/app\n' });
   assert.equal(r.errors.length, 0, JSON.stringify(r.errors));
 });
+
+test('значение — имя метки поля с тем же словом (login_password у password), а не пароль', (t) => {
+  const r = scan(t, {
+    'labels.mjs': "export const POLYA = { login: 'login_username', password: 'login_password', submit: 'login_submit' };\n",
+    'key.ts': "const fields = { api_key: 'settings_api_key' };\n",
+  });
+  assert.equal(r.errors.length, 0, JSON.stringify(r.errors));
+});
+
+test('пароль-строка без слова ключа, с цифрами или регистром — по-прежнему находка', (t) => {
+  const r = scan(t, {
+    'entropy.mjs': `const cfg = { password: '${'Rq7'.repeat(4)}' };\n`,
+    'words.mjs': "const cfg = { password: 'correct_horse_battery' };\n",
+    'digits.mjs': "const cfg = { password: 'login_password1' };\n",
+    'upper.mjs': "const cfg = { password: 'Login_Password' };\n",
+    'same-line.mjs': `const f = { password: 'login_password', token: '${'Rq7'.repeat(4)}' };\n`,
+  });
+  assert.deepEqual(r.errors.map((e) => e.where).sort(), ['digits.mjs:1', 'entropy.mjs:1', 'same-line.mjs:1', 'upper.mjs:1', 'words.mjs:1']);
+});

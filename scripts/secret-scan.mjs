@@ -18,7 +18,7 @@ export const PATTERNS = [
   { re: /\bxox[abprs]-[A-Za-z0-9-]{10,}/, what: 'токен мессенджера', strong: true },
   { re: /\bey[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/, what: 'готовый токен JWT', strong: true },
   { re: /\bBearer\s+[A-Za-z0-9._-]{20,}/, what: 'токен в заголовке прямо в коде' },
-  { re: /(password|passwd|secret|api[_-]?key|apikey|token|access[_-]?key)\s*[:=]\s*['"`][^'"`\s${}]{8,}['"`]/i, what: 'пароль или ключ значением', weak: true },
+  { re: /(password|passwd|secret|api[_-]?key|apikey|token|access[_-]?key)\s*[:=]\s*['"`]([^'"`\s${}]{8,})['"`]/i, what: 'пароль или ключ значением', weak: true, label: true },
   { re: /(postgres|postgresql|mysql|mongodb(\+srv)?):\/\/[^\s'"/:@]+:[^\s'"@]+@/, what: 'строка подключения с паролем', weak: true },
 ];
 
@@ -27,6 +27,9 @@ const ALLOW = [
   /example|sample|placeholder|dummy|fake|changeme|your[_-]?(key|token)|<[^>]+>|xxx+|\*{3,}|\.\.\./i,
   /process\.env|os\.Getenv|os\.LookupEnv|getenv\(|import\.meta\.env/,
 ];
+
+// Значение — имя метки поля со словом ключа (password: 'login_password'), а не сам пароль.
+const isFieldLabel = (key, value) => /^[a-z]+(_[a-z]+)+$/.test(value) && value.replace(/_/g, '').includes(key.toLowerCase().replace(/[_-]/g, ''));
 
 // В тестах слабые образцы (пароль значением, строка подключения) — обычные фикстуры; сильные (ключи, токены) ловятся везде.
 const TEST_FILE = /(_test\.go|\.test\.[cm]?[jt]sx?|\.spec\.[cm]?[jt]sx?|(^|\/)tests?\/|(^|\/)testdata\/)/;
@@ -50,8 +53,9 @@ export function scanSecrets(root, report) {
       if (line.length > 2000) return;
       for (const p of PATTERNS) {
         if (p.weak && (isTest || LOOPBACK_DSN.test(line))) continue;
-        const m = p.re.exec(line);
-        if (m && (p.strong || !ALLOW.some((a) => a.test(m[0])))) {
+        const exempt = (m) => ALLOW.some((a) => a.test(m[0])) || (p.label && isFieldLabel(m[1], m[2]));
+        // все совпадения в строке: исключённое первое не прячет секрет дальше по строке
+        if ([...line.matchAll(new RegExp(p.re.source, `${p.re.flags}g`))].some((m) => p.strong || !exempt(m))) {
           report.error(`похоже на ${p.what}`, { where: `${where}:${i + 1}`, rule: 'no-secrets-in-code', hint: 'значение — в .env (init-env) или секреты CI, в коде только имя переменной' });
           break;
         }

@@ -207,7 +207,8 @@ export default {
       postInstall: 'psql ищется по известным папкам; PATH не обязателен.' },
   ],
   ci: {
-    setup: [{ uses: 'actions/setup-go@v5', with: { 'go-version-file': 'backend/go.mod', 'cache-dependency-path': 'backend/go.sum' } }],
+    // закреплено по SHA коммита: actions/setup-go v5.6.0
+    setup: [{ uses: 'actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff', with: { 'go-version-file': 'backend/go.mod', 'cache-dependency-path': 'backend/go.sum' } }],
     services: { postgres: { image: 'postgres:16', env: { POSTGRES_PASSWORD: '${{ secrets.CI_PG }}' }, ports: ['5432:5432'] } },
     // дополнительные CI-шаги ядра: -race (steps.test.ci), миграции с нуля вверх-вниз-вверх, docker build
   },
