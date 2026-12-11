@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { REQUIRED_STACKS, ROOT, commitAll, gitInit, importRepo, parseJsonOut, run, stackReady, TEST_ENV } from '../helpers.mjs';
-import { TEMPLATES_YAML, dbReady, freshDb, loadStacks, projectFrom, runCmd, runtimeLack, yamlFor } from './lib.mjs';
+import { TEMPLATES_YAML, dbReady, freshDb, generatedEnv, loadStacks, projectFrom, runCmd, runtimeLack, yamlFor } from './lib.mjs';
 
 const LONG = 30 * 60_000;
 const STACKS = await loadStacks();
@@ -122,7 +122,8 @@ for (const stack of STACKS) {
     if (!dbReady(t)) return;
     const url = freshDb(t, `skel_${id}`);
     const dir = skeleton(t, stack, yamlFor(id, TEMPLATES_YAML));
-    const res = greenWithoutWarn(dir, envFor({ TEST_DATABASE_URL: url }));
+    // Как после init-env: ключи из env.generated (APP_KEY у PHP нужен миграциям с базой).
+    const res = greenWithoutWarn(dir, envFor({ ...generatedEnv(stack.adapter), TEST_DATABASE_URL: url }));
     const testdb = res.steps.find((s) => s.name === `${id}:testdb`);
     assert.equal(testdb?.status, 'ok', JSON.stringify(testdb));
     assert.ok(!JSON.stringify(res).includes(url), 'строка подключения попала в вывод');
@@ -131,7 +132,7 @@ for (const stack of STACKS) {
       t.diagnostic(`у ${id} нет dbTest в реестре — прогон тестов с базой напрямую не проверен`);
       return;
     }
-    const r = runCmd(dir, stack.adapter, stack.dbTest, { TEST_DATABASE_URL: url });
+    const r = runCmd(dir, stack.adapter, stack.dbTest, { ...generatedEnv(stack.adapter), TEST_DATABASE_URL: url });
     assert.equal(r.code, 0, `${stack.dbTest.cmd} ${stack.dbTest.args.join(' ')}:\n${r.out.slice(-3000)}`);
     assert.ok(!r.out.includes(stack.dbTest.skipMarker), `тесты с базой пропущены («${stack.dbTest.skipMarker}»):\n${r.out.slice(-3000)}`);
   });

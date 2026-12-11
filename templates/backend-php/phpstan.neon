@@ -13,3 +13,8 @@ parameters:
         - routes
         - tests
     tmpDir: storage/framework/cache/phpstan
+    ignoreErrors:
+        # env() внутри config/ законен; на Windows с коротким путём (RUNNER~1) Larastan не узнаёт папку config.
+        - identifier: larastan.noEnvCallsOutsideOfConfig
+          path: config/*
+          reportUnmatched: false

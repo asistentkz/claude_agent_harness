@@ -16,7 +16,7 @@ export const HOOKS = path.join(ROOT, 'hooks');
 export function tmpDir(t, prefix = 'ah-test-') {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), prefix)));
   if (t && typeof t.after === 'function') {
-    t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 }));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }));
   }
   return dir;
 }
