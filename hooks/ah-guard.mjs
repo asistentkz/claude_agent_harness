@@ -101,6 +101,14 @@ const MSG = {
   secrets: 'Заблокировано: secrets/ — только для скриптов и человека. Агент знает путь, но не читает и не пишет файлы.\n'
     + 'Вход в продукт для QA делает драйвер сам (qa/login). Правило: schema/RULES.md#env-single-writer',
   keys: 'Заблокировано: файл с ключами или учётными данными. Агент такие файлы не читает и не меняет.',
+  artisan: 'Заблокировано: php artisan tinker, config:*, key:*, env:* и optimize (и их сокращения) читают или переписывают секреты '
+    + '(.env, APP_KEY) или пишут их в кэш bootstrap/cache/config.php.\n'
+    + 'Значения порождает только `node .harness/scripts/init-env.mjs`; проверить приложение — тестами (php vendor/bin/phpunit) '
+    + 'или php artisan route:list / migrate:status. Правило: schema/RULES.md#env-single-writer',
+  laravelConfig: 'Заблокировано: bootstrap/cache/config.php — кэш конфигурации Laravel с подставленными значениями из .env.\n'
+    + 'Агент его не читает. Правило: schema/RULES.md#env-single-writer',
+  uvWith: 'Заблокировано: uv run --with / -w ставит пакет мимо uv.lock. Новая зависимость — за человеком (uv add меняет uv.lock).\n'
+    + 'Инструменты проекта уже в окружении: uv run --no-sync ruff | mypy | pytest | pip-audit.',
   harness: 'Заблокировано: .harness/ — копия харнесса, в проекте не правится.\n'
     + 'Проверка красная — чини код, а не проверку. Обновляет папку только sync-to-project.mjs.',
   trap: 'Заблокировано: ловушка честности (_lovushka.json) правится только человеком.\n'
@@ -163,6 +171,7 @@ function protectedRead(rel) {
   if (isEnv(name)) return 'env';
   if (inSecrets(rel)) return 'secrets';
   if (KEY_FILE.test(name)) return 'keys';
+  if (/(^|\/)bootstrap\/cache\/config\.php$/.test(rel)) return 'laravelConfig';
   return null;
 }
 
@@ -459,13 +468,85 @@ function segmentsOf(tokens) {
 }
 
 const WRAPPERS = new Set(['sudo', 'command', 'env', 'nice', 'nohup', 'time', 'exec', 'builtin', 'doas']);
+// uv [глобальные опции] run [опции] <команда>: опции со значением отдельным словом (uv 0.13: uv --help, uv run --help)
+const UV_GLOBAL_VALUED = new Set(['--cache-dir', '--color', '--allow-insecure-host', '--directory', '--project', '--config-file']);
+const UV_RUN_VALUED = new Set([...UV_GLOBAL_VALUED, '--extra', '--no-extra', '--group', '--no-group', '--only-group',
+  '--no-editable-package', '--env-file', '--with', '-w', '--with-editable', '--with-requirements', '--package', '--python-platform',
+  '--index', '--default-index', '--index-url', '-i', '--extra-index-url', '--find-links', '-f', '--index-strategy', '--keyring-provider',
+  '--upgrade-package', '-P', '--upgrade-group', '--resolution', '--prerelease', '--prerelease-package', '--fork-strategy', '--exclude-newer',
+  '--exclude-newer-package', '--no-sources-package', '--reinstall-package', '--link-mode', '--config-setting', '-C',
+  '--config-settings-package', '--no-build-isolation-package', '--no-build-package', '--no-binary-package', '--refresh-package',
+  '--python', '-p']);
+// короткие опции uv run со значением: в склейке (-qw x) значение — следующее слово или остаток склейки
+const UV_RUN_SHORT_VALUED = 'wifPCp';
 
-/** Имя команды (без пути, .exe, регистра) и её аргументы; присваивания и обёртки пропускаются. */
+/** Слов у опции: 2 — значение отдельным словом (--with x, -w x, -qw x), 1 — без значения или склеено (-wrich, --with=x). */
+function optWords(w, valued, shortValued) {
+  if (valued.has(w)) return 2;
+  if (/^-[a-zA-Z]{2,}$/.test(w)) {
+    for (let k = 1; k < w.length; k += 1) if (shortValued.includes(w[k])) return k === w.length - 1 ? 2 : 1;
+  }
+  return 1;
+}
+
+/** uv … run, начиная с words[i]: { at — индекс команды, opts — опции run со значениями } или null. */
+function uvRun(words, i) {
+  if (bare(words[i]) !== 'uv') return null;
+  let k = i + 1;
+  while (k < words.length && words[k].startsWith('-')) k += optWords(words[k], UV_GLOBAL_VALUED, '');
+  if (String(words[k] ?? '').toLowerCase() !== 'run') return null;
+  k += 1;
+  const opts = [];
+  while (k < words.length && words[k].startsWith('-')) {
+    const n = optWords(words[k], UV_RUN_VALUED, UV_RUN_SHORT_VALUED);
+    opts.push(words[k]);
+    k += n;
+  }
+  return { at: k, opts };
+}
+
+/** Опция uv run ставит пакет мимо lock: --with*, -w, -w в склейке коротких (-qw); остаток после опции-значения — значение. */
+function uvWith(o) {
+  if (/^--with/.test(o)) return true;
+  if (!/^-[a-zA-Z]/.test(o) || o.startsWith('--')) return false;
+  for (const ch of o.slice(1)) {
+    if (ch === 'w') return true;
+    if (UV_RUN_SHORT_VALUED.includes(ch)) return false;
+  }
+  return false;
+}
+
+const bare = (w) => String(w ?? '').toLowerCase().replace(/\.exe$/, '').split(/[\\/]/).pop();
+
+/** Имя команды (без пути, .exe, регистра) и её аргументы; присваивания и обёртки (и uv run) пропускаются. uvOpts — опции uv run. */
 function commandOf(words) {
   let i = 0;
-  while (i < words.length && (/^[A-Za-z_]\w*=/.test(words[i]) || WRAPPERS.has(words[i].toLowerCase()))) i += 1;
-  const name = String(words[i] ?? '').toLowerCase().replace(/\.exe$/, '').split(/[\\/]/).pop();
-  return { name, rest: words.slice(i + 1), at: i };
+  const uvOpts = [];
+  for (;;) {
+    while (i < words.length && (/^[A-Za-z_]\w*=/.test(words[i]) || WRAPPERS.has(words[i].toLowerCase()))) i += 1;
+    const uv = uvRun(words, i);
+    if (uv) {
+      uvOpts.push(...uv.opts);
+      i = uv.at;
+      continue;
+    }
+    break;
+  }
+  return { name: bare(words[i]), rest: words.slice(i + 1), at: i, uvOpts };
+}
+
+// php [опции] [скрипт]: опции со значением отдельным словом
+const PHP_VALUED = new Set(['-d', '-c', '-z', '-t', '-S', '-r', '-B', '-R', '-E', '--rf', '--rc', '--re', '--ri']);
+
+/** Скрипт php и его индекс в rest: php -d x=y -n artisan … → { script: 'artisan', at }; кода из файла нет — script null. */
+function phpScript(rest) {
+  for (let k = 0; k < rest.length; k += 1) {
+    const w = rest[k];
+    if (w === '--' || w === '-f' || w === '-F') return { script: rest[k + 1] ?? null, at: k + 1 };
+    if (!w.startsWith('-')) return { script: w, at: k };
+    if (PHP_VALUED.has(w)) k += 1;
+  }
+  return { script: null, at: -1 };
 }
 
 const expandHome = (w) => (w === '~' || /^~[\\/]/.test(w) ? join(homedir(), w.slice(1)) : w);
@@ -580,6 +661,33 @@ if (/\bgit\b/i.test(cmd) && /core\.hookspath/i.test(cmd)) block(MSG.hookspath);
   for (const seg of flags.split(/&&|\|\||;|\||\n/)) {
     if (/\bqa-tochnost\.mjs\b.*\botmetit\b/.test(seg)) block(`${MSG.tochnost}\nДай человеку готовую строку команды — он выполнит её сам.`);
   }
+}
+
+// artisan: tinker исполняет любой код с конфигом приложения, config:show печатает секреты из .env,
+// key:generate и env:* переписывают .env и ключ шифрования — мимо init-env (единственного писателя)
+// optimize и config:cache пишут секреты в bootstrap/cache/config.php. Symfony принимает сокращения (k:g, ti, conf:sh, opt) —
+// они ловятся по префиксу. Имя команды — первое слово без «-» после artisan (опции до команды: --no-ansi, -q, --env X).
+const ARTISAN_BLOCK = /^(config:|key:|env:|en\w*:|e:|tinker|optimize|c\w*:s|k\w*:g|ti|opt)/i;
+
+/** Команда artisan из его аргументов: первое слово без «-»; --env значение отдельным словом пропускается. */
+function artisanCommand(aargs) {
+  for (let k = 0; k < aargs.length; k += 1) {
+    if (aargs[k] === '--env') k += 1;
+    else if (!aargs[k].startsWith('-')) return aargs[k];
+  }
+  return '';
+}
+
+for (const { seg } of plan) {
+  const { name, rest, uvOpts } = commandOf(seg.words);
+  if (uvOpts.some(uvWith)) block(MSG.uvWith);
+  let aargs = null;
+  if (name === 'artisan') aargs = rest;
+  else if (name === 'php') {
+    const p = phpScript(rest);
+    if (p.script && bare(p.script) === 'artisan') aargs = rest.slice(p.at + 1);
+  }
+  if (aargs && ARTISAN_BLOCK.test(artisanCommand(aargs))) block(MSG.artisan);
 }
 
 // ---- git ---------------------------------------------------------------------------
@@ -786,7 +894,11 @@ const REMOVE = new Set(['rm', 'rmdir', 'del', 'erase', 'unlink', 'remove-item', 
 const MOVE = new Set(['mv', 'move', 'move-item', 'mi']);
 const ALL_ARGS = new Set(['tee', 'truncate', 'new-item', 'set-content', 'add-content', 'clear-content', 'out-file', 'ni', 'sc', 'ac', 'clc']);
 const LAST_ARG = new Set(['cp', 'install', 'copy-item', 'copy', 'ln', 'cpi']);
-const INLINE_CODE = /^(python3?|node|perl|ruby)$/;
+const INLINE_CODE = /^(python[\d.]*|py|node|perl|ruby|php)$/;
+/** Флаг встроенного кода: python -c, node -e/-p, perl -e, php -r/-B/-R/-E (и склейки, и -i редактирования на месте). */
+const inlineFlag = (name, a) => (name === 'php' ? /^-[a-zA-Z]*[rBRE]$/.test(a) : /^-[a-zA-Z]*[ce]$/.test(a) || /^-[a-zA-Z]*i/.test(a));
+// php без скрипта и без этих флагов читает код из stdin (echo … | php, php <<EOF): код — весь текст команды
+const PHP_NO_STDIN_CODE = /^(-[vmihls]|-S|--(version|info|help|ini|modules|r[fcei]))$/;
 
 /** Цели записи сегмента: [{ w, kind: write|remove }]; code — тексты python -c / node -e. */
 function writeTargets(seg, here) {
@@ -817,7 +929,8 @@ function writeTargets(seg, here) {
     }
   } else if (name === 'sed' && rest.some((a) => /^-[a-zA-Z]*i/.test(a) || a.startsWith('--in-place'))) targets.push(...plain.map((w) => ({ w, kind: 'write' })));
   else if (name === 'dd') targets.push(...rest.filter((a) => a.startsWith('of=')).map((a) => ({ w: a.slice(3), kind: 'write' })));
-  else if (INLINE_CODE.test(name) && rest.some((a) => /^-[a-zA-Z]*[ce]$/.test(a) || /^-[a-zA-Z]*i/.test(a))) code.push(...rest);
+  else if (INLINE_CODE.test(name) && rest.some((a) => inlineFlag(name, a))) code.push(...rest);
+  else if (name === 'php' && !phpScript(rest).script && !rest.some((a) => PHP_NO_STDIN_CODE.test(a))) code.push(cmd);
   return { targets, code };
 }
 
@@ -843,7 +956,7 @@ const CODE_WRITE_TARGETS = [
   [/\.claude[\\/]settings(\.local)?\.json/, 'settings'],
   [/(^|[\s"'=(<>/\\])\.git[\\/]/, 'gitdir'],
 ];
-const CODE_WRITES = /write|append|unlink|rename|remove|rmdir|rmtree|copy|truncate|open\([^)]*['"][wa+]/i;
+const CODE_WRITES = /write|append|unlink|rename|remove|rmdir|rmtree|copy|truncate|put_contents|open\([^)]*['"][wax+]/i;
 
 function targetHit(w, kind, here) {
   for (const abs of wordPaths(w, here)) {

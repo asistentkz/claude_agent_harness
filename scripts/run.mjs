@@ -1,15 +1,22 @@
 #!/usr/bin/env node
 // Запуск проекта без make: команды стека из адаптера.
-//   node .harness/scripts/run.mjs dev | migrate-up | migrate-down | migrate-status | test [--e2e [--host URL]] | fmt | check | status | qa
-//   test --e2e без --host поднимает продукт сам (qa/start-local); с --host — гоняет сквозные тесты против этого адреса (7.5).
-//   Сквозные тесты Go — файлы с `//go:build e2e`: test --e2e добавляет -tags e2e. Боевой хост (hosts.prod) — отказ:
-//   сквозные тесты пишут данные; на боевом — только read-only смоук (process/09-server.md §5).
+//   node .harness/scripts/run.mjs dev | deps | migrate-up | migrate-down | migrate-status | test [--e2e [--host URL]]
+//                                 | fmt | admin-first --login <логин> | check | status | qa
+//   deps — зависимости стека (steps.deps); перед dev, migrate-*, test, fmt и admin-first они ставятся сами.
+//   test --e2e без --host поднимает продукт сам (qa/start-local); с --host — гоняет сквозные тесты (steps.e2e) против
+//   этого адреса (7.5), адрес приходит в E2E_BASE_URL. Боевой хост (hosts.prod) — отказ: сквозные тесты пишут данные;
+//   на боевом — только read-only смоук (process/09-server.md §5).
+//   test при postgres и известном TEST_DATABASE_URL — сначала миграции на тестовую базу (как шаг testdb в ah-check).
+// PATH команд начинается с папок рантайма, найденных doctor: тот же go/uv/php, что видит doctor.
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { ensureDeps } from './lib/deps.mjs';
+import { opt } from './lib/cli.mjs';
 import { SCRIPTS_DIR, findProjectRoot, loadManifest } from './lib/project.mjs';
+import { toolDirs, withPath } from './lib/tools.mjs';
 
+const USAGE = 'Использование: node .harness/scripts/run.mjs dev | deps | migrate-up | migrate-down | migrate-status | test [--e2e [--host URL]] | fmt | admin-first --login <логин> | check | status | qa';
 const [cmd, ...rest] = process.argv.slice(2);
 const root = findProjectRoot();
 if (!root) {
@@ -35,6 +42,10 @@ if (!backend) {
   process.exit(1);
 }
 const cwd = join(root, ...backend.root.split('/'));
+const pathEnv = withPath(toolDirs([backend]));
+const show = (c) => [c.cmd, ...(c.args ?? [])].join(' ');
+const envOf = (c, extra = {}) => ({ ...process.env, ...pathEnv, ...(c.env ?? {}), ...extra });
+const missingTool = (c) => `${c.cmd} не установлен — node .harness/scripts/doctor.mjs`;
 
 function ensureEnv() {
   if (existsSync(join(root, '.env'))) return;
@@ -43,29 +54,60 @@ function ensureEnv() {
   if (r.status !== 0) process.exit(r.status ?? 1);
 }
 
-function exec(c, env = {}) {
-  const child = spawn(c.cmd, c.args ?? [], { cwd, stdio: 'inherit', env: { ...process.env, ...env } });
+/** Синхронный шаг с выводом в терминал; код ≠ 0 — выход с ним. */
+function must(c, extra = {}, what = show(c)) {
+  const r = spawnSync(c.cmd, c.args ?? [], { cwd, stdio: 'inherit', env: envOf(c, extra) });
+  if (r.error?.code === 'ENOENT') {
+    console.error(missingTool(c));
+    process.exit(1);
+  }
+  if (r.status !== 0) {
+    console.error(`${what} не прошёл (код ${r.status ?? '—'})`);
+    process.exit(r.status || 1);
+  }
+}
+
+/** Зависимости стека (steps.deps) — перед dev, migrate-*, test, fmt и admin-first. */
+function deps() {
+  for (const c of backend.steps?.deps ?? []) must(c, {}, `зависимости: ${show(c)}`);
+}
+
+/** Последний шаг: процесс живёт, код выхода — его. */
+function exec(c, extra = {}) {
+  const child = spawn(c.cmd, c.args ?? [], { cwd, stdio: 'inherit', env: envOf(c, extra) });
   child.on('error', (e) => {
-    console.error(e.code === 'ENOENT' ? `${c.cmd} не установлен — node .harness/scripts/doctor.mjs` : e.message);
+    console.error(e.code === 'ENOENT' ? missingTool(c) : e.message);
     process.exit(1);
   });
   child.on('close', (code) => process.exit(code ?? 1));
 }
 
 const migrate = backend.run.migrate;
+const postgres = manifest.storage?.type === 'postgres';
 switch (cmd) {
   case 'dev':
     ensureEnv();
+    deps();
     exec(backend.run.dev);
+    break;
+  case 'deps':
+    if (!backend.steps?.deps?.length) {
+      console.log('У стека нет отдельного шага зависимостей — они подтягиваются при сборке.');
+      process.exit(0);
+    }
+    deps();
+    console.log('Зависимости на месте.');
+    process.exit(0);
     break;
   case 'migrate-up':
   case 'migrate-down':
   case 'migrate-status':
-    if (!migrate || manifest.storage?.type !== 'postgres') {
+    if (!migrate || !postgres) {
       console.log('Миграций нет: storage.type не postgres.');
       process.exit(0);
     }
     ensureEnv();
+    deps();
     exec(migrate[cmd.slice('migrate-'.length)]);
     break;
   case 'fmt':
@@ -73,12 +115,44 @@ switch (cmd) {
       console.error('У стека нет команды форматирования.');
       process.exit(1);
     }
+    deps();
     exec(backend.run.fmt);
     break;
+  case 'admin-first': {
+    const login = opt(rest, '--login');
+    if (!login || login.startsWith('--')) {
+      console.error('admin-first: нужен логин — node .harness/scripts/run.mjs admin-first --login <логин>');
+      process.exit(1);
+    }
+    if (!backend.run.adminFirst) {
+      console.error('У стека нет команды первого администратора (run.adminFirst).');
+      process.exit(1);
+    }
+    if (!postgres) {
+      console.error('Первый администратор живёт в базе: storage.type не postgres.');
+      process.exit(1);
+    }
+    ensureEnv();
+    deps();
+    exec(backend.run.adminFirst(login));
+    break;
+  }
   case 'test': {
     if (!rest.includes('--e2e')) {
-      exec(backend.steps.test);
+      deps();
+      const { envValue } = await import('./qa/start-local.mjs');
+      const url = postgres && migrate?.up ? envValue(root, 'TEST_DATABASE_URL') : '';
+      if (url) {
+        const { testDbEnv } = await import('./check/steps.mjs');
+        must(migrate.up, testDbEnv(url), 'миграции тестовой базы');
+      }
+      exec(backend.steps.test, url ? { TEST_DATABASE_URL: url } : {});
       break;
+    }
+    const e2e = backend.steps?.e2e;
+    if (!e2e) {
+      console.error(`У стека ${backend.id} нет сквозных тестов (steps.e2e в адаптере).`);
+      process.exit(1);
     }
     const hostAt = rest.indexOf('--host');
     let started;
@@ -94,6 +168,7 @@ switch (cmd) {
         console.error('На боевом — только смоук без записи: /healthz, /readyz, версия сборки (process/09-server.md §5). Сквозные — на hosts.test.');
         process.exit(1);
       }
+      deps();
       started = { host: host.replace(/\/+$/, ''), stop: () => {} };
       console.log(`сквозные тесты против ${started.host}`);
     } else {
@@ -105,12 +180,13 @@ switch (cmd) {
         process.exit(1);
       }
     }
-    const r = spawnSync(backend.steps.test.cmd, ['test', '-tags', 'e2e', './e2e/...', '-count=1'], { cwd, stdio: 'inherit', env: { ...process.env, E2E_BASE_URL: started.host } });
+    const r = spawnSync(e2e.cmd, e2e.args ?? [], { cwd, stdio: 'inherit', env: envOf(e2e, { E2E_BASE_URL: started.host }) });
     started.stop();
+    if (r.error?.code === 'ENOENT') console.error(missingTool(e2e));
     process.exit(r.status ?? 1);
     break;
   }
   default:
-    console.error('Использование: node .harness/scripts/run.mjs dev | migrate-up | migrate-down | migrate-status | test [--e2e [--host URL]] | fmt | check | status | qa');
+    console.error(USAGE);
     process.exit(1);
 }

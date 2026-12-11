@@ -1,0 +1,14 @@
+{
+  "name": "/healthz отвечает 200 без базы",
+  "db": false,
+  "steps": [
+    {
+      "request": {
+        "path": "/healthz"
+      },
+      "expect": {
+        "status": 200
+      }
+    }
+  ]
+}

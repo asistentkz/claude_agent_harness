@@ -1,0 +1,35 @@
+{
+  "name": "вход без CSRF-токена — отказ (Go и Python 403, Laravel 419)",
+  "db": true,
+  "setup": [
+    "migrate",
+    "qa_user"
+  ],
+  "steps": [
+    {
+      "request": {
+        "path": "/login"
+      },
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/login",
+        "form": {
+          "login": "{qa.login}",
+          "password": "{qa.password}"
+        }
+      },
+      "expect": {
+        "status_by_stack": {
+          "go": 403,
+          "python": 403,
+          "php": 419
+        }
+      }
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { isMain } from '../lib/cli.mjs';
 import { artifactPath } from '../lib/artifacts.mjs';
 import { findProjectRoot, loadManifest } from '../lib/project.mjs';
+import { toolDirs, withPath } from '../lib/tools.mjs';
 import { qaDbEnv } from './start-local.mjs';
 
 export const POLYA = { login: 'login_username', password: 'login_password', submit: 'login_submit' };
@@ -23,9 +24,15 @@ export async function sozdatPolzovatelya(root, manifest) {
   const backend = (await adaptersFor(manifest)).find((a) => a.run?.qaUser);
   if (!backend) return { ok: false, prichina: 'у стека нет команды создания тестового пользователя (run.qaUser)' };
   // пользователь заводится в той же базе, на которой QA поднимает продукт (start-local)
-  const env = { ...process.env, ...(manifest?.storage?.type === 'postgres' ? qaDbEnv(root) : {}) };
-  if (env.APP_ENV && !['dev', 'test'].includes(env.APP_ENV)) return { ok: false, prichina: `APP_ENV=${env.APP_ENV}: тестовый пользователь создаётся только в dev и test` };
+  // PATH — с папкой рантайма, которую нашёл doctor: тот же php/uv/go, что у шагов ah-check
   const c = backend.run.qaUser;
+  const env = { ...process.env, ...withPath(toolDirs([backend])), ...(c.env ?? {}), ...(manifest?.storage?.type === 'postgres' ? qaDbEnv(root) : {}) };
+  if (env.APP_ENV && !['dev', 'test'].includes(env.APP_ENV)) return { ok: false, prichina: `APP_ENV=${env.APP_ENV}: тестовый пользователь создаётся только в dev и test` };
+  // зависимости стека (steps.deps) — до команды: uv run --no-sync и php artisan без них не стартуют
+  for (const d of backend.steps?.deps ?? []) {
+    const rd = spawnSync(d.cmd, d.args ?? [], { cwd: join(root, backend.root), env: { ...env, ...(d.env ?? {}) }, encoding: 'utf8', timeout: 10 * 60_000 });
+    if (rd.status !== 0) return { ok: false, prichina: `зависимости не поставились: ${[d.cmd, ...(d.args ?? [])].join(' ')} (код ${rd.status ?? '—'})` };
+  }
   const r = spawnSync(c.cmd, c.args ?? [], { cwd: join(root, backend.root), env, encoding: 'utf8', timeout: 5 * 60_000 });
   if (r.status !== 0) return { ok: false, prichina: `команда ${[c.cmd, ...(c.args ?? [])].join(' ')} не прошла (код ${r.status})` };
   return existsSync(userFile(root)) ? { ok: true } : { ok: false, prichina: 'команда прошла, но secrets/qa-user.json не появился' };

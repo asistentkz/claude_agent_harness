@@ -1,0 +1,21 @@
+{
+  "name": "без APP_ENV служебная команда отказывает и называет переменную (строгий конфиг)",
+  "db": false,
+  "server": {
+    "start": false
+  },
+  "steps": [
+    {
+      "cli": "migrate.status",
+      "unset": [
+        "APP_ENV"
+      ],
+      "expect": {
+        "code": "nonzero",
+        "out_has": [
+          "APP_ENV"
+        ]
+      }
+    }
+  ]
+}

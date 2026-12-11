@@ -1,0 +1,25 @@
+{
+  "name": "без APP_ENV сервер не стартует и называет переменную",
+  "db": false,
+  "only": [
+    "go",
+    "python"
+  ],
+  "server": {
+    "start": false
+  },
+  "steps": [
+    {
+      "cli": "serve",
+      "unset": [
+        "APP_ENV"
+      ],
+      "expect": {
+        "code": "nonzero",
+        "out_has": [
+          "APP_ENV"
+        ]
+      }
+    }
+  ]
+}

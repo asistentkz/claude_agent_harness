@@ -1,4 +1,11 @@
-// Критерий 5: ah-check на негативных Go-фикстурах — красный и называет шаг.
+// Критерий 5: ah-check на негативных фикстурах каждого стека — красный и называет шаг.
+// Стеки — каталоги tests/check/fixtures/<стек>/. В каталоге стека: _base/ (общая основа, например с lock-файлом) и
+// случаи-оверлеи <случай>/ поверх неё (у Go основы нет — каждый случай целиком). Ожидание — expect.json случая
+// ({ "red": "<шаг>" } или { "noTool": true }), иначе по имени: bad-format → <стек>:format, lint-fail → :lint,
+// types-fail → :types, test-fail → :test, secret-in-code → secrets, no-tool → нет инструмента.
+// Кроме deps-fail и no-tool: у стека с шагом deps он зелёный, а красный шаг действительно запускался (не «не запускался»):
+// иначе фикстура «красна» не тем, что проверяет. Основа _base сама по себе проходит все шаги <стек>:* (случай green).
+// Нет рантайма — «не проверено» (skip); при AH_REQUIRE_STACK=<стек> — провал. Случай no-tool рантайма не требует.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -6,22 +13,63 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import {
-  commitAll, copyDir, envWithPath, git, gitInit, hasTool, makeProject, nodeOnlyPath, parseJsonOut, readText, run,
+  adapterLack, commitAll, copyDir, envWithPath, git, gitInit, importRepo, makeProject, nodeOnlyPath, parseJsonOut, readText, run, stackReady,
 } from '../helpers.mjs';
+import { loadStacks, toolLack, yamlFor } from '../skeleton/lib.mjs';
 
-const FIXTURES = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'go');
-const GO = hasTool('go', ['version']);
+const FIXTURES = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures');
 const LONG = 15 * 60_000;
+const REGISTRY = await loadStacks();
+const STACK_IDS = fs.readdirSync(FIXTURES).filter((d) => fs.statSync(path.join(FIXTURES, d)).isDirectory()).sort();
+const ADAPTERS = Object.fromEntries(await Promise.all(STACK_IDS.filter((id) => !adapterLack(id))
+  .map(async (id) => [id, (await importRepo(`scripts/stacks/${id}.mjs`)).default])));
 
 // Ключ собирается из частей: в файлах репозитория готового секрета нет.
 const FAKE_KEY = ['AK', 'IA', 'QZ7R2M4T6V8X3N5P'].join('');
+const BY_NAME = { 'bad-format': 'format', 'lint-fail': 'lint', 'types-fail': 'types', 'test-fail': 'test' };
 
-/** Проект харнесса с фикстурой в backend/, всё закоммичено на main. */
-function projectFrom(t, fixture) {
-  const dir = makeProject(t);
-  copyDir(path.join(FIXTURES, fixture), path.join(dir, 'backend'));
-  const main = path.join(dir, 'backend', 'main.go');
-  fs.writeFileSync(main, readText(main).replace('__SECRET__', FAKE_KEY));
+/** Случаи стека: [{ name, red?, noTool? }]. */
+function casesOf(id) {
+  return fs.readdirSync(path.join(FIXTURES, id))
+    .filter((d) => d !== '_base' && fs.statSync(path.join(FIXTURES, id, d)).isDirectory())
+    .sort()
+    .map((name) => {
+      const f = path.join(FIXTURES, id, name, 'expect.json');
+      if (fs.existsSync(f)) return { name, ...JSON.parse(fs.readFileSync(f, 'utf8')) };
+      if (name === 'no-tool') return { name, noTool: true };
+      if (name === 'secret-in-code') return { name, red: 'secrets' };
+      assert.ok(BY_NAME[name], `tests/check/fixtures/${id}/${name}: нет expect.json и имя не из соглашения`);
+      return { name, red: `${id}:${BY_NAME[name]}` };
+    });
+}
+
+/** Что мешает гонять шаги стека: нет адаптера или рантайма (doctor адаптера). */
+function lackOf(id) {
+  const lack = adapterLack(id);
+  if (lack) return lack;
+  const entry = REGISTRY.find((s) => s.id === id);
+  return entry?.lack?.() || toolLack(ADAPTERS[id]);
+}
+
+function replaceSecret(dir) {
+  for (const name of fs.readdirSync(dir)) {
+    const f = path.join(dir, name);
+    if (fs.statSync(f).isDirectory()) replaceSecret(f);
+    else {
+      const text = fs.readFileSync(f, 'utf8');
+      if (text.includes('__SECRET__')) fs.writeFileSync(f, text.replaceAll('__SECRET__', FAKE_KEY));
+    }
+  }
+}
+
+/** Проект харнесса стека id: _base + случай в backend/, всё закоммичено на main. */
+function projectFrom(t, id, fixture) {
+  const dir = makeProject(t, {}, yamlFor(id));
+  const backend = path.join(dir, 'backend');
+  if (fs.existsSync(path.join(FIXTURES, id, '_base'))) copyDir(path.join(FIXTURES, id, '_base'), backend);
+  copyDir(path.join(FIXTURES, id, fixture), backend);
+  fs.rmSync(path.join(backend, 'expect.json'), { force: true });
+  replaceSecret(backend);
   gitInit(dir);
   commitAll(dir, 'chore: фикстура');
   return dir;
@@ -38,48 +86,86 @@ function assertRedStep(r, res, step) {
   const s = res.steps.filter((x) => x.name === step || x.name.startsWith(step));
   assert.ok(s.length > 0, `нет шага ${step}: ${res.steps.map((x) => x.name)}`);
   assert.ok(s.some((x) => x.status === 'red'), `шаг ${step} не красный: ${JSON.stringify(s)}`);
+  return s.filter((x) => x.status === 'red');
 }
 
-const CASES = [
-  ['bad-format', 'go:format'],
-  ['lint-fail', 'go:lint'],
-  ['test-fail', 'go:test'],
-  ['secret-in-code', 'secrets'],
-];
-
-for (const [fixture, step] of CASES) {
-  test(`фикстура ${fixture} → красный ${step}`, { timeout: LONG }, (t) => {
-    if (!GO) {
-      t.skip('не проверено: нет go');
-      return;
-    }
-    const dir = projectFrom(t, fixture);
-    const { r, res } = check(dir);
-    assertRedStep(r, res, step);
-  });
+/** Зависимости стека встали: иначе остальные шаги красные «не запускался», и фикстура ничего не проверяет. */
+function assertDepsOk(res, id) {
+  if (!ADAPTERS[id]?.steps?.deps?.length) return;
+  const deps = res.steps.find((x) => x.name === `${id}:deps`);
+  assert.equal(deps?.status, 'ok', `${id}:deps должен быть зелёным: ${JSON.stringify(deps)}`);
 }
 
-test('фикстура no-tool: PATH без go → шаги go:* красные «нет инструмента», не «пропущено»', { timeout: LONG }, (t) => {
-  const dir = projectFrom(t, 'no-tool');
-  const { r, res } = check(dir, [], envWithPath(nodeOnlyPath()));
-  assert.equal(r.code, 1, r.out);
-  const goSteps = res.steps.filter((x) => x.name.startsWith('go:'));
-  assert.ok(goSteps.length > 0, 'нет шагов go:*');
-  assert.ok(goSteps.every((x) => x.status === 'red'), JSON.stringify(goSteps));
-  assert.ok(goSteps.some((x) => /не установлен|нет инструмента/i.test(x.message)), JSON.stringify(goSteps));
-  assert.ok(!res.steps.some((x) => x.status === 'skip' && x.name.startsWith('go:')));
+/** Есть основа _base — она одна проходит все шаги стека. */
+const hasBase = (id) => fs.existsSync(path.join(FIXTURES, id, '_base'));
+
+/** PATH только с node и без известных папок: рантайма стека нет совсем. */
+const noToolEnv = () => envWithPath(nodeOnlyPath(), { AH_TOOLS_PATH_ONLY: '1' });
+
+test('фикстуры check: есть go; у каждого стека не меньше пяти случаев, включая no-tool', () => {
+  assert.ok(STACK_IDS.includes('go'), STACK_IDS.join(','));
+  for (const id of STACK_IDS) {
+    const cases = casesOf(id);
+    assert.ok(cases.length >= 5, `${id}: случаев ${cases.length}`);
+    assert.ok(cases.some((c) => c.noTool), `${id}: нет случая no-tool`);
+  }
 });
 
+for (const id of STACK_IDS) {
+  for (const c of casesOf(id)) {
+    if (c.noTool) {
+      test(`[${id}] фикстура ${c.name}: нет рантайма → шаги ${id}:* красные «нет инструмента», не «пропущено»`, { timeout: LONG }, (t) => {
+        if (!stackReady(t, id, adapterLack(id))) return;
+        const dir = projectFrom(t, id, c.name);
+        const { r, res } = check(dir, [], noToolEnv());
+        assert.equal(r.code, 1, r.out);
+        const own = res.steps.filter((x) => x.name.startsWith(`${id}:`) && x.name !== `${id}:testdb`);
+        assert.ok(own.length > 0, `нет шагов ${id}:*`);
+        assert.ok(own.every((x) => x.status === 'red'), JSON.stringify(own));
+        assert.ok(own.some((x) => /не установлен|нет инструмента/i.test(x.message)), JSON.stringify(own));
+        assert.ok(!res.steps.some((x) => x.status === 'skip' && x.name.startsWith(`${id}:`) && x.name !== `${id}:testdb`));
+      });
+      continue;
+    }
+    test(`[${id}] фикстура ${c.name} → красный ${c.red}`, { timeout: LONG }, (t) => {
+      if (!stackReady(t, id, lackOf(id))) return;
+      const { r, res } = check(projectFrom(t, id, c.name));
+      const red = assertRedStep(r, res, c.red);
+      if (c.red === `${id}:deps`) return;
+      assertDepsOk(res, id);
+      assert.ok(red.some((x) => !/^не запускался/.test(x.message)), `шаг ${c.red} красный, но не запускался: ${JSON.stringify(red)}`);
+    });
+  }
+  if (hasBase(id)) {
+    test(`[${id}] основа _base без оверлея — все шаги ${id}:* зелёные`, { timeout: LONG }, (t) => {
+      if (!stackReady(t, id, lackOf(id))) return;
+      const dir = makeProject(t, {}, yamlFor(id));
+      copyDir(path.join(FIXTURES, id, '_base'), path.join(dir, 'backend'));
+      gitInit(dir);
+      commitAll(dir, 'chore: фикстура');
+      const { res } = check(dir);
+      assertDepsOk(res, id);
+      const own = res.steps.filter((x) => x.name.startsWith(`${id}:`));
+      assert.ok(own.length > 1, `нет шагов ${id}:*: ${res.steps.map((x) => x.name)}`);
+      for (const s of own) {
+        // testdb без тестовой базы — skip; audit зависит от сети (offline — не красный, а предупреждение)
+        const allowed = s.name === `${id}:testdb` || s.name === `${id}:audit` ? ['ok', 'warn', 'skip'] : ['ok'];
+        assert.ok(allowed.includes(s.status), `${s.name}: ${s.status} — ${s.message}\n${s.output ?? ''}`);
+      }
+    });
+  }
+}
+
 test('человеческий вывод называет красный шаг', { timeout: LONG }, (t) => {
-  const dir = projectFrom(t, 'no-tool');
-  const r = run('scripts/ah-check.mjs', [], { cwd: dir, env: envWithPath(nodeOnlyPath()), timeout: LONG });
+  const dir = projectFrom(t, 'go', 'no-tool');
+  const r = run('scripts/ah-check.mjs', [], { cwd: dir, env: noToolEnv(), timeout: LONG });
   assert.equal(r.code, 1);
   assert.match(r.out, /go:(format|lint|types|test)/);
 });
 
 test('JSON ah-check: {ok, steps:[{name, status, message}]}', { timeout: LONG }, (t) => {
-  const dir = projectFrom(t, 'no-tool');
-  const { res } = check(dir, [], envWithPath(nodeOnlyPath()));
+  const dir = projectFrom(t, 'go', 'no-tool');
+  const { res } = check(dir, [], noToolEnv());
   assert.equal(typeof res.ok, 'boolean');
   assert.ok(Array.isArray(res.steps) && res.steps.length > 0);
   for (const s of res.steps) {
@@ -224,4 +310,29 @@ test('exceptions: исключение аудита, добавленное в �
   assert.ok(s, 'нет шага exceptions');
   assert.equal(s.status, 'warn');
   assert.match(s.message, /GO-2026-0001/);
+});
+
+// ---- запасной поиск секретов: исключения — secretScanSkip адаптера, а не code.skip ----------------
+
+test('без gitleaks секрет в tools/ и в *_gen.go находится: code.skip не прячет код от поиска секретов', (t) => {
+  for (const file of ['backend/tools/keys.go', 'backend/internal/x/keys_gen.go']) {
+    const dir = makeProject(t, {
+      'backend/go.mod': 'module product\n\ngo 1.22\n',
+      '.gitignore': '.env\nsecrets/\n',
+      [file]: `package x\n\nconst k = "${FAKE_KEY}"\n`,
+    });
+    const { res } = check(dir, [], noToolEnv());
+    const s = stepOf(res, 'secrets');
+    assert.equal(s?.status, 'red', `${file}: ${JSON.stringify(s)}`);
+  }
+});
+
+test('без gitleaks vendor/ Go (secretScanSkip) не сканируется', (t) => {
+  const dir = makeProject(t, {
+    'backend/go.mod': 'module product\n\ngo 1.22\n',
+    '.gitignore': '.env\nsecrets/\n',
+    'backend/vendor/lib/keys.go': `package lib\n\nconst k = "${FAKE_KEY}"\n`,
+  });
+  const { res } = check(dir, [], noToolEnv());
+  assert.equal(stepOf(res, 'secrets')?.status, 'ok', JSON.stringify(stepOf(res, 'secrets')));
 });

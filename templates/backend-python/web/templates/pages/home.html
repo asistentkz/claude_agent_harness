@@ -1,0 +1,18 @@
+{% extends "layout.html" %}
+{% block title %}Главная{% endblock %}
+
+{% block content %}
+<main data-qa="screen_home">
+  <header class="bar">
+    {% if user %}<span class="who" data-qa="home_user">{{ user.login }}</span>{% endif %}
+    <form method="post" action="/logout">
+      <input type="hidden" name="_csrf" value="{{ csrf }}">
+      <button type="submit" data-qa="home_logout">Выйти</button>
+    </form>
+  </header>
+  <section class="card">
+    <h1>Вы вошли</h1>
+    <p>Здесь начинается продукт.</p>
+  </section>
+</main>
+{% endblock %}

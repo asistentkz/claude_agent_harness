@@ -1,0 +1,9 @@
+
+[33mIn CurlDownloader.php line 580:[39m
+[37;41m                                                                                                                       [39;49m
+[37;41m  curl error 7 while downloading https://repo.packagist.org/packages.json: Failed to connect to repo.packagist.org:44  [39;49m
+[37;41m  3 over proxy 127.0.0.1 after 12 ms: Could not connect to server                                                      [39;49m
+[37;41m                                                                                                                       [39;49m
+
+[32maudit [--no-dev] [-f|--format FORMAT] [--locked] [--abandoned ABANDONED] [--ignore-severity IGNORE-SEVERITY] [--ignore-unreachable] [-D|--direct][39m
+

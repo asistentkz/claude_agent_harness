@@ -1,0 +1,20 @@
+{
+  "name": "X-Request-Id есть в ответе, входящий не принимается",
+  "db": false,
+  "steps": [
+    {
+      "request": {
+        "path": "/healthz",
+        "headers": {
+          "X-Request-Id": "chuzhoy-nomer"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-request-id": "re:^(?!chuzhoy-nomer$)[A-Za-z0-9-]{8,}$"
+        }
+      }
+    }
+  ]
+}

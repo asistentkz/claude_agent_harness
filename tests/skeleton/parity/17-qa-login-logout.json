@@ -1,0 +1,65 @@
+{
+  "name": "вход QA-пользователя и выход",
+  "db": true,
+  "setup": [
+    "migrate",
+    "qa_user"
+  ],
+  "steps": [
+    {
+      "request": {
+        "path": "/login"
+      },
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/login",
+        "csrf": true,
+        "form": {
+          "login": "{qa.login}",
+          "password": "{qa.password}"
+        }
+      },
+      "expect": {
+        "status": 303,
+        "location": "/"
+      }
+    },
+    {
+      "request": {
+        "path": "/"
+      },
+      "expect": {
+        "status": 200,
+        "body_has": [
+          "data-qa=\"screen_home\""
+        ]
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/logout",
+        "csrf": true,
+        "form": {}
+      },
+      "expect": {
+        "status": 303,
+        "location": "/login"
+      }
+    },
+    {
+      "request": {
+        "path": "/"
+      },
+      "expect": {
+        "status": 303,
+        "location": "/login"
+      }
+    }
+  ]
+}

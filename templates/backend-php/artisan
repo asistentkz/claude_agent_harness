@@ -1,0 +1,20 @@
+#!/usr/bin/env php
+<?php
+
+// Служебные команды: php artisan migrate | admin:first --login=X | user:create-qa | auth:cleanup.
+// Окружение и строгий конфиг — bootstrap/env.php, до старта Laravel: ошибка настроек — код выхода 2.
+
+use Illuminate\Foundation\Application;
+use Symfony\Component\Console\Input\ArgvInput;
+
+define('LARAVEL_START', microtime(true));
+
+require __DIR__.'/vendor/autoload.php';
+require __DIR__.'/bootstrap/env.php';
+
+/** @var Application $app */
+$app = require_once __DIR__.'/bootstrap/app.php';
+
+$status = $app->handleCommand(new ArgvInput);
+
+exit($status);

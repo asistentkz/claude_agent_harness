@@ -1,4 +1,4 @@
-// Критерий 10: validate-manifest на 12 фикстурах (manifest.md §5).
+// Критерий 10: validate-manifest на 13 фикстурах (manifest.md §5).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -15,10 +15,12 @@ const pairs = fs
 
 const codes = (list) => (list ?? []).map((e) => (typeof e === 'string' ? e : e.code));
 
-test('фикстур манифеста 12: 6 валидных и 6 невалидных, у каждой есть .expect.json', () => {
-  assert.equal(pairs.length, 12);
-  assert.equal(pairs.filter((p) => p.startsWith('valid-')).length, 6);
-  assert.equal(pairs.filter((p) => p.startsWith('invalid-')).length, 6);
+test('фикстур манифеста 13: 8 валидных (в том числе python и php) и 5 невалидных, у каждой есть .expect.json', () => {
+  assert.equal(pairs.length, 13);
+  assert.equal(pairs.filter((p) => p.startsWith('valid-')).length, 8);
+  assert.equal(pairs.filter((p) => p.startsWith('invalid-')).length, 5);
+  assert.ok(pairs.includes('valid-python-api-postgres') && pairs.includes('valid-php-templates-accounts'));
+  assert.ok(!pairs.includes('invalid-python-out-of-scope'), 'python в поставке — фикстура отказа удалена');
   for (const p of pairs) assert.ok(fs.existsSync(path.join(FIXTURES, `${p}.expect.json`)), `нет ${p}.expect.json`);
 });
 

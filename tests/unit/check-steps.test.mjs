@@ -1,6 +1,7 @@
 // scripts/check/steps.mjs: прогонщик шагов адаптера с подставным exec.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import path from 'node:path';
 import { fakeExec, importRepo, makeProject } from '../helpers.mjs';
 
 const NOW = new Date('2026-12-10T12:00:00Z');
@@ -117,9 +118,150 @@ test('аудит без сети — жёлтый «не проверено», �
 test('адаптер без steps (фасет templates) — результатов нет', async (t) => {
   const { runSteps } = await steps();
   const root = makeProject(t);
-  const tpl = (await importRepo('scripts/stacks/templates.mjs')).default;
+  const go = await goAdapter();
+  const tpl = (await importRepo('scripts/stacks/templates.mjs')).default(go.facets.templates, go);
+  assert.equal(tpl.id, 'templates');
   const res = await runSteps([tpl], { root, exec: goExec(), now: NOW });
   assert.deepEqual(res, []);
+});
+
+// ---- deps, обрыв после красного deps, testdb, PATH ------------------------------
+
+/** Адаптер-заглушка со всеми шагами и миграциями: команды стека — «st». */
+function stackAdapter(extra = {}) {
+  const c = (name) => ({ cmd: 'st', args: [name] });
+  return {
+    id: 'st', kind: 'backend', root: 'backend',
+    detect: [], code: { ext: ['.x'], skip: [] },
+    tests: { isTest: () => false, candidates: () => [], data: [] },
+    lock: [], notCounted: [], permissions: [], gitignore: [],
+    doctor: [{ id: 'st', cmd: ['st', '--version'], install: { windows: ['x'], mac: ['x'], linux: ['x'] } }],
+    steps: {
+      deps: [c('deps-a'), c('deps-b')],
+      format: c('format'), lint: [c('lint')], types: c('types'), test: c('test'), build: c('build'),
+      audit: { ...c('audit'), network: true, parse: () => ({ network: true, findings: [] }) },
+    },
+    run: { dev: c('dev'), migrate: { up: c('migrate-up'), down: c('migrate-down'), status: c('migrate-status') }, health: { path: '/healthz' }, port: 8080 },
+    ...extra,
+  };
+}
+
+const DB_URL = 'postgres://app:Sekret-Parol-9@localhost:5432/app_test?sslmode=disable';
+
+test('ORDER: deps, format, lint, types, test, build, audit', async () => {
+  const { ORDER } = await steps();
+  assert.deepEqual(ORDER, ['deps', 'format', 'lint', 'types', 'test', 'build', 'audit']);
+});
+
+test('deps идут первыми, все команды deps по порядку', async (t) => {
+  const { runSteps } = await steps();
+  const root = makeProject(t);
+  const exec = fakeExec(() => ({ code: 0 }));
+  const res = await runSteps([stackAdapter()], { root, exec, now: NOW, toolDirs: [] });
+  assert.deepEqual([...new Set(res.map((r) => r.name))], ['st:deps', 'st:format', 'st:lint', 'st:types', 'st:test', 'st:build', 'st:audit']);
+  assert.deepEqual(exec.calls.slice(0, 2).map((c) => c.args[0]), ['deps-a', 'deps-b']);
+});
+
+test('красный deps — остальные шаги адаптера красные «не запускался», команды не зовутся', async (t) => {
+  const { runSteps } = await steps();
+  const root = makeProject(t);
+  const exec = fakeExec((cmd, args) => (args[0] === 'deps-a' ? { code: 1, stderr: 'resolution failed' } : { code: 0 }));
+  const res = await runSteps([stackAdapter()], { root, exec, now: NOW, toolDirs: [] });
+  assert.equal(statusOf(res, 'st:deps'), 'red');
+  for (const name of ['st:format', 'st:lint', 'st:types', 'st:test', 'st:build', 'st:audit']) {
+    assert.equal(statusOf(res, name), 'red', name);
+    assert.match(byName(res, name)[0].message, /не запускался/);
+  }
+  assert.ok(!res.some((r) => r.status === 'skip'), 'не skip — красный');
+  assert.deepEqual(exec.calls.map((c) => c.args[0]), ['deps-a'], 'после красного deps ничего не запускается, и deps-b тоже');
+});
+
+test('нет инструмента на deps — тоже обрыв: красный «нет инструмента», дальше «не запускался»', async (t) => {
+  const { runSteps } = await steps();
+  const root = makeProject(t);
+  const res = await runSteps([stackAdapter()], { root, exec: fakeExec(() => 'ENOENT'), now: NOW, toolDirs: [] });
+  assert.match(byName(res, 'st:deps')[0].message, /не установлен/);
+  assert.match(byName(res, 'st:test')[0].message, /не запускался/);
+});
+
+test('обрыв касается только своего адаптера: второй адаптер идёт как обычно', async (t) => {
+  const { runSteps } = await steps();
+  const root = makeProject(t);
+  const other = { ...stackAdapter(), id: 'go', steps: { test: { cmd: 'ok-tool', args: ['test'] } } };
+  const exec = fakeExec((cmd, args) => (args[0] === 'deps-a' ? { code: 1 } : { code: 0 }));
+  const res = await runSteps([stackAdapter(), other], { root, exec, now: NOW, toolDirs: [] });
+  assert.equal(statusOf(res, 'go:test'), 'ok');
+});
+
+test('testdb: postgres и TEST_DATABASE_URL — migrate up на тестовую базу, затем test с переменной; значение не печатается', async (t) => {
+  const { runSteps } = await steps();
+  const root = makeProject(t);
+  const exec = fakeExec(() => ({ code: 0 }));
+  const res = await runSteps([stackAdapter()], { root, exec, now: NOW, toolDirs: [], postgres: true, testDbUrl: DB_URL });
+  const names = [...new Set(res.map((r) => r.name))];
+  assert.deepEqual(names.slice(4, 6), ['st:testdb', 'st:test'], names.join(','));
+  assert.equal(statusOf(res, 'st:testdb'), 'ok');
+  const mig = exec.calls.find((c) => c.args[0] === 'migrate-up');
+  assert.equal(mig.opts.env.DATABASE_URL, DB_URL);
+  assert.equal(mig.opts.env.APP_ENV, 'test');
+  const testCall = exec.calls.find((c) => c.args[0] === 'test');
+  assert.equal(testCall.opts.env.TEST_DATABASE_URL, DB_URL);
+  assert.ok(exec.calls.indexOf(mig) < exec.calls.indexOf(testCall));
+  assert.ok(!JSON.stringify(res).includes('Sekret-Parol-9'), 'значение TEST_DATABASE_URL попало в вывод');
+});
+
+test('testdb красный — test «не запускался», а build и audit идут', async (t) => {
+  const { runSteps } = await steps();
+  const root = makeProject(t);
+  const exec = fakeExec((cmd, args) => (args[0] === 'migrate-up' ? { code: 1, stderr: `connect ${DB_URL} refused` } : { code: 0 }));
+  const res = await runSteps([stackAdapter()], { root, exec, now: NOW, toolDirs: [], postgres: true, testDbUrl: DB_URL });
+  assert.equal(statusOf(res, 'st:testdb'), 'red');
+  assert.match(byName(res, 'st:test')[0].message, /не запускался/);
+  assert.equal(statusOf(res, 'st:build'), 'ok');
+  assert.ok(!exec.calls.some((c) => c.args[0] === 'test'));
+});
+
+test('testdb: postgres без TEST_DATABASE_URL — skip с причиной локально, красный в CI; storage none — шага нет', async (t) => {
+  const { runSteps } = await steps();
+  const root = makeProject(t);
+  const local = await runSteps([stackAdapter()], { root, exec: fakeExec(() => ({ code: 0 })), now: NOW, toolDirs: [], postgres: true });
+  assert.equal(statusOf(local, 'st:testdb'), 'skip');
+  assert.match(byName(local, 'st:testdb')[0].message, /TEST_DATABASE_URL/);
+  const ci = await runSteps([stackAdapter()], { root, exec: fakeExec(() => ({ code: 0 })), now: NOW, toolDirs: [], postgres: true, ci: true });
+  assert.equal(statusOf(ci, 'st:testdb'), 'red');
+  const none = await runSteps([stackAdapter()], { root, exec: fakeExec(() => ({ code: 0 })), now: NOW, toolDirs: [] });
+  assert.equal(byName(none, 'st:testdb').length, 0);
+});
+
+test('afterDeps (миграции --ci): сразу после deps и до format; при красном deps получает broken', async (t) => {
+  const { runSteps } = await steps();
+  const root = makeProject(t);
+  const seen = [];
+  const afterDeps = async (ad, { broken }) => {
+    seen.push(broken);
+    return [{ name: `${ad.id}:migrate`, status: broken ? 'red' : 'ok', message: broken ? `не запускался: ${broken}` : 'up-down-up' }];
+  };
+  const ok = await runSteps([stackAdapter()], { root, exec: fakeExec(() => ({ code: 0 })), now: NOW, toolDirs: [], afterDeps });
+  assert.deepEqual([...new Set(ok.map((r) => r.name))].slice(0, 3), ['st:deps', 'st:migrate', 'st:format']);
+  const bad = await runSteps([stackAdapter()], { root, exec: fakeExec((c, a) => (a[0] === 'deps-a' ? { code: 1 } : { code: 0 })), now: NOW, toolDirs: [], afterDeps });
+  assert.equal(statusOf(bad, 'st:migrate'), 'red');
+  assert.match(seen[1], /зависимости не поставились/);
+  const noDeps = { ...stackAdapter(), steps: { test: { cmd: 'st', args: ['test'] } } };
+  const nd = await runSteps([noDeps], { root, exec: fakeExec(() => ({ code: 0 })), now: NOW, toolDirs: [], afterDeps });
+  assert.deepEqual(nd.map((r) => r.name), ['st:migrate', 'st:test'], 'без deps — до первого шага');
+});
+
+test('PATH команд: папки рантайма от doctor стоят в начале PATH каждого вызова', async (t) => {
+  const { runSteps } = await steps();
+  const root = makeProject(t);
+  const exec = fakeExec(() => ({ code: 0 }));
+  const dir = path.join(root, 'runtime-bin');
+  await runSteps([stackAdapter()], { root, exec, now: NOW, toolDirs: [dir] });
+  for (const c of exec.calls) {
+    const key = Object.keys(c.opts.env).find((k) => k.toLowerCase() === 'path');
+    assert.ok(key, 'нет PATH в окружении вызова');
+    assert.equal(c.opts.env[key].split(path.delimiter)[0], dir);
+  }
 });
 
 // ---- исключения security-exceptions.yaml --------------------------------
@@ -200,4 +342,43 @@ test('исключение без reason или owner — красный', async
     });
     assert.ok(audit.some((r) => r.status === 'red'), JSON.stringify(missing));
   }
+});
+
+// ---- миграции --ci: вверх-вниз-вверх только на тестовой базе ----------------------------------
+
+test('migrateCycle: up, down, up с DATABASE_URL = TEST_DATABASE_URL и APP_ENV=test; значение не печатается', async (t) => {
+  const { migrateCycle } = await steps();
+  const root = makeProject(t);
+  const exec = fakeExec(() => ({ code: 0 }));
+  const res = await migrateCycle(stackAdapter(), { root, exec, pathEnv: {}, broken: null, testDbUrl: DB_URL });
+  assert.deepEqual(res.map((r) => [r.name, r.status]), [['st:migrate', 'ok']]);
+  assert.deepEqual(exec.calls.map((c) => c.args[0]), ['migrate-up', 'migrate-down', 'migrate-up']);
+  for (const c of exec.calls) {
+    assert.equal(c.opts.env.DATABASE_URL, DB_URL, 'миграции идут только на тестовую базу');
+    assert.equal(c.opts.env.TEST_DATABASE_URL, DB_URL);
+    assert.equal(c.opts.env.APP_ENV, 'test');
+  }
+});
+
+test('migrateCycle без TEST_DATABASE_URL — красный «нет тестовой базы», команды не запускаются (рабочая база не откатывается)', async (t) => {
+  const { migrateCycle } = await steps();
+  const root = makeProject(t);
+  const exec = fakeExec(() => ({ code: 0 }));
+  const res = await migrateCycle(stackAdapter(), { root, exec, pathEnv: {}, broken: null, testDbUrl: null });
+  assert.equal(res.length, 1);
+  assert.equal(res[0].status, 'red');
+  assert.match(res[0].message, /нет тестовой базы/);
+  assert.equal(exec.calls.length, 0);
+});
+
+test('migrateCycle: красный deps — «не запускался»; упавшая миграция — красный без строки подключения в выводе', async (t) => {
+  const { migrateCycle } = await steps();
+  const root = makeProject(t);
+  const broken = await migrateCycle(stackAdapter(), { root, exec: fakeExec(() => ({ code: 0 })), pathEnv: {}, broken: 'зависимости не поставились (st:deps)', testDbUrl: DB_URL });
+  assert.match(broken[0].message, /не запускался/);
+  const exec = fakeExec((c, a) => (a[0] === 'migrate-down' ? { code: 1, stderr: `connect ${DB_URL} failed` } : { code: 0 }));
+  const res = await migrateCycle(stackAdapter(), { root, exec, pathEnv: {}, broken: null, testDbUrl: DB_URL });
+  assert.equal(res[0].status, 'red');
+  assert.match(res[0].message, /down/);
+  assert.ok(!JSON.stringify(res).includes('Sekret-Parol-9'), 'значение TEST_DATABASE_URL попало в вывод');
 });

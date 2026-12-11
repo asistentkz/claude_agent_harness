@@ -22,8 +22,15 @@ backend/.cache/
 dist/
 coverage/
 
-# Go
+# Зависимости и кеши языков (строки стека дописывает sync-to-project из адаптера)
 vendor/
+backend/.venv/
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+backend/.tools/
+backend/.phpunit.cache/
 
 # Прогоны QA: снимки и вердикты не коммитятся; сценарии qa/scenarios/ — коммитятся
 qa/runs/

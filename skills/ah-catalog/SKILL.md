@@ -23,7 +23,7 @@ description: Каталог дизайн-системы, шаг 2.1 - прове
 Поле `frontend.design_system` (`id`, `version`) в `project.yaml`; допустимые значения и типы
 экранов — матрица `.harness/schema/design-systems.json`.
 
-| Система | Когда | В 0.1 |
+| Система | Когда | Сейчас |
 |---|---|---|
 | `ah-base` | по умолчанию, любой тип из `ui_types` | да |
 | `carbon-wc`, `material-web` | `frontend.kind: templates`, если матрица покрывает все `ui_types` | да |

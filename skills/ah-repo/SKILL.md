@@ -20,9 +20,11 @@ description: Свой GitHub-репозиторий проекта — прив�
    и дождись «да». Одно «да» покрывает весь шаг. Репо **приватное по умолчанию**, имя — `id`
    из манифеста.
 2. `git init`, ветка `main`.
-3. **Каркас** стека: `<харнесс>/templates/backend-go/` → `backend/` целиком. При
-   `frontend.kind: templates` страницы уже в каркасе (`backend/web/templates`,
-   `backend/web/static`, `backend/internal/web`).
+3. **Каркас** по языку (`backend.language`): `<харнесс>/templates/backend-<язык>/` → `backend/`
+   целиком (`backend-go`, `backend-python`, `backend-php`). При `frontend.kind: templates` страницы
+   уже в каркасе: Go — `backend/web/{templates,static}`, обработчики `backend/internal/web`;
+   Python — `backend/web/{templates,static}`, обработчики `backend/app/web`; PHP —
+   `backend/resources/views`, `backend/public/static`, контроллеры `backend/app/Http/Controllers`.
 4. **Копия харнесса, настройки проекта и хук на коммит** — одной командой:
 
    ```

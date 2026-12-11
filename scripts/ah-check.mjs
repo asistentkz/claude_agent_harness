@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Единая проверка проекта: один вердикт локально и в CI. Агент вердикт не пересматривает. Файлов не пишет.
 //   node ah-check.mjs [--json] [--ci] [--delivery] [--clean-clone] [--fast]
-// Шаги: manifest → шаги стека (format, lint, types, test, build, audit) → secrets → pairing → pr-size → rules → l10n → ui → links
+// Шаги: manifest → шаги стека (deps, [--ci: migrate up-down-up], format, lint, types, testdb, test, build, audit) → secrets → pairing → pr-size → rules → l10n → ui → links
 //   → exceptions (исключения аудита, добавленные в ветке) → pack (свежесть .harness-pack) → qa (только --delivery).
 // --fast — только manifest, ui, l10n: без стека и сети (стоп-хук ah-stop-check).
 import { existsSync, readFileSync } from 'node:fs';
@@ -14,6 +14,7 @@ import { git, mergeBase, numstat } from './lib/git.mjs';
 import { diffSize, checkPrSize } from './lib/diff.mjs';
 import { evaluate } from './lib/expr.mjs';
 import { BOARD, ICONS, boardRows, splitLines } from './lib/board.mjs';
+import { envValue } from './qa/start-local.mjs';
 
 const argv = process.argv.slice(2);
 const JSON_OUT = argv.includes('--json');
@@ -35,7 +36,7 @@ await ensureDeps(['yaml', 'ajv']);
 const YAML = await import('yaml');
 const { validateManifest } = await import('./lib/manifest.mjs');
 const { adaptersFor } = await import('./stacks/index.mjs');
-const { runSteps } = await import('./check/steps.mjs');
+const { runSteps, migrateCycle } = await import('./check/steps.mjs');
 const { scanSecrets } = await import('./secret-scan.mjs');
 const { checkPairing } = await import('./test-pairing.mjs');
 const { uiLint } = await import('./ui-lint.mjs');
@@ -60,7 +61,8 @@ function secretValues() {
     .map((l) => /^\s*(?:export\s+)?[A-Za-z_][\w]*\s*=\s*["']?(.*?)["']?\s*$/.exec(l)?.[1] ?? '')
     .filter((v) => v.length >= 6);
 }
-const SECRETS = secretValues();
+// строки подключения из окружения (CI задаёт их не в .env) — тоже не в вывод
+const SECRETS = [...secretValues(), ...['DATABASE_URL', 'TEST_DATABASE_URL', 'QA_DATABASE_URL'].map((n) => process.env[n] ?? '').filter((v) => v.length >= 6)];
 const mask = (s) => SECRETS.reduce((t, v) => t.split(v).join('***'), String(s ?? ''));
 
 // ---- manifest ---------------------------------------------------------------
@@ -96,26 +98,13 @@ for (const ad of adapters) {
 }
 
 const backendPresent = FAST ? [] : present.filter((a) => a.steps);
-if (backendPresent.length) {
-  for (const r of await runSteps(backendPresent, { root, exec, ci: CI, delivery: DELIVERY })) steps.push(r);
-}
+const postgres = manifest?.storage?.type === 'postgres';
 
-// в CI — миграции с нуля: вверх, вниз, снова вверх (правило migrations-reversible)
-if (CI && manifest?.storage?.type === 'postgres') {
-  for (const ad of backendPresent.filter((a) => a.run?.migrate)) {
-    const cwd = join(root, ...String(ad.root).split('/'));
-    let failed = null;
-    for (const dir of ['up', 'down', 'up']) {
-      const c = ad.run.migrate[dir];
-      const r = await exec(c.cmd, c.args ?? [], { cwd, env: { APP_ENV: 'test' } });
-      if (r.code !== 0) {
-        failed = { dir, out: `${r.stdout}\n${r.stderr}`.trim().split('\n').slice(-40).join('\n') };
-        break;
-      }
-    }
-    if (failed) add(`${ad.id}:migrate`, 'red', `миграция ${failed.dir} не прошла [rule:migrations-reversible]`, failed.out);
-    else add(`${ad.id}:migrate`, 'ok', 'миграции вверх, вниз и снова вверх');
-  }
+if (backendPresent.length) {
+  const testDbUrl = postgres ? envValue(root, 'TEST_DATABASE_URL') || null : null;
+  // в CI — миграции с нуля сразу после зависимостей, до остальных шагов, и только на тестовой базе (migrateCycle)
+  const ciMigrations = (ad, ctx) => (CI && postgres && ad.run?.migrate ? migrateCycle(ad, { ...ctx, root, exec, testDbUrl }) : []);
+  for (const r of await runSteps(backendPresent, { root, exec, ci: CI, delivery: DELIVERY, postgres, testDbUrl, afterDeps: ciMigrations })) steps.push(r);
 }
 
 // ---- secrets ----------------------------------------------------------------
@@ -126,7 +115,9 @@ if (!FAST) {
     if (gl.code === 0) add('secrets', 'ok', 'gitleaks: утечек не найдено');
     else add('secrets', 'red', 'gitleaks нашёл похожее на секрет — смотри вывод [rule:no-secrets-in-code]', gl.stdout + gl.stderr);
   } else {
-    const rep = scanSecrets(root, new Report('secrets'));
+    // в запасной поиск не идут только зависимости и кеши адаптера (secretScanSkip); code.skip — это про парность и размер
+    const skip = present.flatMap((a) => (a.secretScanSkip ?? []).map((g) => (a.root && a.root !== '.' ? `${a.root}/${g}` : g)));
+    const rep = scanSecrets(root, new Report('secrets'), { skip });
     fromReport('secrets', rep, 'секретов не найдено (gitleaks не установлен — запасной поиск)');
   }
 }

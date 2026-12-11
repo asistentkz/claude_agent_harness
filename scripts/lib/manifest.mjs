@@ -60,7 +60,7 @@ const SINGLE_SOURCE_RE = /^\s*[-*]*\s*\**\s*(languages|customer|acceptor)\s*\**\
 
 /**
  * validateManifest(obj, { phase, profil }) → { ok, errors, warnings }.
- * phase — номер шага для правил E10, W4; profil — текст design/profil.md для E18; E19 — языки шаблонов (до 0.2).
+ * phase — номер шага для правил E10, W4; profil — текст design/profil.md для E18; E19 — языки шаблонов (до 0.3).
  */
 export function validateManifest(m, { phase = null, profil = null } = {}) {
   const { validate, x, catalog, rules } = context();
@@ -219,7 +219,7 @@ export function validateManifest(m, { phase = null, profil = null } = {}) {
     W('W1', 'acceptor', 'Приёмщик совпадает с автором: поставь acceptor.self: true, чтобы это было видно в отчёте');
   }
   if (hosting === 'paas' || hosting === 'shared') {
-    W('W3', 'hosting.kind', `Ограничения хостинга ${hosting} описываются в версии 0.2 (guides/hosting.md)`);
+    W('W3', 'hosting.kind', `Ограничения хостинга ${hosting} описываются в версии 0.3 (guides/hosting.md)`);
   }
   if (hosting === 'undecided' && atLeast(phase, '6.2')) {
     W('W4', 'hosting.kind', 'Хостинг всё ещё не выбран, а поставка уже на шаге 6.2');

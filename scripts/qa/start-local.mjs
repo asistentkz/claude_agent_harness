@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// Поднимает продукт локально без человека (docs/arch/qa.md §2.4): .env → миграции → run.dev в фоне →
-// ждём /healthz (до 60 с), при postgres — /readyz на служебном адресе. Останавливает только запущенное им самим.
+// Поднимает продукт локально без человека (docs/arch/qa.md §2.4): .env → deps → миграции → run.serve(addr) в фоне →
+// ждём run.health (до 60 с), при postgres — run.ready (на служебном или публичном порту). Останавливает только своё.
 // База — QA_DATABASE_URL (отдельная база <id>_qa от init-env), если она задана; иначе DATABASE_URL из .env.
-// LISTEN_ADDR, INTERNAL_ADDR, APP_ENV, NO_DATABASE, DATABASE_URL уходят окружением: оно сильнее .env (config.WithEnvFiles).
+// Порты и APP_ENV, NO_DATABASE, DATABASE_URL уходят окружением или аргументами serve: они сильнее .env.
+// План запуска — чистая функция launchPlan: что и с каким окружением запускать, какие адреса ждать.
 //   node qa/start-local.mjs            поднять, напечатать хост
 //   node qa/start-local.mjs --stop     остановить
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -11,6 +12,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { isMain } from '../lib/cli.mjs';
 import { SCRIPTS_DIR, findProjectRoot, loadManifest } from '../lib/project.mjs';
 import { findFreePort } from '../dev/port.mjs';
+import { toolDirs as findToolDirs, withPath } from '../lib/tools.mjs';
 
 const PACK = '.harness-pack';
 const pidFile = (root) => join(root, PACK, 'start-local.pid');
@@ -79,11 +81,40 @@ export function stopLocal(root) {
   return true;
 }
 
+/**
+ * launchPlan({ backend, postgres, dbEnv, port, adminPort, toolDirs }) → { deps, migrate, serve, host, internal, healthUrl, readyUrl }.
+ * Команды — с полным добавочным окружением (PATH рантайма, APP_ENV=dev, база или NO_DATABASE).
+ */
+export function launchPlan({ backend, postgres, dbEnv = {}, port, adminPort = null, toolDirs = [] }) {
+  const run = backend.run;
+  const pathEnv = withPath(toolDirs);
+  const host = `http://127.0.0.1:${port}`;
+  const internal = run.adminPort && adminPort ? `http://127.0.0.1:${adminPort}` : null;
+  const withEnv = (c, extra) => ({ ...c, env: { ...pathEnv, ...(c.env ?? {}), ...extra } });
+  const db = postgres ? dbEnv : { NO_DATABASE: '1' };
+  const deps = (backend.steps?.deps ?? []).map((c) => withEnv(c, {}));
+  const migrate = postgres && run.migrate?.up ? withEnv(run.migrate.up, { APP_ENV: 'dev', ...dbEnv }) : null;
+  const serve = withEnv(run.serve({ host: '127.0.0.1', port, adminPort: internal ? adminPort : null }), { APP_ENV: 'dev', ...db });
+  const ready = postgres && run.ready ? run.ready : null;
+  const readyBase = ready?.on === 'admin' ? internal : host;
+  return {
+    deps,
+    migrate,
+    serve,
+    host,
+    internal,
+    healthUrl: new URL(run.health.path, host).toString(),
+    readyUrl: ready && readyBase ? new URL(ready.path, readyBase).toString() : null,
+  };
+}
+
+const show = (c) => [c.cmd, ...(c.args ?? [])].join(' ');
+
 /** { host, pid, stop() } либо исключение с понятной причиной. */
 export async function startLocal({ root, manifest, log = console.log }) {
   const { adaptersFor } = await import('../stacks/index.mjs');
   const backend = (await adaptersFor(manifest)).find((a) => a.run);
-  if (!backend) throw new Error('у стека нет команды запуска (run.dev)');
+  if (!backend) throw new Error('у стека нет команды запуска (run.serve)');
   const cwd = join(root, ...backend.root.split('/'));
 
   const f = pidFile(root);
@@ -106,25 +137,29 @@ export async function startLocal({ root, manifest, log = console.log }) {
 
   const postgres = manifest?.storage?.type === 'postgres';
   const dbEnv = postgres ? qaDbEnv(root) : {};
-  if (postgres && backend.run.migrate?.up) {
-    const c = backend.run.migrate.up;
+  const port = await findFreePort(backend.run.port ?? 8080);
+  const adminPort = backend.run.adminPort ? await findFreePort(backend.run.adminPort === port ? port + 1 : backend.run.adminPort) : null;
+  const plan = launchPlan({ backend, postgres, dbEnv, port, adminPort, toolDirs: findToolDirs([backend]) });
+  if (port !== backend.run.port) log(`  порт ${backend.run.port} занят — беру ${port}`);
+
+  for (const c of plan.deps) {
+    log(`  зависимости: ${show(c)}`);
+    const r = spawnSync(c.cmd, c.args ?? [], { cwd, env: { ...process.env, ...c.env }, encoding: 'utf8', timeout: 10 * 60_000 });
+    if (r.status !== 0) throw new Error(`${show(c)} не прошёл (код ${r.status}): ${String(r.stderr ?? r.error?.message ?? '').trim().split('\n').slice(-3).join(' | ')}`);
+  }
+  if (plan.migrate) {
+    const c = plan.migrate;
     log(`  миграции: migrate up (${dbEnv.DATABASE_URL ? 'база QA' : 'база из .env: QA_DATABASE_URL нет'})`);
-    const r = spawnSync(c.cmd, c.args ?? [], { cwd, env: { ...process.env, APP_ENV: 'dev', ...dbEnv }, encoding: 'utf8', timeout: 5 * 60_000 });
+    const r = spawnSync(c.cmd, c.args ?? [], { cwd, env: { ...process.env, ...c.env }, encoding: 'utf8', timeout: 5 * 60_000 });
     if (r.status !== 0) throw new Error(`migrate up не прошёл (код ${r.status}): ${String(r.stderr ?? '').trim().split('\n').slice(-3).join(' | ')}`);
   }
 
-  const port = await findFreePort(backend.run.port ?? 8080);
-  const adminPort = await findFreePort(Number(String(backend.run.adminAddr ?? '127.0.0.1:9090').split(':').pop()) || 9090);
-  const host = `http://127.0.0.1:${port}`;
-  const internal = `http://127.0.0.1:${adminPort}`;
-  if (port !== backend.run.port) log(`  порт ${backend.run.port} занят — беру ${port}`);
-
   mkdirSync(join(root, PACK), { recursive: true });
   const out = openSync(logFile(root), 'a');
-  const c = backend.run.dev;
+  const c = plan.serve;
   const child = spawn(c.cmd, c.args ?? [], {
     cwd,
-    env: { ...process.env, APP_ENV: 'dev', LISTEN_ADDR: `127.0.0.1:${port}`, INTERNAL_ADDR: `127.0.0.1:${adminPort}`, ...(postgres ? dbEnv : { NO_DATABASE: '1' }) },
+    env: { ...process.env, ...c.env },
     detached: true,
     stdio: ['ignore', out, out],
     windowsHide: true,
@@ -132,15 +167,16 @@ export async function startLocal({ root, manifest, log = console.log }) {
   closeSync(out);
   child.unref();
   if (!child.pid) throw new Error(`не удалось запустить ${c.cmd} — нет инструмента? Осмотр: node .harness/scripts/doctor.mjs`);
+  const { host, internal } = plan;
   writeFileSync(f, `${JSON.stringify({ pid: child.pid, host, internal, started: new Date().toISOString() })}\n`);
 
-  if (!(await zhdat(new URL(backend.run.health.path, host).toString(), 60))) {
+  if (!(await zhdat(plan.healthUrl, 60))) {
     stopLocal(root);
     throw new Error(`за 60 с ${backend.run.health.path} не ответил 200 — журнал: ${PACK}/start-local.log`);
   }
-  if (postgres && !(await zhdat(`${internal}/readyz`, 30))) {
+  if (plan.readyUrl && !(await zhdat(plan.readyUrl, 30))) {
     stopLocal(root);
-    throw new Error(`/readyz на ${internal} не ответил 200 — база недоступна? Журнал: ${PACK}/start-local.log`);
+    throw new Error(`${plan.readyUrl} не ответил 200 — база недоступна? Журнал: ${PACK}/start-local.log`);
   }
   log(`  продукт поднят: ${host}`);
   return { host, pid: child.pid, internal, stop: () => stopLocal(root) };

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { PROJECT_YAML_GO_NONE, ROOT, git, makeProject, readText, run, sha256, tmpDir, writeFiles } from '../helpers.mjs';
+import { PROJECT_YAML_GO_NONE, ROOT, git, loadYaml, makeProject, readText, run, sha256, tmpDir, writeFiles } from '../helpers.mjs';
 
 const TEMPLATES_YAML = readText(path.join(ROOT, 'tests', 'manifest', 'fixtures', 'valid-templates-admin-accounts.yaml'));
 const HOOK_SRC = readText(path.join(ROOT, 'hooks', 'pre-commit-gitleaks'));
@@ -191,4 +191,34 @@ test('sync-to-project: нет node_modules — npm ci сам', (t) => {
   const r = sync(t, dir, fakeNpmEnv(t));
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /поставлены \(их не было\)/);
+});
+
+// ---- ah-check.yml и разрешения стека ---------------------------------------------
+
+const API_PG_YAML = readText(path.join(ROOT, 'tests', 'manifest', 'fixtures', 'valid-api-postgres-token.yaml'));
+
+test('sync-to-project: ah-check.yml при postgres задаёт DATABASE_URL и TEST_DATABASE_URL (шаг testdb в CI), сервис postgres', (t) => {
+  const YAML = loadYaml();
+  const dir = project(t, API_PG_YAML);
+  assert.equal(sync(t, dir).code, 0);
+  const wf = YAML.parse(readText(path.join(dir, '.github', 'workflows', 'ah-check.yml')));
+  const env = wf.jobs.check.env;
+  assert.equal(env.APP_ENV, 'test');
+  assert.ok(env.DATABASE_URL.startsWith('postgres://'));
+  assert.equal(env.TEST_DATABASE_URL, env.DATABASE_URL);
+  assert.ok(wf.jobs.check.services.postgres);
+  const noDb = project(t, PROJECT_YAML_GO_NONE);
+  assert.equal(sync(t, noDb).code, 0);
+  const wf2 = YAML.parse(readText(path.join(noDb, '.github', 'workflows', 'ah-check.yml')));
+  assert.equal(wf2.jobs.check.env.NO_DATABASE, '1');
+  assert.equal(wf2.jobs.check.env.TEST_DATABASE_URL, undefined);
+});
+
+test('sync-to-project: разрешения стека приходят из адаптера (go), шаблон их не держит', (t) => {
+  const dir = project(t, PROJECT_YAML_GO_NONE);
+  assert.equal(sync(t, dir).code, 0);
+  const allow = JSON.parse(readText(path.join(dir, '.claude', 'settings.json'))).permissions.allow;
+  for (const p of ['Bash(go test:*)', 'Bash(gofmt:*)', 'Bash(go tool -modfile=tools/go.mod:*)', 'Bash(node .harness/scripts/ah-check.mjs:*)']) {
+    assert.ok(allow.includes(p), `нет ${p}`);
+  }
 });

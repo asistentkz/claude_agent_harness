@@ -1,0 +1,14 @@
+{
+  "name": "без базы входа нет: /login → 404",
+  "db": false,
+  "steps": [
+    {
+      "request": {
+        "path": "/login"
+      },
+      "expect": {
+        "status": 404
+      }
+    }
+  ]
+}

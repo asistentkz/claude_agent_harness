@@ -75,3 +75,13 @@ test('в публичном режиме источники не нужны (н�
   assert.ok(!fs.existsSync(path.join(dir, 'sources')));
   assert.equal(check(dir).code, 0);
 });
+
+test('trace-gen: каркасы backend-python и backend-php — ветка по образцу backend-go; без файла в источнике — new', async () => {
+  const { candidates, entryFor } = await importRepo('scripts/dev/trace-gen.mjs');
+  for (const lang of ['go', 'python', 'php']) {
+    assert.deepEqual(candidates(`templates/backend-${lang}/README.md`), ['K:templates/project/backend/README.md'], lang);
+  }
+  const lists = { K: new Set(['templates/project/backend/README.md']) };
+  assert.deepEqual(entryFor('templates/backend-python/README.md', lists), { mode: 'adapted', from: 'K:templates/project/backend/README.md' });
+  assert.deepEqual(entryFor('templates/backend-php/app/Models/User.php', lists), { mode: 'new' });
+});

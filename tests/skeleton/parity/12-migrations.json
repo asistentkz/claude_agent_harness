@@ -1,0 +1,56 @@
+{
+  "name": "миграции вверх, статус; откат в prod — отказ, в test — проходит",
+  "db": true,
+  "server": {
+    "start": false
+  },
+  "steps": [
+    {
+      "cli": "migrate.up",
+      "expect": {
+        "code": 0
+      }
+    },
+    {
+      "cli": "migrate.status",
+      "expect": {
+        "code": 0
+      }
+    },
+    {
+      "cli": "migrate.down",
+      "env": {
+        "APP_ENV": "prod"
+      },
+      "expect": {
+        "code": "nonzero",
+        "out_has_by_stack": {
+          "go": [
+            "migrate down needs APP_ENV=dev or test"
+          ],
+          "python": [
+            "migrate down needs APP_ENV=dev or test"
+          ],
+          "php": [
+            "This command is prohibited from running in this environment."
+          ]
+        }
+      }
+    },
+    {
+      "cli": "migrate.down",
+      "env": {
+        "APP_ENV": "test"
+      },
+      "expect": {
+        "code": 0
+      }
+    },
+    {
+      "cli": "migrate.up",
+      "expect": {
+        "code": 0
+      }
+    }
+  ]
+}

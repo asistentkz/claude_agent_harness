@@ -92,10 +92,10 @@ const CASES = [
   ['E5: экрана нет, а ui_types есть', (m) => { m.frontend = { kind: 'none', ui_types: ['admin'] }; }, 'E5'],
   ['E6: дизайн-системы нет в каталоге', (m) => { withScreen(m, { id: 'no-such-ds', version: '1.0.0' }); }, 'E6'],
   ['E6: версии нет в каталоге', (m) => { withScreen(m, { id: 'ah-base', version: '999.0.0' }); }, 'E6'],
-  ['E8: python вне поставки 0.1', (m) => { m.backend.language = 'python'; }, 'E8'],
-  ['E8: php вне поставки 0.1', (m) => { m.backend.language = 'php'; }, 'E8'],
-  ['E8: поверхность figma вне поставки 0.1', (m) => { withScreen(m); m.design.surface = 'figma'; }, 'E8'],
+  ['E8: поверхность figma вне поставки', (m) => { withScreen(m); m.design.surface = 'figma'; }, 'E8'],
+  ['E8: экран vite вне поставки', (m) => { withScreen(m); m.frontend.kind = 'vite'; m.frontend.framework = 'react'; }, 'E8'],
   ['E9: shared и go', (m) => { m.hosting = { kind: 'shared', acceptance: 'local-demo' }; }, 'E9'],
+  ['E9: shared и python', (m) => { m.backend.language = 'python'; m.hosting = { kind: 'shared', acceptance: 'local-demo' }; }, 'E9'],
   ['E11: хост не https', (m) => { m.hosting = { kind: 'vps-ssh', acceptance: 'server' }; m.hosts = { prod: 'http://app.example.org' }; }, 'E11'],
   ['E12: postgres без privacy', (m) => { m.storage = { type: 'postgres', country: 'DE' }; }, 'E12'],
   ['E13: страна в privacy не совпадает', (m) => { withPostgres(m); m.privacy.storage_country = 'FR'; }, 'E13'],
@@ -103,7 +103,7 @@ const CASES = [
   ['E15: правило не из rules-index.json', (m) => { m.rules = { 'no-such-rule-xyz': { status: 'done' } }; }, 'E15'],
   ['E16: приёмка на сервере при local-demo', (m) => { m.hosting = { kind: 'local-demo', acceptance: 'server' }; }, 'E16'],
   ['E17: own-accounts с экраном без qa.login_path', (m) => { withPostgres(m); withScreen(m); m.auth = 'own-accounts'; }, 'E17'],
-  ['E19: экран templates на двух языках (до 0.2)', (m) => { withScreen(m); m.languages = ['ru', 'en']; }, 'E19'],
+  ['E19: экран templates на двух языках (до 0.3)', (m) => { withScreen(m); m.languages = ['ru', 'en']; }, 'E19'],
 ];
 
 for (const [name, mutate, code] of CASES) {
@@ -114,14 +114,38 @@ for (const [name, mutate, code] of CASES) {
   });
 }
 
-test('E8: сообщение называет версию дорожной карты (python 0.2, php 0.3, figma 1.0)', async () => {
-  const py = base();
-  py.backend.language = 'python';
-  const php = base();
-  php.backend.language = 'php';
+test('python и php — в поставке: без E8, в том числе с экраном и входом', async () => {
+  for (const lang of ['python', 'php']) {
+    const api = base();
+    api.backend.language = lang;
+    const r = await validate(api);
+    assert.equal(r.ok, true, `${lang}: ${JSON.stringify(r.errors)}`);
+    const web = withScreen(withPostgres(base()));
+    web.backend.language = lang;
+    web.auth = 'own-accounts';
+    web.qa = { login_path: '/login' };
+    const w = await validate(web);
+    assert.equal(w.ok, true, `${lang} + templates: ${JSON.stringify(w.errors)}`);
+  }
+});
+
+test('shared + php — без E9 (общий хостинг тянет только PHP); W3 называет версию 0.3', async () => {
+  const m = base();
+  m.backend.language = 'php';
+  m.hosting = { kind: 'shared', acceptance: 'local-demo' };
+  const r = await validate(m);
+  assert.ok(!codes(r.errors).includes('E9'), JSON.stringify(r.errors));
+  hasWarning(r, 'W3');
+  assert.match(r.warnings.find((w) => w.code === 'W3').message, /0\.3/);
+});
+
+test('E8: сообщение называет версию дорожной карты (figma 1.0, vite 0.4)', async () => {
   const fig = withScreen(base());
   fig.design.surface = 'figma';
-  for (const [m, ver] of [[py, '0.2'], [php, '0.3'], [fig, '1.0']]) {
+  const vite = withScreen(base());
+  vite.frontend.kind = 'vite';
+  vite.frontend.framework = 'react';
+  for (const [m, ver] of [[fig, '1.0'], [vite, '0.4']]) {
     const r = await validate(m);
     const e = r.errors.find((x) => x.code === 'E8');
     assert.ok(e, 'нет E8');
@@ -129,12 +153,12 @@ test('E8: сообщение называет версию дорожной ка
   }
 });
 
-test('E19: сообщение называет версию 0.2; без экрана два языка — валидно (влияют только на документы)', async () => {
+test('E19: сообщение называет версию 0.3; без экрана два языка — валидно (влияют только на документы)', async () => {
   const screen = withScreen(base());
   screen.languages = ['ru', 'en'];
   const e = (await validate(screen)).errors.find((x) => x.code === 'E19');
   assert.ok(e, 'нет E19');
-  assert.match(e.message, /0\.2/);
+  assert.match(e.message, /0\.3/);
   assert.match(e.message, /перевод/);
   const none = base();
   none.languages = ['ru', 'en'];
@@ -286,12 +310,14 @@ test('E7: тип экрана, который дизайн-система не �
   hasError(await validate(withScreen(base(), { id, version: v.versions[0] }, [missing])), 'E7');
 });
 
-test('схема манифеста: x-harness.supported — go; none, templates; html; schema_version 1', () => {
+test('схема манифеста: x-harness.supported — go, python, php; none, templates; html; schema_version 1; дорожная карта', () => {
   const schema = JSON.parse(fs.readFileSync(path.join(ROOT, 'schema', 'project.schema.json'), 'utf8'));
   const x = schema['x-harness'];
   assert.ok(x, 'нет x-harness');
   assert.equal(x.schema_version, 1);
-  assert.deepEqual(x.supported.backends, ['go']);
+  assert.deepEqual(x.supported.backends, ['go', 'python', 'php']);
+  assert.deepEqual(x.roadmap.backends, { go: '0.1', python: '0.2', php: '0.2' });
+  assert.equal(x.roadmap.translations.templates, '0.3');
   assert.deepEqual([...x.supported.frontends].sort(), ['none', 'templates']);
   assert.deepEqual(x.supported.surfaces, ['html']);
 });

@@ -9,7 +9,7 @@ owner: { name: Имя Владельца, contact: owner@example.org }
 repo: ""
 kit: mvp
 scope: zadacha
-backend: { language: go }
+backend: { language: go }          # go | python | php — выбирает человек на шаге 0.2
 frontend: { kind: none }
 storage: { type: none }
 auth: service-token

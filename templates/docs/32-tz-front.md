@@ -6,16 +6,18 @@
 Ссылается на [30-tz-obshchee.md](30-tz-obshchee.md) и [20-dizayn-tz.md](20-dizayn-tz.md),
 не повторяет их. Принятый макет — `design/maket-itog.html`.
 
-`frontend.kind: templates`: страницы рендерит сервер Go (`html/template`):
-шаблоны `backend/web/templates`, статика `backend/web/static`,
-переводы `backend/web/locales/<язык>.json`.
+`frontend.kind: templates`: страницы рендерит сервер на языке проекта.
+Go (`html/template`) и Python (Jinja2): шаблоны `backend/web/templates`, статика
+`backend/web/static`, переводы `backend/web/locales/<язык>.json`.
+PHP (Blade): шаблоны `backend/resources/views`, статика `backend/public/static`,
+переводы `backend/lang/<язык>.json`.
 -->
 
 ## 1. Страницы
 
 | Страница | Шаблон | Обработчик | Доступ |
 |---|---|---|---|
-| | `web/templates/<…>.html` | | все / вошедший / админ |
+| | `web/templates/<…>.html` / `resources/views/<…>.blade.php` | | все / вошедший / админ |
 
 ## 2. Компоненты
 

@@ -59,3 +59,37 @@ test('пароль-строка без слова ключа, с цифрами 
   });
   assert.deepEqual(r.errors.map((e) => e.where).sort(), ['digits.mjs:1', 'entropy.mjs:1', 'same-line.mjs:1', 'upper.mjs:1', 'words.mjs:1']);
 });
+
+test('тесты Python и PHP: слабые образцы (пароль значением) — фикстура, сильные — находка', (t) => {
+  const pw = `password = "${'Rq7'.repeat(4)}"\n`;
+  const r = scan(t, {
+    'backend/tests/auth/test_service.py': pw,
+    'backend/app/auth/service_test.py': pw,
+    'backend/tests/Feature/LoginTest.php': `$password = '${'Rq7'.repeat(4)}';\n`,
+    'backend/app/test_helpers_key.py': `KEY = "${AKIA}"\n`,
+    'backend/app/auth/service.py': pw,
+  });
+  assert.deepEqual(r.errors.map((e) => e.where).sort(), ['backend/app/auth/service.py:1', 'backend/app/test_helpers_key.py:1']);
+});
+
+test('служебные каталоги Python и PHP не сканируются: кеши линтеров, .tools, storage/framework, bootstrap/cache', (t) => {
+  const leak = `KEY = "${AKIA}"\n`;
+  const r = scan(t, {
+    'backend/.ruff_cache/a.json': leak,
+    'backend/.mypy_cache/b.json': leak,
+    'backend/.pytest_cache/c.txt': leak,
+    'backend/.phpunit.cache/d.json': leak,
+    'backend/.tools/composer.json': leak,
+    'backend/storage/framework/views/e.php': leak,
+    'backend/bootstrap/cache/f.php': leak,
+    'backend/storage/app/keep.txt': leak,
+  });
+  assert.deepEqual(r.errors.map((e) => e.where), ['backend/storage/app/keep.txt:1']);
+});
+
+test('skip — glob-и от корня проекта (code.skip адаптеров) не сканируются', (t) => {
+  const dir = tmpDir(t, 'ah-secret-');
+  writeFiles(dir, { '.gitignore': '.env\n', 'backend/vendor2/x/a.php': `$k = "${AKIA}";\n`, 'backend/app/a.php': `$k = "${AKIA}";\n` });
+  const r = scanSecrets(dir, new Report('t'), { skip: ['backend/vendor2/**'] });
+  assert.deepEqual(r.errors.map((e) => e.where), ['backend/app/a.php:1']);
+});

@@ -41,7 +41,9 @@
 
 ## Миграции
 
-Папка `backend/migrations`, инструмент goose, порядок — по именам файлов. Применимы на пустой
+Инструмент по языку: Go — goose, `backend/migrations`; Python — Alembic,
+`backend/migrations/versions`; PHP — миграции Laravel, `backend/database/migrations`. Порядок —
+по именам файлов (метка времени в начале имени). Применимы на пустой
 базе с нуля (CI проверяет вверх-вниз-вверх). Применённая миграция не правится — только новая.
 `migrate-down` — только в dev и test.
 

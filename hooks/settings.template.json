@@ -3,7 +3,7 @@
     "Проводка хуков и разрешений харнесса.",
     "hooks — install.mjs кладёт в ~/.claude/settings.json, подставляя вместо $AGENT_HARNESS_HOME/hooks путь ~/.claude/agent-harness/hooks.",
     "permissions — НЕ в общие настройки: sync-to-project.mjs дописывает их в .claude/settings.json проекта вместе с allow адаптеров стека.",
-    "allow — команды без окна «разрешить?»: скрипты харнесса, локальный git, тесты. Отправки наружу (git push, ssh, деплой) нет намеренно: её разрешает человек.",
+    "allow — команды без окна «разрешить?»: скрипты харнесса и локальный git. Команды стека (go test, uv run, php vendor/bin/phpunit…) приходят из permissions адаптера. Отправки наружу (git push, ssh, деплой) нет намеренно: её разрешает человек.",
     "Опасные флаги разрешённых команд (git commit -n, --no-verify, git switch -f, git branch -D) ловит ah-guard: разрешение флаги не ограничивает.",
     "deny — секреты не читаются даже встроенным инструментом чтения; ah-guard дублирует запрет для оболочки и Grep.",
     "qa-tochnost разрешён только подкомандой svodka: отметку в журнале точности ставит человек."
@@ -38,13 +38,7 @@
       "Bash(git add:*)",
       "Bash(git commit:*)",
       "Bash(git switch:*)",
-      "Bash(git branch:*)",
-      "Bash(go test:*)",
-      "Bash(go vet:*)",
-      "Bash(go build:*)",
-      "Bash(go run:*)",
-      "Bash(gofmt:*)",
-      "Bash(go tool:*)"
+      "Bash(git branch:*)"
     ],
     "deny": [
       "Read(**/.env)",
@@ -53,7 +47,8 @@
       "Read(**/*.pem)",
       "Read(**/*.p12)",
       "Read(**/*.key)",
-      "Read(**/credentials*)"
+      "Read(**/credentials*)",
+      "Read(**/bootstrap/cache/config.php)"
     ]
   },
   "hooks": {

@@ -1,0 +1,30 @@
+{
+  "name": "база недоступна — готовность 503, /healthz 200",
+  "db": false,
+  "server": {
+    "env": {
+      "DATABASE_URL": "postgres://app:app@127.0.0.1:1/app?sslmode=disable"
+    },
+    "unset": [
+      "NO_DATABASE"
+    ]
+  },
+  "steps": [
+    {
+      "request": {
+        "path": "/healthz"
+      },
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "request": {
+        "on": "ready"
+      },
+      "expect": {
+        "status": 503
+      }
+    }
+  ]
+}

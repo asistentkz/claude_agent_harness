@@ -1,0 +1,33 @@
+schema_version: 1
+harness: agent-harness
+id: todo-php
+name: Список дел на PHP
+description: Веб-приложение на Laravel со входом по приглашению, где команда ведёт общий список дел.
+owner: { name: Анна, contact: anna@example.org }
+repo: https://github.com/example/todo-php
+kit: mvp
+scope: zadacha
+backend: { language: php }
+frontend:
+  kind: templates
+  ui_types: [admin]
+  design_system: { id: ah-base, version: 0.1.0 }
+design: { surface: html }
+storage: { type: postgres, country: DE }
+auth: own-accounts
+languages: [ru]
+customer: { name: Пётр, contact: petr@example.org }
+acceptor: { name: Пётр, contact: petr@example.org, role: руководитель команды }
+hosting: { kind: vps-ssh, acceptance: server }
+hosts:
+  test: https://test.todo.example.org
+  prod: https://todo.example.org
+privacy:
+  fields: [login]
+  purpose: Вход сотрудников в общий список дел.
+  storage_country: DE
+  law: eu
+  retention: until-deletion
+  children_data: false
+qa:
+  login_path: /login

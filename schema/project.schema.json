@@ -6,15 +6,15 @@
   "x-harness": {
     "schema_version": 1,
     "supported": {
-      "backends": ["go"],
+      "backends": ["go", "python", "php"],
       "frontends": ["none", "templates"],
       "surfaces": ["html"]
     },
     "roadmap": {
-      "backends": { "go": "0.1", "python": "0.2", "php": "0.3" },
+      "backends": { "go": "0.1", "python": "0.2", "php": "0.2" },
       "frontends": { "none": "0.1", "templates": "0.1", "vite": "0.4" },
       "surfaces": { "html": "0.1", "figma": "1.0" },
-      "translations": { "templates": "0.2" }
+      "translations": { "templates": "0.3" }
     }
   },
   "type": "object",

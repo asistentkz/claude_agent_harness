@@ -1,0 +1,69 @@
+{
+  "name": "приглашение: слабый пароль 422, задан — на вход, повтор ссылки 400",
+  "db": true,
+  "setup": [
+    "migrate",
+    "admin_first"
+  ],
+  "steps": [
+    {
+      "request": {
+        "path": "{invite.path}"
+      },
+      "expect": {
+        "status": 200,
+        "body_has": [
+          "data-qa=\"screen_set_password\""
+        ]
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "{invite.path}",
+        "csrf": true,
+        "form": {
+          "password": "123"
+        }
+      },
+      "expect": {
+        "status": 422
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "{invite.path}",
+        "csrf": true,
+        "form": {
+          "password": "Zelenyy-Kaktus-Na-Okne-7"
+        }
+      },
+      "expect": {
+        "status": 303,
+        "location": "/login"
+      }
+    },
+    {
+      "request": {
+        "path": "{invite.path}"
+      },
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "{invite.path}",
+        "csrf": true,
+        "form": {
+          "password": "Zelenyy-Kaktus-Na-Okne-8"
+        }
+      },
+      "expect": {
+        "status": 400
+      }
+    }
+  ]
+}

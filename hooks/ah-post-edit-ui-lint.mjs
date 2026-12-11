@@ -33,7 +33,8 @@ try {
 }
 
 const raw = String(payload.tool_input?.file_path ?? '');
-if (!raw || !/\.(html|css|tsx|jsx|vue|svelte)$/.test(raw)) process.exit(0);
+// .blade.php — шаблоны Laravel; прочий .php — код, ui-lint его не смотрит
+if (!raw || !/\.(html|css|tsx|jsx|vue|svelte|blade\.php)$/.test(raw)) process.exit(0);
 const file = isAbsolute(raw) ? raw : resolve(payload.cwd || process.cwd(), raw);
 const root = findRoot(dirname(file));
 if (!root) process.exit(0);

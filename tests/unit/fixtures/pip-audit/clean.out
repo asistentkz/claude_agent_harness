@@ -1,0 +1,2 @@
+{"dependencies": [{"name": "alembic", "version": "1.20.1", "vulns": []}, {"name": "fastapi", "version": "0.167.0", "vulns": []}, {"name": "product", "skip_reason": "Dependency not found on PyPI and could not be audited: product (0.1.0)"}], "fixes": []}
+No known vulnerabilities found

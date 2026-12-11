@@ -84,12 +84,15 @@
 [rules/process.md](rules/process.md), [rules/delivery.md](rules/delivery.md).
 
 **Как писать код** — [guides/README.md](guides/README.md). Не читай всё: открой профиль стека
-([guides/profiles/go.md](guides/profiles/go.md)), он скажет, что применимо. Файл, чей `applies_to`
+по `backend.language` ([go](guides/profiles/go.md), [python](guides/profiles/python.md),
+[php](guides/profiles/php.md)), он скажет, что применимо. Файл, чей `applies_to`
 не совпадает с тем, что ты правишь, не нужен. Вход людей или служебный токен —
 [guides/auth.md](guides/auth.md); своя база — [guides/own-db.md](guides/own-db.md).
 
-**Каркас** сервера копируется целиком на шаге 0.3 (`templates/backend-go/` → `backend/`). Запуск
-продукта — только `node .harness/scripts/run.mjs dev|migrate-up|migrate-down|test|check|status|qa`.
+**Каркас** сервера на выбранном языке копируется целиком на шаге 0.3 (`templates/backend-<язык>/`
+→ `backend/`; язык — `backend.language`: `go`, `python` или `php`). Запуск продукта — только
+`node .harness/scripts/run.mjs dev|deps|migrate-up|migrate-down|test|check|status|qa`: команды
+языка берёт адаптер стека, свои обёртки не нужны.
 
 ---
 
@@ -103,8 +106,9 @@
   о человеке записано в `docs/PRIVACY.md` и `privacy.fields`; нет записи — не сохраняй.
 - **Ветка `main` защищена.** Работа — в ветке, в `main` — через PR с зелёным CI.
 - **`--no-verify` и любой обход хуков запрещены.** Хук сработал — значит правило сработало.
-- **Стек вне поставки версии** (Python, PHP, интерфейс на `vite`, Фигма) не обходится: говоришь,
-  в какой версии он появится, и предлагаешь доступное.
+- **Стек вне поставки версии** (интерфейс на `vite`, Фигма) не обходится: говоришь, в какой
+  версии он появится, и предлагаешь доступное. Язык сервера — Go, Python или PHP — выбирает
+  человек на шаге 0.2; дальше он не меняется.
 
 ---
 

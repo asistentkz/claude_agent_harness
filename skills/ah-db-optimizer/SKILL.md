@@ -59,8 +59,8 @@ argument-hint: "[--auto [--budget N]] [файлы, запрос или цель:
 1. Стек передан ведущим (`--auto`) — используй его.
 2. Иначе: `project.yaml` (`storage.type`), драйверы и ORM в манифестах (`pgx`, `lib/pq`,
    `mysql2`, `pymongo`, `ioredis`, Prisma, TypeORM, SQLAlchemy, GORM, Eloquent, Doctrine и др.),
-   папка миграций. Своё хранилище продукта по умолчанию — PostgreSQL, миграции goose
-   (`.harness/guides/own-db.md`). **Значения `.env` не читать.**
+   папка миграций. Своё хранилище продукта по умолчанию — PostgreSQL; миграции
+   по стеку: goose (Go), Alembic (Python), миграции Laravel (PHP) (`.harness/guides/own-db.md`). **Значения `.env` не читать.**
 
 | Что | Справочник |
 |---|---|

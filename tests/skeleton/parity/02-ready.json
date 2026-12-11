@@ -1,0 +1,14 @@
+{
+  "name": "готовность (run.ready) отвечает 200 там, где её объявил адаптер",
+  "db": false,
+  "steps": [
+    {
+      "request": {
+        "on": "ready"
+      },
+      "expect": {
+        "status": 200
+      }
+    }
+  ]
+}

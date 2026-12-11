@@ -1,0 +1,48 @@
+{
+  "name": "нет такого логина и неверный пароль — один ответ 401",
+  "db": true,
+  "setup": [
+    "migrate",
+    "qa_user"
+  ],
+  "steps": [
+    {
+      "request": {
+        "path": "/login"
+      },
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/login",
+        "csrf": true,
+        "form": {
+          "login": "net-takogo",
+          "password": "Neverno-Sovsem-1"
+        }
+      },
+      "expect": {
+        "status": 401
+      },
+      "save": "unknown"
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/login",
+        "csrf": true,
+        "form": {
+          "login": "{qa.login}",
+          "password": "Neverno-Sovsem-1"
+        }
+      },
+      "expect": {
+        "status": 401,
+        "same_body_as": "unknown"
+      }
+    }
+  ]
+}

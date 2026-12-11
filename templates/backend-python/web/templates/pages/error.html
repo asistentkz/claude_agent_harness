@@ -1,0 +1,15 @@
+{% extends "layout.html" %}
+{% block title %}{% if data %}{{ data.title }}{% else %}Ошибка{% endif %}{% endblock %}
+
+{% block content %}
+<main class="card" data-qa="screen_error">
+  {% if data %}
+  <h1>{{ data.title }}</h1>
+  <p role="alert" data-qa="error_message">{{ data.message }}</p>
+  {% if data.request_id %}<p class="hint">Код запроса для обращения: <span data-qa="error_request_id">{{ data.request_id }}</span></p>{% endif %}
+  {% else %}
+  <h1>Ошибка</h1>
+  {% endif %}
+  <a href="/" data-qa="error_home">На главную</a>
+</main>
+{% endblock %}

@@ -1,0 +1,20 @@
+{
+  "name": "/internal/* за LoopbackOnly: с заголовком пересылки — отказ",
+  "db": false,
+  "only": [
+    "php"
+  ],
+  "steps": [
+    {
+      "request": {
+        "path": "/internal/readyz",
+        "headers": {
+          "X-Forwarded-For": "203.0.113.7"
+        }
+      },
+      "expect": {
+        "status": 404
+      }
+    }
+  ]
+}

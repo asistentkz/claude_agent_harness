@@ -49,10 +49,10 @@ QA — шаги 5.3, 5.3а, 5.3б: агенты проходят продукт 
 
 Поднимает продукт без участия человека:
 
-1. Читает адаптеры, берёт `run.dev` (бэкенд; при `vite` — и фронт).
+1. Читает адаптеры и строит план запуска (чистая функция): `run.serve({host, port, adminPort})` бэкенда (при `vite` — и фронта), `run.ready` и `run.adminPort`. Перед миграциями — `steps.deps` (зависимости стека).
 2. Проверяет `.env` (есть — иначе вызывает `init-env`), базу (при `storage postgres`): база QA `<id>_qa` создаётся `init-env`, её адрес — `QA_DATABASE_URL`; миграции (`migrate up`) и запуск идут на ней — `DATABASE_URL` передаётся окружением. Нет `QA_DATABASE_URL` — база из `DATABASE_URL` `.env`. Тестовый пользователь (`qa/login --create`) заводится в той же базе.
-3. Запускает процесс в фоне (`APP_ENV`, `LISTEN_ADDR`, `INTERNAL_ADDR`, `NO_DATABASE` — окружением; окружение сильнее `.env`, `config.WithEnvFiles` каркаса), пишет pid в `.harness-pack/start-local.pid`, журнал — в `.harness-pack/start-local.log`.
-4. Ждёт `GET /healthz` = 200 (до 60 с); затем `/readyz` на служебном порту = 200 при `storage postgres`.
+3. Запускает процесс в фоне (`APP_ENV`, `NO_DATABASE` и то, что вернул `run.serve`: у Go и Python — `LISTEN_ADDR`/`INTERNAL_ADDR` окружением, у PHP — `php -S host:port`; окружение сильнее `.env` у всех каркасов). PATH процесса начинается с папок рантайма, найденных `doctor`; пишет pid в `.harness-pack/start-local.pid`, журнал — в `.harness-pack/start-local.log`.
+4. Ждёт `GET /healthz` = 200 (до 60 с); затем при `storage postgres` — `run.ready.path` = 200: на служебном порту (`on: 'admin'`, Go и Python `/readyz`) или на публичном (`on: 'public'`, PHP `/internal/readyz` за loopback).
 5. Печатает хост; при выходе (`--stop`, конец `qa-run`) завершает процесс, **только** запущенный им самим (по pid-файлу).
 6. Порт занят — берёт следующий свободный (`dev/port.mjs`) и сообщает хост.
 
@@ -60,14 +60,14 @@ QA — шаги 5.3, 5.3а, 5.3б: агенты проходят продукт 
 
 Вход в продукт драйвером без участия агента:
 
-- Тестовый пользователь **создаётся CLI каркаса** (`server user create-qa`) **только** в среде `dev`/`test`; в `prod` команда отказывает (проверяется тестом каркаса).
+- Тестовый пользователь **создаётся CLI каркаса** (`run.qaUser` адаптера: `go run ./cmd/server user create-qa`, `python -m app user create-qa`, `php artisan user:create-qa`) **только** в среде `dev`/`test`; в `prod` команда отказывает (проверяется тестом каркаса).
 - Учётные данные пишутся в `secrets/qa-user.json` (`{login, password}`), права `0600`; файл в gitignore, чтение агентом запрещено (`deny`, `ah-guard`). Драйвер читает файл **сам**, агент видит только путь и факт «вход прошёл».
 - Путь страницы входа — `qa.login_path` манифеста; поля находятся по `data-qa="login_username"`, `login_password`, `login_submit`. Нет метки — «не дошли: страница входа без меток».
 - При `auth ∈ {none, service-token}` вход не нужен: шаг пропускается.
 
 ### 2.6. `ui-lint`
 
-`ui-lint.mjs` (и хук `ah-post-edit-ui-lint` на правки) проверяет файлы разметки по `adapter.ui.pages`:
+`ui-lint.mjs` (и хук `ah-post-edit-ui-lint` на правки, в том числе `.blade.php`) проверяет файлы разметки по `adapter.ui.pages`; код шаблона сначала маскируется по `ui.syntax` (`go`, `jinja`, `blade`) с сохранением длины и строк:
 
 - на корне каждой страницы есть `data-qa="screen_*"` (имя `screen_` + слаг, уникальное в проекте);
 - на каждом интерактивном элементе (`button`, `a[href]`, `input`, `select`, `textarea`) есть `data-qa`;

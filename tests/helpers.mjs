@@ -1,4 +1,5 @@
 // Общие помощники тестов харнесса: временные каталоги, запуск скриптов, подставной exec, git.
+import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -239,4 +240,35 @@ export function boardRow(text, step) {
   if (!m) return null;
   const cells = m[1].split('|').map((c) => c.trim());
   return { title: cells[0], status: cells[1], proof: cells[2] ?? '' };
+}
+
+// ---- стеки: пропуск «не проверено» локально, провал при AH_REQUIRE_STACK ------------------------
+
+const listEnv = (name) => String(process.env[name] ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+
+/** Стеки, отсутствие которых — провал (CI: AH_REQUIRE_STACK=python или go,php). */
+export const REQUIRED_STACKS = listEnv('AH_REQUIRE_STACK');
+
+/** Задание CI гоняет только эти стеки (AH_ONLY_STACK=php; none — ни одного: задание core). Пусто — все. */
+export const ONLY_STACKS = listEnv('AH_ONLY_STACK');
+
+/**
+ * Можно ли проверять стек id: lack — причина, почему нельзя (null — можно).
+ * Локально — t.skip('не проверено: …'), при AH_REQUIRE_STACK=<id> — провал теста. Возвращает true, если можно идти дальше.
+ * Стек вне AH_ONLY_STACK — skip «другое задание CI».
+ */
+export function stackReady(t, id, lack) {
+  if (ONLY_STACKS.length && !ONLY_STACKS.includes(id)) {
+    t.skip(`стек ${id} проверяет другое задание CI (AH_ONLY_STACK=${ONLY_STACKS.join(',')})`);
+    return false;
+  }
+  if (!lack) return true;
+  if (REQUIRED_STACKS.includes(id)) assert.fail(`стек ${id} обязателен (AH_REQUIRE_STACK), но ${lack}`);
+  t.skip(`не проверено: ${lack}`);
+  return false;
+}
+
+/** Причина, почему адаптера стека нет (файл scripts/stacks/<id>.mjs), или null. */
+export function adapterLack(id) {
+  return fs.existsSync(path.join(SCRIPTS, 'stacks', `${id}.mjs`)) ? null : `адаптер ${id} не поставлен (scripts/stacks/${id}.mjs)`;
 }

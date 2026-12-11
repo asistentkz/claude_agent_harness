@@ -128,7 +128,7 @@ test('чистая установка: свои ah-* на месте, чужое
   assert.ok(fs.existsSync(path.join(claude, 'agent-harness', 'hooks', 'ah-guard.mjs')));
 
   const pointer = JSON.parse(readText(path.join(claude, 'agent-harness.json')));
-  assert.equal(pointer.version, '0.1.0');
+  assert.equal(pointer.version, readText(path.join(ROOT, 'KIT_VERSION')).trim());
   assert.equal(fs.realpathSync(pointer.home), fs.realpathSync(ROOT));
 
   const list = backups(claude);

@@ -80,7 +80,8 @@ export function candidates(file) {
   if (seg[0] === 'design') return [`D:${seg.slice(1).join('/')}`];
   if (file.startsWith('templates/design/')) return [`D:templates/${seg.slice(2).join('/')}`];
   if (file.startsWith('templates/docs/')) return DOC_FROM[seg[2]] ?? [`K:${file}`];
-  if (file.startsWith('templates/backend-go/')) return [`K:templates/project/backend/${seg.slice(2).join('/')}`];
+  // каркасы бэкенда: кандидат — тот же путь в каркасе кита (он на Go); с --sources несуществующее отбрасывается → new
+  if (/^templates\/backend-(go|python|php)\//.test(file)) return [`K:templates/project/backend/${seg.slice(2).join('/')}`];
   if (file.startsWith('templates/project/')) return [`K:${file}`];
   if (file === 'guides/README.md' || file === 'guides/own-db.md') return [`K:standards/${seg[1]}`];
   if (file === 'output-styles/ah-prostymi-slovami.md') return ['K:output-styles/prostymi-slovami.md'];

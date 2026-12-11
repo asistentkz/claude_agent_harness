@@ -1,0 +1,22 @@
+{
+  "name": "служебное (/readyz, /metrics) не отдаётся на публичном адресе",
+  "db": false,
+  "steps": [
+    {
+      "request": {
+        "path": "/readyz"
+      },
+      "expect": {
+        "status": 404
+      }
+    },
+    {
+      "request": {
+        "path": "/metrics"
+      },
+      "expect": {
+        "status": 404
+      }
+    }
+  ]
+}

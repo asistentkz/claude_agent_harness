@@ -259,12 +259,16 @@ function mvpRules() {
     const setup = adapters.flatMap((a) => a.ci?.setup ?? []);
     const at = job.steps.findIndex((s) => String(s.uses ?? '').startsWith('actions/setup-node'));
     job.steps.splice(at + 1, 0, ...setup);
+    // ci.env адаптеров (настройки инструментов стека) — до переменных ядра: APP_ENV и базу адаптер не переопределяет
+    const stackEnv = Object.assign({}, ...adapters.map((a) => a.ci?.env ?? {}));
     if (manifest.storage?.type === 'postgres') {
       const services = Object.assign({}, ...adapters.map((a) => a.ci?.services ?? {}));
       if (Object.keys(services).length) job.services = services;
-      job.env = { ...job.env, APP_ENV: 'test', DATABASE_URL: 'postgres://postgres:${{ secrets.CI_PG }}@localhost:5432/postgres?sslmode=disable' };
+      // одна строка libpq для всех стеков; TEST_DATABASE_URL — для шага testdb и тестов с базой (без неё они пропускаются)
+      const url = 'postgres://postgres:${{ secrets.CI_PG }}@localhost:5432/postgres?sslmode=disable';
+      job.env = { ...job.env, ...stackEnv, APP_ENV: 'test', DATABASE_URL: url, TEST_DATABASE_URL: url };
     } else {
-      job.env = { ...job.env, APP_ENV: 'test', NO_DATABASE: '1' };
+      job.env = { ...job.env, ...stackEnv, APP_ENV: 'test', NO_DATABASE: '1' };
     }
     const out = `${head}\n${YAML.stringify(wf, { lineWidth: 0 })}`;
     const file = join(target, '.github', 'workflows', 'ah-check.yml');

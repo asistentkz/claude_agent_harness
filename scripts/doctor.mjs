@@ -3,63 +3,34 @@
 //   node doctor.mjs [--install] [--json]
 //   node doctor.mjs --qa        — пробный запуск Chrome через playwright-core, как его запускает драйвер QA
 // Без project.yaml проверяется минимум: git, Node ≥ 20, gh и вход в него (gh auth status).
-import { existsSync, readdirSync } from 'node:fs';
-import { delimiter, dirname, join } from 'node:path';
+import { existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { isMain } from './lib/cli.mjs';
 import { exec as realExec, isMissingTool } from './lib/exec.mjs';
 import { findProjectRoot, loadManifest, SCRIPTS_DIR } from './lib/project.mjs';
+import { cmpVersion, findKnown, osKey as toolsOsKey, versionAccepted, versionOf, withPath } from './lib/tools.mjs';
 
 export const CORE = [
   {
     id: 'git', cmd: ['git', '--version'], why: 'сохранять работу и отправлять её на GitHub',
-    install: { windows: ['winget install --id Git.Git -e'], mac: ['brew install git'], linux: ['sudo apt-get install -y git'] },
+    install: { windows: ['winget install --id Git.Git -e --source winget --accept-source-agreements --accept-package-agreements'], mac: ['brew install git'], linux: ['sudo apt-get install -y git'] },
     paths: { windows: ['%ProgramFiles%\\Git\\cmd\\git.exe'], mac: ['/opt/homebrew/bin/git', '/usr/local/bin/git'], linux: ['/usr/bin/git'] },
   },
   {
     id: 'node', cmd: ['node', '--version'], min: '20', why: 'на нём работают все скрипты харнесса',
-    install: { windows: ['winget install --id OpenJS.NodeJS.LTS -e'], mac: ['brew install node'], linux: ['sudo apt-get install -y nodejs'] },
+    install: { windows: ['winget install --id OpenJS.NodeJS.LTS -e --source winget --accept-source-agreements --accept-package-agreements'], mac: ['brew install node'], linux: ['sudo apt-get install -y nodejs'] },
     verify: { linux: 'сверить: в дистрибутивах версия бывает старше 20' },
   },
   {
     id: 'gh', cmd: ['gh', '--version'], why: 'репозиторий, ветки и PR на GitHub',
-    install: { windows: ['winget install --id GitHub.cli -e'], mac: ['brew install gh'], linux: ['sudo apt-get install -y gh'] },
+    install: { windows: ['winget install --id GitHub.cli -e --source winget --accept-source-agreements --accept-package-agreements'], mac: ['brew install gh'], linux: ['sudo apt-get install -y gh'] },
     paths: { windows: ['%ProgramFiles%\\GitHub CLI\\gh.exe'], mac: ['/opt/homebrew/bin/gh', '/usr/local/bin/gh'], linux: ['/usr/bin/gh'] },
     verify: { linux: 'сверить: пакет gh есть не во всех дистрибутивах' },
   },
 ];
 
-const KNOWN = {
-  go: { windows: ['%ProgramFiles%\\Go\\bin\\go.exe'], mac: ['/opt/homebrew/bin/go', '/usr/local/go/bin/go'], linux: ['/usr/local/go/bin/go', '/usr/bin/go'] },
-  psql: { mac: ['/opt/homebrew/bin/psql', '/usr/local/bin/psql'], linux: ['/usr/bin/psql'] },
-};
+export const osKey = toolsOsKey;
 
-export const osKey = (platform) => (platform === 'win32' ? 'windows' : platform === 'darwin' ? 'mac' : 'linux');
-
-const expand = (p, env) => p.replace(/%([^%]+)%/g, (_, k) => env[k] ?? env[k.toUpperCase()] ?? `%${k}%`);
-
-function versionOf(text) {
-  const m = /(\d+)\.(\d+)(?:\.(\d+))?/.exec(String(text ?? ''));
-  return m ? [Number(m[1]), Number(m[2]), Number(m[3] ?? 0)] : null;
-}
-
-function cmpVersion(a, min) {
-  const b = String(min).split('.').map(Number);
-  for (let i = 0; i < 3; i += 1) {
-    const d = (a[i] ?? 0) - (b[i] ?? 0);
-    if (d) return d;
-  }
-  return 0;
-}
-
-/** Известные папки PostgreSQL на Windows: Program Files\PostgreSQL\<версия>\bin\psql.exe. */
-function pgWindowsPaths(env) {
-  const base = join(env.ProgramFiles ?? 'C:\\Program Files', 'PostgreSQL');
-  try {
-    return readdirSync(base).sort((a, b) => Number(b) - Number(a)).map((v) => join(base, v, 'bin', 'psql.exe'));
-  } catch {
-    return [];
-  }
-}
 
 function applies(req, manifest) {
   if (!req.when || req.when === 'always') return true;
@@ -69,15 +40,54 @@ function applies(req, manifest) {
   return true;
 }
 
+/** {scripts} в команде установки → абсолютный путь scripts/ работающей копии (до шага 0.3 .harness/ ещё нет). */
+export const withScripts = (cmd, scriptsDir = SCRIPTS_DIR) => String(cmd).replaceAll('{scripts}', String(scriptsDir).split('\\').join('/'));
+
+const OWN_SCRIPT = /^node "\{scripts\}\/([^"]+)"((?:\s+[^\s"'`$%&|;<>()]+)*)\s*$/;
+
 /**
- * runDoctor({ manifest, platform, exec, exists, env }) → { ok, missing, found, lines, auth }.
- * missing: [{ id, why, install: [команды для ОС], postInstall?, verify? }].
+ * Как запускать команду установки: { file, args, shell }. Свой скрипт харнесса (node "{scripts}/…" [флаги]) —
+ * process.execPath с путём отдельным аргументом, без оболочки: кавычки, $ и % в пути к scripts/ не исполняются.
+ * Прочие команды (winget, brew, apt) — строкой через оболочку; {scripts} в них при пути с метасимволами — отказ.
+ */
+export function installSpawn(raw, scriptsDir = SCRIPTS_DIR, execPath = process.execPath) {
+  const m = OWN_SCRIPT.exec(String(raw));
+  if (m) return { file: execPath, args: [join(scriptsDir, ...m[1].split('/')), ...m[2].trim().split(/\s+/).filter(Boolean)], shell: false };
+  if (String(raw).includes('{scripts}') && /["$`%]/.test(String(scriptsDir))) {
+    throw new Error(`путь к scripts/ содержит метасимвол оболочки ("$\`%): ${scriptsDir} — команду «${raw}» не запускаю`);
+  }
+  return { file: withScripts(raw, scriptsDir), args: [], shell: true };
+}
+
+/** Недостающее в порядке установки: требование после того, что в needs (uv → python, php → php-ext). */
+export function orderByNeeds(list) {
+  const byId = new Map(list.map((m) => [m.id, m]));
+  const out = [];
+  const seen = new Set();
+  const visit = (m, depth = 0) => {
+    if (seen.has(m.id) || depth > list.length) return;
+    if (m.needs && byId.has(m.needs)) visit(byId.get(m.needs), depth + 1);
+    seen.add(m.id);
+    out.push(m);
+  };
+  for (const m of list) visit(m);
+  return out;
+}
+
+/**
+ * runDoctor({ manifest, adapters, platform, exec, exists, env, scriptsDir }) → { ok, missing, found, lines, auth }.
+ * missing: [{ id, why, install: [команды для ОС], needs?, postInstall?, verify? }].
+ * check: 'probe' — код 0 значит «есть», иначе первая строка вывода — причина. needs — требование ставится раньше:
+ * пока его нет, зависимое не проверяется и числится недостающим «сначала <needs>».
  * auth.gh: true — вход в gh есть, false — нет (ok = false: вход делает человек, `gh auth login --web`), null — gh нет.
  */
-export async function runDoctor({ manifest = null, platform = process.platform, exec = realExec, exists = existsSync, env = process.env } = {}) {
+export async function runDoctor({
+  manifest = null, adapters = null, platform = process.platform, exec = realExec, exists = existsSync, env = process.env, scriptsDir = SCRIPTS_DIR,
+} = {}) {
   const os = osKey(platform);
   let reqs = [...CORE];
-  if (manifest?.backend?.language) {
+  if (adapters) for (const ad of adapters) reqs.push(...(ad.doctor ?? []));
+  else if (manifest?.backend?.language) {
     const { adaptersFor } = await import('./stacks/index.mjs');
     try {
       for (const ad of await adaptersFor(manifest)) reqs.push(...ad.doctor);
@@ -90,26 +100,62 @@ export async function runDoctor({ manifest = null, platform = process.platform, 
   const missing = [];
   const found = [];
   const lines = [];
+  const dirs = []; // папки инструментов, найденных по известным путям: в PATH следующих проверок
+  const runEnv = () => (dirs.length ? { ...withPath(dirs, env) } : undefined);
   for (const req of reqs) {
     if (req.unsupported) {
       lines.push(`[!!] стек: ${req.unsupported}`);
       missing.push({ id: req.id, why: req.unsupported, install: [] });
       continue;
     }
-    const known = [...(req.paths?.[os] ?? []), ...(KNOWN[req.id]?.[os] ?? []), ...(req.id === 'psql' && os === 'windows' ? pgWindowsPaths(env) : [])]
-      .map((p) => expand(p, env));
-    const atPath = known.find((p) => exists(p));
-    let r = null;
+    const install = (req.install?.[os] ?? []).map((c) => withScripts(c, scriptsDir));
+    const spawn = (req.install?.[os] ?? []).map((c) => {
+      try {
+        return installSpawn(c, scriptsDir);
+      } catch (e) {
+        return { error: e.message };
+      }
+    });
+    const note = req.verify?.[os] ? ` (${req.verify[os]})` : '';
+    const lack = (why) => missing.push({ id: req.id, why, install, spawn, ...(req.needs ? { needs: req.needs } : {}), postInstall: req.postInstall, verify: req.verify?.[os] });
+    if (req.needs && missing.some((m) => m.id === req.needs)) {
+      lack(`сначала ${req.needs}`);
+      lines.push(`[!!] ${req.id}: проверится после установки ${req.needs} — ${install.join(' && ')}${note}`);
+      continue;
+    }
+    let atPath = findKnown(req, { os, env, exists });
     if (atPath && req.id === 'chrome') {
       found.push({ id: req.id, path: atPath });
       lines.push(`[ok] ${req.id}: ${atPath}`);
       continue;
     }
-    r = await exec(atPath ?? req.cmd[0], req.cmd.slice(1), { timeoutMs: 30_000 });
-    const install = req.install?.[os] ?? [];
-    const note = req.verify?.[os] ? ` (${req.verify[os]})` : '';
+    const run = (file) => exec(file, req.cmd.slice(1), { timeoutMs: 30_000, ...(runEnv() ? { env: runEnv() } : {}) });
+    let r = await run(atPath ?? req.cmd[0]);
+    // в известной папке старая версия — пробуем PATH: годится — берём его, а папку в PATH не ставим
+    if (atPath && req.min && req.check !== 'probe' && !isMissingTool(r) && r.code === 0) {
+      const v = versionOf(`${r.stdout}\n${r.stderr}`);
+      if (v && !versionAccepted(req, v, env)) {
+        const viaPath = await run(req.cmd[0]);
+        const v2 = !isMissingTool(viaPath) && viaPath.code === 0 ? versionOf(`${viaPath.stdout}\n${viaPath.stderr}`) : null;
+        if (v2 && versionAccepted(req, v2, env)) {
+          r = viaPath;
+          atPath = null;
+        }
+      }
+    }
+    if (req.check === 'probe') {
+      if (!isMissingTool(r) && r.code === 0) {
+        found.push({ id: req.id, path: atPath });
+        lines.push(`[ok] ${req.id}`);
+      } else {
+        const why = `${r.stderr ?? ''}\n${r.stdout ?? ''}`.split(/\r?\n/).map((l) => l.trim()).find(Boolean) ?? `${req.cmd.join(' ')} — код ${r.code}`;
+        lack(why);
+        lines.push(`[!!] ${req.id}: ${why} — ${install.join(' && ')}${note}`);
+      }
+      continue;
+    }
     if (isMissingTool(r) || r.code !== 0) {
-      missing.push({ id: req.id, why: req.why ?? 'нужен проекту', install, postInstall: req.postInstall, verify: req.verify?.[os] });
+      lack(req.why ?? 'нужен проекту');
       lines.push(`[!!] ${req.id}: не найден — ${install.join(' && ')}${note}`);
       continue;
     }
@@ -118,14 +164,16 @@ export async function runDoctor({ manifest = null, platform = process.platform, 
       const auto = req.toolchainAuto && cmpVersion(ver, req.toolchainAuto) >= 0 && (env.GOTOOLCHAIN ?? 'auto') !== 'local';
       if (auto) {
         found.push({ id: req.id, version: ver.join('.'), path: atPath });
+        if (atPath && !dirs.includes(dirname(atPath))) dirs.push(dirname(atPath));
         lines.push(`[ok] ${req.id} ${ver.join('.')} — нужная версия ${req.min} скачается сама (GOTOOLCHAIN=auto)`);
         continue;
       }
-      missing.push({ id: req.id, why: `нужна версия ${req.min} или новее, стоит ${ver.join('.')}`, install, postInstall: req.postInstall, verify: req.verify?.[os] });
+      lack(`нужна версия ${req.min} или новее, стоит ${ver.join('.')}`);
       lines.push(`[!!] ${req.id} ${ver.join('.')}: нужна ${req.min}+ — ${install.join(' && ')}${note}`);
       continue;
     }
     found.push({ id: req.id, version: ver?.join('.') ?? '?', path: atPath });
+    if (atPath && !dirs.includes(dirname(atPath))) dirs.push(dirname(atPath));
     lines.push(`[ok] ${req.id} ${ver?.join('.') ?? ''}`.trim());
   }
   const auth = { gh: null };
@@ -180,11 +228,8 @@ export function doctorSummary(res) {
 
 /** Папки найденных по известным путям инструментов — в PATH текущего процесса. */
 export function extendPath(found, env = process.env) {
-  const key = Object.keys(env).find((k) => k.toLowerCase() === 'path') ?? 'PATH';
-  const dirs = found.filter((f) => f.path).map((f) => dirname(f.path));
-  const cur = String(env[key] ?? '').split(delimiter);
-  for (const d of dirs) if (!cur.includes(d)) cur.unshift(d);
-  env[key] = cur.join(delimiter);
+  const dirs = [...new Set(found.filter((f) => f.path).map((f) => dirname(f.path)))];
+  Object.assign(env, withPath(dirs, env));
 }
 
 if (isMain(import.meta.url) && process.argv.includes('--qa')) {

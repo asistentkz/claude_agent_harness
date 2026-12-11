@@ -1,0 +1,24 @@
+{
+  "name": "тестовый пользователь в prod не создаётся",
+  "db": true,
+  "server": {
+    "start": false
+  },
+  "setup": [
+    "migrate"
+  ],
+  "steps": [
+    {
+      "cli": "qaUser",
+      "env": {
+        "APP_ENV": "prod"
+      },
+      "expect": {
+        "code": "nonzero",
+        "out_has": [
+          "APP_ENV"
+        ]
+      }
+    }
+  ]
+}

@@ -50,7 +50,7 @@
 
 | Фаза | Шаги | Остановки |
 |---|---|---|
-| 0 Старт | 0.1–0.4 | стартовое сообщение; 0.2б — плановый перезапуск Claude Code; разовые действия установки (окно «Да» на Windows, вход в GitHub в браузере) |
+| 0 Старт | 0.1–0.4 | стартовое сообщение; выбор языка сервера на 0.2, если в сообщении его нет; 0.2б — плановый перезапуск Claude Code; разовые действия установки (окно «Да» на Windows, вход в GitHub в браузере) |
 | 1 Бизнес-ТЗ | 1.1–1.5 | 1.4 вопросы и 1.5 приёмка — одной страницей; на `zadacha` — в пакете приёмки |
 | 2 Дизайн | 2.1–2.9 | 2.8 приёмка макетов; на `zadacha` — тот же пакет |
 | 3 Тех-задания | 3.1–3.7 | нет |
@@ -131,10 +131,10 @@ node .harness/scripts/status-mark.mjs handoff --stopped "шаг 2.5, нарис�
 | # | Шаг | Процедура | Кто | `➖` / `⏭` |
 |---|---|---|---|---|
 | 0.1 | Осмотр машины | [01-start.md](01-start.md) §1 | `ah-start`, `doctor.mjs` | |
-| 0.2 | Классификация, `project.yaml`, доска | 01-start §2 | `ah-start` | |
-| 0.2а | Установка рантайма, PostgreSQL, Chrome | 01-start §3 | `ah-doctor` | PostgreSQL при `storage none`, Chrome при `frontend none` |
+| 0.2 | Классификация, выбор языка сервера (Go, Python, PHP), `project.yaml`, доска | 01-start §2 | `ah-start`, человек выбирает язык | |
+| 0.2а | Установка языка сервера, PostgreSQL, Chrome | 01-start §3 | `ah-doctor` | PostgreSQL при `storage none`, Chrome при `frontend none` |
 | 0.2б | ⏹ Плановый перезапуск Claude Code | 01-start §3 | человек | `⏭`, если PATH не менялся |
-| 0.3 | GitHub-репо, каркас, `.harness/`, CI, защита `main` | 01-start §4 | `ah-repo` | |
+| 0.3 | GitHub-репо, каркас `templates/backend-<язык>/`, `.harness/`, CI, защита `main` | 01-start §4 | `ah-repo` | |
 | 0.4 | `validate-manifest` и `ah-check` зелёные | 01-start §5 | `ah-check` | |
 | 1.1 | Контекст | [02-brief.md](02-brief.md) §1 | агент `ah-scout` | |
 | 1.2 | Бизнес-ТЗ | 02-brief §2 | `ah-brief` | |

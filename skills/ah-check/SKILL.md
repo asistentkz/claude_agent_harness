@@ -32,7 +32,7 @@ node .harness/scripts/ah-check.mjs
 |---|---|
 | `manifest` | `project.yaml` по схеме и перекрёстным правилам |
 | `secrets` | нет секретов в репозитории (`secret-scan`) |
-| `pairing` | у изменённого кода есть парный тест (`test-pairing`; для Go — `_test.go`) |
+| `pairing` | у изменённого кода есть парный тест (`test-pairing`; Go — `_test.go`, Python — `tests/…/test_*.py`, PHP — `tests/…/*Test.php`) |
 | `pr-size` | размер изменения в пределах |
 | `rules` | правила из `.harness/schema/rules-index.json`, применимые к манифесту |
 | `l10n` | парность ключей переводов; **пропускается при одном языке** в `languages` |
@@ -41,12 +41,15 @@ node .harness/scripts/ah-check.mjs
 | `exceptions` | исключения аудита, добавленные в этой ветке (`security-exceptions.yaml`), — жёлтая строка: назови их в описании PR, `ah-security` отмечает каждое |
 | `pack` | пакет контекста `.harness-pack/` не устарел (`context-pack --check`); нет пакета или `--ci` — пропуск |
 | `qa` | только `--delivery`: `qa-report --verify` — ловушка сработала, сценарии не старше спеки, «не дошли» ≤ 1/3, тот же коммит; без экрана — пропуск |
-| `go:format` | `gofmt` без переписывания; переписать — `node .harness/scripts/run.mjs fmt` осознанно |
-| `go:lint` | `go vet` и `golangci-lint` |
-| `go:types` | `go build` |
-| `go:test` | `go test` |
-| `go:build` | сборка сервера |
-| `go:audit` | `govulncheck` — уязвимости зависимостей |
+| `<язык>:deps` | зависимости: Python — `uv sync --locked`, PHP — `composer install` (закреплённый `composer.phar`), у Go шага нет. Красный — остальные шаги языка «не запускался» |
+| `<язык>:migrate` | только `--ci`: миграции с нуля вверх-вниз-вверх |
+| `<язык>:format` | форматирование без переписывания (`gofmt`, `ruff format --check`, `pint --test`); переписать — `node .harness/scripts/run.mjs fmt` осознанно |
+| `<язык>:lint` | линтер (`go vet` и `golangci-lint`, `ruff check`, `phpstan`) |
+| `<язык>:types` | типы (`go build`, `mypy`); у PHP шага нет — типы покрывает `phpstan` |
+| `<язык>:testdb` | при postgres: миграции на тестовую базу `TEST_DATABASE_URL`, затем тесты идут с ней. Нет переменной — пропуск с причиной локально, красный в `--ci` |
+| `<язык>:test` | тесты (`go test`, `pytest`, `phpunit`) |
+| `<язык>:build` | сборка (`go build`, `compileall`); у PHP шага нет |
+| `<язык>:audit` | уязвимости зависимостей (`govulncheck`, `pip-audit`, `composer audit`) |
 
 ## Три особых случая
 

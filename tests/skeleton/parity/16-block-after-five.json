@@ -1,0 +1,50 @@
+{
+  "name": "после пяти неудач пара «логин + адрес» заблокирована: верный пароль тоже 401, Retry-After",
+  "db": true,
+  "setup": [
+    "migrate",
+    "qa_user"
+  ],
+  "steps": [
+    {
+      "request": {
+        "path": "/login"
+      },
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "repeat": 5,
+      "request": {
+        "method": "POST",
+        "path": "/login",
+        "csrf": true,
+        "form": {
+          "login": "{qa.login}",
+          "password": "Neverno-Sovsem-1"
+        }
+      },
+      "expect": {
+        "status": 401
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/login",
+        "csrf": true,
+        "form": {
+          "login": "{qa.login}",
+          "password": "{qa.password}"
+        }
+      },
+      "expect": {
+        "status": 401,
+        "headers": {
+          "retry-after": "present"
+        }
+      }
+    }
+  ]
+}

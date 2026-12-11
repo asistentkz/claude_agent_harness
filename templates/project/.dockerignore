@@ -10,3 +10,9 @@ docs
 design
 node_modules
 backend/bin
+**/.env
+**/.env.*
+backend/vendor
+backend/.tools
+backend/storage
+backend/bootstrap/cache/*.php

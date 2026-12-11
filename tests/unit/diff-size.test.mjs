@@ -38,8 +38,11 @@ test('diffSize без адаптеров: кода нет — вне корне�
   assert.deepEqual(size, { code: 0, tests: 0 });
 });
 
+/** Фасет templates собирается из раскладки бэкенда (facets.templates). */
 async function templatesAdapter() {
-  return (await importRepo('scripts/stacks/templates.mjs')).default;
+  const make = (await importRepo('scripts/stacks/templates.mjs')).default;
+  const go = await goAdapter();
+  return make(go.facets.templates, go);
 }
 
 test('diffSize: docs/, design/, .harness/, qa/ и 00-status.md на 800+ строк — не код, pr-size не красный', async () => {
@@ -86,3 +89,18 @@ test('checkPrSize: тесты не входят в размер (100 кода + 
   const { checkPrSize } = await diff();
   assert.notEqual(checkPrSize({ code: 100, tests: 900 }).level, 'red');
 });
+
+for (const id of ['python', 'php']) {
+  test(`diffSize с адаптером ${id} (если поставлен): lock-файл стека не считается`, async (t) => {
+    let a;
+    try {
+      a = (await importRepo(`scripts/stacks/${id}.mjs`)).default;
+    } catch {
+      t.skip(`не проверено: адаптер ${id} ещё не поставлен`);
+      return;
+    }
+    const { diffSize } = await diff();
+    const lines = a.lock.map((l) => `700\t200\t${a.root}/${l}`);
+    assert.deepEqual(diffSize(lines.join('\n'), [a]), { code: 0, tests: 0 });
+  });
+}

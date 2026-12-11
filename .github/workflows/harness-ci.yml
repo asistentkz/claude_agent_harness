@@ -1,4 +1,10 @@
 # Действия закреплены по SHA коммита (комментарий — версия тега); тег можно переставить, SHA — нет.
+# SHA сверены через git ls-remote <репозиторий> refs/tags/<тег> (у аннотированного тега — коммит ^{}).
+#   core          node --test без рантаймов стеков (AH_ONLY_STACK=none): ядро, манифест, хуки, статический паритет каркасов
+#   stack         стек × ОС: каркас, паритет, фикстуры check; AH_REQUIRE_STACK — нет рантайма или каркаса = провал;
+#                 на ubuntu — PostgreSQL: тесты с базой, паритет с базой и вход драйвером QA через Chrome (AH_REQUIRE_DB=1)
+#   install-smoke временный проект python и php → doctor --install → doctor зелёный
+#   images        docker build каждого каркаса
 name: harness-ci
 on:
   push:
@@ -8,8 +14,8 @@ on:
 permissions:
   contents: read
 jobs:
-  test:
-    name: node --test (${{ matrix.os }}, Node ${{ matrix.node }})
+  core:
+    name: core (${{ matrix.os }}, Node ${{ matrix.node }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
@@ -17,6 +23,8 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
         node: [20, 22]
+    env:
+      AH_ONLY_STACK: none
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -26,23 +34,141 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
           cache-dependency-path: scripts/package-lock.json
-      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+      - name: Зависимости скриптов
+        run: npm ci --prefix scripts
+      - name: Тесты харнесса
+        run: node --test
+
+  stack:
+    name: stack ${{ matrix.stack }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        stack: [go, python, php]
+    env:
+      AH_ONLY_STACK: ${{ matrix.stack }}
+      AH_REQUIRE_STACK: ${{ matrix.stack }}
+      GOTOOLCHAIN: auto
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scripts/package-lock.json
+      - if: matrix.stack == 'go'
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
           go-version-file: templates/backend-go/go.mod
           cache-dependency-path: |
             templates/backend-go/go.sum
             templates/backend-go/tools/go.sum
+      - if: matrix.stack == 'python'
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.14'
+      # Python 3.14 на раннерах не в PATH: без него проба doctor «uv python find 3.14» красная
+      - if: matrix.stack == 'python'
+        run: uv python install 3.14
+      - if: matrix.stack == 'php'
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          extensions: curl, fileinfo, intl, mbstring, openssl, pdo_pgsql, pgsql, sodium, zip
+          tools: none
+          coverage: none
       - name: PostgreSQL (ubuntu)
         if: runner.os == 'Linux'
         run: |
           sudo systemctl start postgresql.service
           pg_isready
+          sudo -u postgres psql -q -c "ALTER USER postgres PASSWORD 'ci-local-only'"
+          url='postgres://postgres:ci-local-only@localhost:5432/postgres?sslmode=disable'
+          {
+            echo "AH_TEST_PG_URL=$url"
+            echo "TEST_DATABASE_URL=$url"
+            echo "AH_REQUIRE_DB=1"
+          } >> "$GITHUB_ENV"
       - name: Зависимости скриптов
         run: npm ci --prefix scripts
-      - name: Тесты харнесса
-        run: node --test
+      - name: Каркас, паритет, фикстуры check, контракт адаптера
+        run: node --test "tests/skeleton/*.test.mjs" "tests/check/*.test.mjs" "tests/pairing/*.test.mjs" tests/unit/adapter-contract.test.mjs tests/unit/start-local.test.mjs
+
+  install-smoke:
+    name: install-smoke ${{ matrix.stack }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        stack: [python, php]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Зависимости скриптов
+        run: npm ci --prefix scripts
+      # В README образа windows-2025 winget не значится, а doctor --install ставит uv и php через winget:
+      # нет winget — ставим его модулем Microsoft.WinGet.Client (Repair-WinGetPackageManager).
+      - name: winget (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
+            Install-PackageProvider -Name NuGet -Force -Scope CurrentUser | Out-Null
+            Install-Module -Name Microsoft.WinGet.Client -Repository PSGallery -Force -Scope CurrentUser
+            Repair-WinGetPackageManager -AllUsers -Latest
+            "$env:LOCALAPPDATA\Microsoft\WindowsApps" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+            $env:PATH = "$env:LOCALAPPDATA\Microsoft\WindowsApps;$env:PATH"
+          }
+          winget --version
+      - name: Временный проект ${{ matrix.stack }}
+        shell: bash
+        run: |
+          dir="$RUNNER_TEMP/smoke-${{ matrix.stack }}"
+          mkdir -p "$dir"
+          sed 's/language: go/language: ${{ matrix.stack }}/' tests/manifest/fixtures/valid-bot-minimal.yaml > "$dir/project.yaml"
+          echo "SMOKE_DIR=$dir" >> "$GITHUB_ENV"
+      - name: doctor --install
+        shell: bash
+        working-directory: ${{ env.SMOKE_DIR }}
         env:
-          GOTOOLCHAIN: auto
+          GH_TOKEN: ${{ github.token }}
+        run: node "$GITHUB_WORKSPACE/scripts/doctor.mjs" --install
+      - name: doctor зелёный (новое окно — PATH заново)
+        shell: bash
+        working-directory: ${{ env.SMOKE_DIR }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node "$GITHUB_WORKSPACE/scripts/doctor.mjs"
+
+  images:
+    name: images ${{ matrix.stack }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: [go, python, php]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: docker build каркаса (из корня проекта, как в Dockerfile)
+        run: |
+          proj="$RUNNER_TEMP/img"
+          mkdir -p "$proj"
+          cp -r "templates/backend-${{ matrix.stack }}" "$proj/backend"
+          docker build -f "$proj/backend/Dockerfile" -t "ah-${{ matrix.stack }}" "$proj"
 
   shellcheck:
     runs-on: ubuntu-latest

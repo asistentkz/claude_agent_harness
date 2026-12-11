@@ -20,6 +20,7 @@
 | `standards/own-db.md` | `guides/own-db.md` | |
 | `standards/backend/*` | `guides/backend/*` | |
 | `standards/profiles/go-module.md`, `go-lite.md` | `guides/profiles/go.md` | один профиль |
+| — | `guides/profiles/python.md`, `guides/profiles/php.md` | новые с 0.2, по образцу `go.md` |
 | `standards/profiles/flutter-app.md`, `standards/frontend/*` | удалено | заменено профилями 0.4 |
 | `.vibekit/` (копия кита в проекте) | `.harness/` | |
 | — | `.harness-pack/` | пакет контекста (`context-pack.mjs`) |

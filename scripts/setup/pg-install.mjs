@@ -60,7 +60,7 @@ console.log('Ставлю PostgreSQL 16. Сейчас может появить�
 console.log(`Внимание: winget может записать параметры установки, включая пароль суперпользователя, в свои журналы: ${diag}`);
 console.log('После установки удали оттуда файлы WinGet-*.log и не прикладывай их к сообщениям.');
 const r = spawnSync('winget', [
-  'install', '--id', 'PostgreSQL.PostgreSQL.16', '-e', '--accept-source-agreements', '--accept-package-agreements',
+  'install', '--id', 'PostgreSQL.PostgreSQL.16', '-e', '--source', 'winget', '--accept-source-agreements', '--accept-package-agreements',
   '--override', '--mode unattended --superpassword %AH_PG_SUPERPASSWORD% --servicename postgresql-16',
 ], { stdio: 'inherit', shell: true, env: { ...process.env, AH_PG_SUPERPASSWORD: password } });
 

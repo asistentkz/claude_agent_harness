@@ -1,0 +1,26 @@
+{
+  "name": "страница входа: метки data-qa, без кеша",
+  "db": true,
+  "setup": [
+    "migrate"
+  ],
+  "steps": [
+    {
+      "request": {
+        "path": "/login"
+      },
+      "expect": {
+        "status": 200,
+        "body_has": [
+          "data-qa=\"screen_login\"",
+          "data-qa=\"login_username\"",
+          "data-qa=\"login_password\"",
+          "data-qa=\"login_submit\""
+        ],
+        "headers": {
+          "cache-control": "re:no-store"
+        }
+      }
+    }
+  ]
+}

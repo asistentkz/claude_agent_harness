@@ -1,6 +1,6 @@
 ---
-description: Своя база PostgreSQL продукта (storage.type postgres) — типы, схема, миграции goose, данные людей в базе, тестовая и боевая база.
-applies_to: ["backend/migrations/**", "backend/**/*.sql", "backend/internal/db/**"]
+description: Своя база PostgreSQL продукта (storage.type postgres) — типы, схема, миграции (goose, Alembic, Laravel), данные людей в базе, тестовая и боевая база.
+applies_to: ["backend/migrations/**", "backend/database/migrations/**", "backend/**/*.sql", "backend/internal/db/**", "backend/app/db.py"]
 ---
 
 # Своя база
@@ -9,9 +9,9 @@ applies_to: ["backend/migrations/**", "backend/**/*.sql", "backend/internal/db/*
 
 ## Подключение
 
-- Строку `DATABASE_URL` пишет только `init-env` в `.env`. Агент `.env` не читает, не правит и значение не печатает ([../rules/security.md](../rules/security.md)).
+- Строку `DATABASE_URL` пишет только `init-env` в `.env`. Формат один для всех стеков — строка libpq `postgres://…?sslmode=disable`; каркас сам приводит её к своему драйверу (Python — `postgresql+psycopg://`, Laravel понимает её как есть). Так же устроены `TEST_DATABASE_URL` (тестовая база для `ah-check`) и `QA_DATABASE_URL`. Агент `.env` не читает, не правит и значение не печатает ([../rules/security.md](../rules/security.md)).
 - Пароль локальной базы делает скрипт установки, а не человек и не агент. Не подключается — запусти `node .harness/scripts/init-env.mjs` повторно; не помогло — инструкция человеку по `process/11-sekrety.md`, без значения в чате.
-- Проверка «база доступна» — `GET http://127.0.0.1:9090/readyz` (200) или `node .harness/scripts/run.mjs status`, без печати строки подключения.
+- Проверка «база доступна» — `node .harness/scripts/run.mjs status` или адрес готовности (200): Go и Python — `GET http://127.0.0.1:9090/readyz`, PHP — `GET http://127.0.0.1:8080/internal/readyz` с этой же машины. Строка подключения не печатается.
 
 ## Типы и схема
 
@@ -31,12 +31,19 @@ applies_to: ["backend/migrations/**", "backend/**/*.sql", "backend/internal/db/*
 
 ## Миграции
 
-- Инструмент — goose, файлы в `backend/migrations/` с номером по порядку, у каждого разделы `Up` и `Down`.
+- Инструмент — стека, у каждой миграции есть шаг вверх и шаг вниз:
+
+  | Стек | Инструмент | Где файлы |
+  |---|---|---|
+  | Go | goose, разделы `Up` и `Down` | `backend/migrations/*.sql`, номер по порядку |
+  | Python | Alembic, функции `upgrade()` и `downgrade()` | `backend/migrations/versions/<дата-время>_<имя>.py` |
+  | PHP | миграции Laravel, методы `up()` и `down()` | `backend/database/migrations/<дата>_<время>_<имя>.php` |
+
 - **Схема меняется только миграцией.** Никаких `ALTER` руками ни у себя, ни на сервере.
 - **Применённую миграцию не правят** — пишут следующую.
 - Миграции применимы с нуля на пустой базе; CI проверяет вверх, вниз, снова вверх.
-- `migrate down` работает только при `APP_ENV` = `dev` или `test`: сервер отказывает в остальных средах, и обходить это нельзя.
-- Команды: `node .harness/scripts/run.mjs migrate-up` · `migrate-down` · `status`.
+- `migrate down` работает только при `APP_ENV` = `dev` или `test`: каркас отказывает в остальных средах (в PHP ещё и `DB::prohibitDestructiveCommands()`), и обходить это нельзя.
+- Команды одинаковы для всех стеков: `node .harness/scripts/run.mjs migrate-up` · `migrate-down` · `status`. Инструмент миграций напрямую (`goose`, `alembic`, `php artisan migrate`) агент не зовёт.
 - Разрушающее изменение (удаление колонки, смена типа, `NOT NULL` на заполненной таблице) — в два шага по двум задачам: сначала добавить и перенести, потом убрать старое.
 - Индекс на большой живой таблице — `CREATE INDEX CONCURRENTLY` в отдельной миграции без транзакции.
 - Данные в миграции (заполнение, перенос) — пачками и с проверкой результата; справочники с фиксированными значениями — допустимы.
@@ -45,7 +52,7 @@ applies_to: ["backend/migrations/**", "backend/**/*.sql", "backend/internal/db/*
 
 - Колонка с данными о человеке появляется, только если поле есть в `privacy.fields` манифеста и в `docs/PRIVACY.md`. Нет записи — нет колонки ([../rules/privacy.md](../rules/privacy.md)).
 - Страна хранения — `storage.country` и `privacy.storage_country`; сервер базы в другой стране — это смена манифеста, а не настройка.
-- Срок хранения — `privacy.retention`: удаление или обезличивание по сроку делает фоновая задача в `background.Group`, с тестом.
+- Срок хранения — `privacy.retention`: удаление или обезличивание по сроку делает фоновая задача каркаса (Go — `background.Group`, Python — `app/background.py`, PHP — команда в планировщике `routes/console.php`) под advisory lock, с тестом.
 - `privacy.children_data: true` — каждая колонка о ребёнке отмечается в `docs/SCHEMA.md` и проверяется `ah-security`.
 - Пароли и токены — только хешами ([auth.md](auth.md)); документы, номера удостоверений и платёжные карты не храним вовсе.
 

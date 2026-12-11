@@ -1,4 +1,5 @@
-// Адаптер Go (0.1): chi, pgx, goose. Каркас templates/backend-go → backend/ проекта. docs/arch/stack-adapter.md §4.
+// Адаптер Go: chi, pgx, goose. Каркас templates/backend-go → backend/ проекта. docs/arch/stack-adapter.md §1, §6.
+import { postgresService, psql } from './shared.mjs';
 
 /** Объекты JSON, идущие подряд (govulncheck печатает поток с отступами). */
 function jsonObjects(text) {
@@ -74,6 +75,8 @@ export default {
   root: 'backend',
   detect: ['go.mod'],
   code: { ext: ['.go'], skip: ['vendor/**', 'tools/**', '**/*.pb.go', '**/*_gen.go'] },
+  // запасной поиск секретов (без gitleaks) пропускает только зависимости и кеши: tools/ и сгенерированный код сканируются
+  secretScanSkip: ['vendor/**', '.cache/**'],
   tests: {
     isTest: (f) => f.endsWith('_test.go'),
     candidates: (f) => [f.replace(/\.go$/, '_test.go')],
@@ -82,6 +85,16 @@ export default {
   },
   lock: ['go.sum', 'tools/go.sum'],
   notCounted: ['go.sum', 'tools/go.sum', '**/testdata/**', '**/*.golden', 'migrations/*.generated.sql', 'internal/auth/authtest/**'],
+  facets: {
+    // html/template и статика: backend/web/{templates,static}, обработчики — internal/web
+    templates: {
+      detect: ['web/templates'],
+      code: { ext: ['.html', '.css', '.js'], skip: ['web/static/vendor/**'] },
+      notCounted: ['web/static/vendor/**'],
+      ui: { ext: ['.html'], pages: 'web/templates/**/*.html', styles: 'web/static/**/*.css', syntax: 'go' },
+      l10n: { glob: 'web/locales/*.json' },
+    },
+  },
   steps: {
     format: { cmd: 'gofmt', args: ['-l', '.'], failIfOutput: true },
     lint: [
@@ -95,6 +108,8 @@ export default {
     },
     build: { cmd: 'go', args: ['build', '-o', 'bin/server', './cmd/server'] },
     audit: { cmd: 'go', args: [...TOOL, 'govulncheck', '-format', 'json', './...'], network: true, parse: parseGovulncheck },
+    // сквозные тесты — файлы с //go:build e2e; адрес продукта приходит в E2E_BASE_URL
+    e2e: { cmd: 'go', args: ['test', '-tags', 'e2e', './e2e/...', '-count=1'] },
   },
   run: {
     dev: { cmd: 'go', args: ['run', './cmd/server'] },
@@ -104,10 +119,17 @@ export default {
       down: { cmd: 'go', args: ['run', './cmd/server', 'migrate', 'down'] },
       status: { cmd: 'go', args: ['run', './cmd/server', 'migrate', 'status'] },
     },
+    serve: ({ host, port, adminPort }) => ({
+      cmd: 'go',
+      args: ['run', './cmd/server'],
+      env: { LISTEN_ADDR: `${host}:${port}`, ...(adminPort ? { INTERNAL_ADDR: `${host}:${adminPort}` } : {}) },
+    }),
     qaUser: { cmd: 'go', args: ['run', './cmd/server', 'user', 'create-qa'] },
-    health: { path: '/healthz', adminPort: false },
+    adminFirst: (login) => ({ cmd: 'go', args: ['run', './cmd/server', 'admin', 'first', '--login', login] }),
+    health: { path: '/healthz' },
+    ready: { path: '/readyz', on: 'admin' },
     port: 8080,
-    adminAddr: '127.0.0.1:9090',
+    adminPort: 9090,
   },
   env: {
     defaults: { APP_ENV: 'dev', LISTEN_ADDR: '127.0.0.1:8080', INTERNAL_ADDR: '127.0.0.1:9090' },
@@ -128,35 +150,19 @@ export default {
       // старший Go сам скачает нужную версию по go.mod, если GOTOOLCHAIN не local
       toolchainAuto: '1.21',
       install: {
-        windows: ['winget install --id GoLang.Go -e'],
+        windows: ['winget install --id GoLang.Go -e --source winget --accept-source-agreements --accept-package-agreements'],
         mac: ['brew install go'],
         linux: ['sudo apt-get install -y golang-go'],
       },
       verify: { mac: 'сверить', linux: 'сверить: в дистрибутивах версия старая, запасной путь — архив с go.dev' },
       postInstall: 'Закрой и снова открой окно терминала — путь к go появится только после этого.',
     },
-    {
-      id: 'psql', cmd: ['psql', '--version'], min: '16', when: 'storage-postgres',
-      install: {
-        windows: ['node .harness/scripts/setup/pg-install.mjs'],
-        mac: ['brew install postgresql@16'],
-        linux: ['sudo apt-get install -y postgresql postgresql-client'],
-      },
-      verify: { linux: 'сверить' },
-      postInstall: 'psql ищется по известным папкам; PATH не обязателен.',
-    },
+    psql,
   ],
   ci: {
     // закреплено по SHA коммита: actions/setup-go v5.6.0
     setup: [{ uses: 'actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff', with: { 'go-version-file': 'backend/go.mod', 'cache-dependency-path': 'backend/go.sum' } }],
-    services: {
-      postgres: {
-        image: 'postgres:16',
-        env: { POSTGRES_PASSWORD: '${{ secrets.CI_PG }}' },
-        ports: ['5432:5432'],
-        options: '--health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10',
-      },
-    },
+    services: postgresService,
   },
   gitignore: ['backend/bin/', '.env', 'secrets/', 'backend/.cache/'],
 };

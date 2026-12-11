@@ -1,0 +1,17 @@
+{
+  "name": "/static/app.css отдаётся как CSS",
+  "db": false,
+  "steps": [
+    {
+      "request": {
+        "path": "/static/app.css"
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "content-type": "re:text/css"
+        }
+      }
+    }
+  ]
+}

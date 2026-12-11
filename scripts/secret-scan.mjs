@@ -7,6 +7,7 @@ import { isMain } from './lib/cli.mjs';
 import { findProjectRoot } from './lib/project.mjs';
 import { Report, finish } from './lib/report.mjs';
 import { walk, rel } from './lib/fsx.mjs';
+import { matchAny } from './lib/glob.mjs';
 
 // strong — узнаваемый формат ключа: ловится всегда, «example» рядом его не оправдывает.
 export const PATTERNS = [
@@ -32,7 +33,7 @@ const ALLOW = [
 const isFieldLabel = (key, value) => /^[a-z]+(_[a-z]+)+$/.test(value) && value.replace(/_/g, '').includes(key.toLowerCase().replace(/[_-]/g, ''));
 
 // В тестах слабые образцы (пароль значением, строка подключения) — обычные фикстуры; сильные (ключи, токены) ловятся везде.
-const TEST_FILE = /(_test\.go|\.test\.[cm]?[jt]sx?|\.spec\.[cm]?[jt]sx?|(^|\/)tests?\/|(^|\/)testdata\/)/;
+const TEST_FILE = /(_test\.go|\.test\.[cm]?[jt]sx?|\.spec\.[cm]?[jt]sx?|(^|\/)test_[^/]+\.py$|_test\.py$|Test\.php$|(^|\/)tests?\/|(^|\/)testdata\/)/;
 const LOOPBACK_DSN = /:\/\/[^\s'"/:@]+:[^\s'"@]+@(localhost|127\.0\.0\.1|\[::1\])[:/]/;
 
 const EXTS = ['.go', '.mjs', '.js', '.ts', '.tsx', '.json', '.yaml', '.yml', '.toml', '.md', '.sh', '.ps1', '.py', '.php', '.html', '.css', '.sql', '.env.example', '.txt'];
@@ -44,10 +45,12 @@ function gitignored(root, name) {
   return readFileSync(gi, 'utf8').split(/\r?\n/).map((l) => l.trim().replace(/^\//, '')).some((l) => l === name || l === `${name}*` || (name.startsWith('.env') && l === '.env*'));
 }
 
-export function scanSecrets(root, report) {
+/** skip — glob-и от корня проекта (secretScanSkip адаптеров с префиксом root): зависимости и кеши не сканируются. */
+export function scanSecrets(root, report, { skip = [] } = {}) {
   for (const f of walk(root, EXTS)) {
     const where = rel(root, f);
     if (/(^|\/)\.env$/.test(where)) continue;
+    if (skip.length && matchAny(where, skip)) continue;
     const isTest = TEST_FILE.test(where);
     readFileSync(f, 'utf8').split(/\r?\n/).forEach((line, i) => {
       if (line.length > 2000) return;

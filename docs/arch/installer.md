@@ -21,9 +21,9 @@
 4. **Агенты:** `agents/ah-*.md` → `CLAUDE_HOME/agents/` — то же правило.
 5. **Стиль:** `output-styles/ah-prostymi-slovami.md` → `CLAUDE_HOME/output-styles/`.
 6. **Хуки:** `hooks/*.mjs` и `pre-commit-gitleaks` → `CLAUDE_HOME/agent-harness/hooks/`. Каталог принадлежит харнессу целиком (при установке синхронизируется зеркально).
-7. **Указатель:** `CLAUDE_HOME/agent-harness.json` = `{ "home": "<абсолютный путь корня харнесса>", "version": "0.1.0" }`. Скиллы и скрипты проекта находят харнесс по `AGENT_HARNESS_HOME` (приоритет) или по указателю.
+7. **Указатель:** `CLAUDE_HOME/agent-harness.json` = `{ "home": "<абсолютный путь корня харнесса>", "version": "<KIT_VERSION>" }`. Скиллы и скрипты проекта находят харнесс по `AGENT_HARNESS_HOME` (приоритет) или по указателю.
 8. **Слияние хуков** в `CLAUDE_HOME/settings.json` — §3.
-9. **Doctor:** `node scripts/doctor.mjs` (без `--install`, если не просили): печатает, чего не хватает и командой для ОС; код возврата `1`, если обязательное отсутствует. С `--install` дополнительно запускает команды установки (`setup/fresh-env.mjs`).
+9. **Doctor:** `node scripts/doctor.mjs` (без `--install`, если не просили): печатает, чего не хватает и командой для ОС; код возврата `1`, если обязательное отсутствует. С `--install` дополнительно запускает команды установки (`setup/fresh-env.mjs`): в порядке `needs` (`uv` раньше `python`, `php` раньше `php-ext`), после каждого требования — повторный поиск по известным папкам и дополнение PATH. В командах установки `{scripts}` заменяется абсолютным путём `scripts/` работающей копии харнесса: на шаге 0.2а копии `.harness/` в проекте ещё нет (она появляется на 0.3). Без проекта `doctor` проверяет общее (git, Node, gh); с `project.yaml` — ещё рантайм выбранного стека, `psql` при postgres и Chrome при экране.
 10. **Сводка:**
 
     ```
@@ -32,7 +32,7 @@
     [ok]   стиль: ah-prostymi-slovami
     [ok]   хуки: 5 в ~/.claude/agent-harness/hooks
     [ok]   settings.json: без изменений
-    [ok]   указатель: ~/.claude/agent-harness.json (0.1.0)
+    [ok]   указатель: ~/.claude/agent-harness.json (0.2.0)
     [!!]   doctor: нет gh — winget install --id GitHub.cli -e
     ```
     `[ok]`, `[!!]` (требует действия), `[--]` (пропущено). Код возврата 0, если нет `[!!]`, иначе 1.
@@ -81,11 +81,11 @@
 | Копия: `scripts/`, `schema/`, `process/`, `rules/`, `guides/`, `design/`, `mvp/`, `templates/docs/`, `templates/design/`, `hooks/pre-commit-gitleaks`, `KIT_VERSION` | `.harness/` | зеркально; лишнее в `.harness/` удаляется (кроме служебного `.harness/.deps-hash`); `node_modules/` не копируется |
 | Зависимости скриптов | `.harness/scripts/node_modules/`, хеш `package-lock.json` — в `.harness/.deps-hash` | `npm ci` сам, если `node_modules/` нет или хеш lock-файла сменился; `--deps` — принудительно. Из копии в проекте разрешён только режим `node .harness/scripts/sync-to-project.mjs --deps` (его советует сообщение «не установлены библиотеки») |
 | Блок правил между маркерами `<!-- agent-harness: начало блока … -->` … `<!-- agent-harness: конец блока -->` | `CLAUDE.md` проекта | шесть правил из `CLAUDE.md` харнесса дословно (ссылки переписаны на `.harness/…`), при `kit: mvp` — `mvp/CLAUDE.md`, карта `.harness/process/00-flow.md` и `/ah-flow`; без абсолютных путей. Нет файла — создаётся; есть без маркеров — блок дописывается в конец; есть с маркерами — заменяется только блок. Пересобирается при каждом sync (8.4) |
-| `permissions.allow` (общие + `adapter.permissions` из активных адаптеров) и `deny` (чтение `.env*`, `secrets/**`, `*.pem`, `*.key`, `credentials*`) | `.claude/settings.json` проекта | слияние: добавляются недостающие строки, чужие остаются; `defaultMode: acceptEdits` ставится, только если режим не выбран |
+| `permissions.allow` (общие + `adapter.permissions` из активных адаптеров: команды стека приходят только отсюда, шаблон харнесса их не держит) и `deny` (чтение `.env*`, `secrets/**`, `*.pem`, `*.key`, `credentials*`) | `.claude/settings.json` проекта | слияние: добавляются недостающие строки, чужие остаются; `defaultMode: acceptEdits` ставится, только если режим не выбран |
 | `outputStyle: "ah-prostymi-slovami"` | `.claude/settings.json` проекта | если не выбран другой |
 | Строки адаптеров `gitignore` + `.env`, `secrets/`, `.harness-pack/`, `bin/` | `.gitignore` | дописываются недостающие в блок `# agent-harness` |
 | `* text=auto eol=lf` | `.gitattributes` | если файла нет — создаётся; есть — строка добавляется при отсутствии |
-| Рендер `ah-check.yml` | `.github/workflows/ah-check.yml` | из `ci` адаптеров: checkout → setup → services → `node .harness/scripts/ah-check.mjs --ci` |
+| Рендер `ah-check.yml` | `.github/workflows/ah-check.yml` | из `ci` адаптеров: checkout → setup → services → `node .harness/scripts/ah-check.mjs --ci`; при postgres — `DATABASE_URL` и `TEST_DATABASE_URL` (шаг `<id>:testdb`), плюс `ci.env` адаптера |
 | Хук на коммит: копия `hooks/pre-commit-gitleaks` | `.git/hooks/pre-commit` (путь по `git rev-parse --git-path hooks/pre-commit`) | ставит только скрипт: агенту запись в `.git/hooks/` запрещена `ah-guard`. Нет git — пропуск с подсказкой; чужой хук не перезаписывается (код 1 и сообщение) |
 | Заготовка ловушки QA `templates/project/qa/_lovushka.json` | `qa/_lovushka.json` | только при `frontend.kind ≠ none` и только если файла нет; дальше правит человек |
 | Указатель версии | `.harness/KIT_VERSION`; поле «Версия харнесса» в доске обновляет `status-mark` на `done 8.4` и `apply-manifest` | |
@@ -115,9 +115,11 @@
 | Тема | Что делаем |
 |---|---|
 | **PowerShell 5.1 и кодировка** | `install.ps1` — чистый ASCII, без BOM; сообщения по-русски печатает Node. Скрипты `.mjs` пишутся UTF-8 без BOM; консоль переключается `[Console]::OutputEncoding` через Node `process.stdout` не требуется. Запрещены в `.ps1` длинные тире, кириллица, `$var?` в строках (писать `${var}?`) |
-| **PATH после `winget`** | Новый PATH виден только в новых процессах. После установки `doctor --install` не вызывает установленное по имени: ищет по известным папкам (`%ProgramFiles%\Go\bin`, `%ProgramFiles%\Git\cmd`, `%ProgramFiles%\GitHub CLI`, `%ProgramFiles%\PostgreSQL\<версия>\bin`, `%ProgramFiles%\Google\Chrome\Application`) и дописывает в `PATH` **текущего процесса**. Шаг 0.2б — плановый перезапуск Claude Code, чтобы PATH подхватился насовсем |
+| **PATH после `winget`** | Новый PATH виден только в новых процессах. После установки `doctor --install` не вызывает установленное по имени: ищет по известным папкам (`scripts/lib/tools.mjs`: `%ProgramFiles%\Go\bin`, `%ProgramFiles%\Git\cmd`, `%ProgramFiles%\GitHub CLI`, `%ProgramFiles%\PostgreSQL\<версия>\bin`, `%ProgramFiles%\Google\Chrome\Application`, папки winget для `uv` и `php` — `%LOCALAPPDATA%\Microsoft\WinGet\Packages\<id>_…\`) и дописывает в `PATH` **текущего процесса**. Эти же папки ядро ставит первыми в PATH команд адаптера (`ah-check`, `run.mjs`, `qa/*`): шаг зовёт тот же exe, что нашёл `doctor`, даже если в PATH лежит старый `php` или `python`. PHP из XAMPP в известные папки не входит. Шаг 0.2б — плановый перезапуск Claude Code, чтобы PATH подхватился насовсем |
 | **UAC** | `winget` и установщик PostgreSQL запрашивают повышение прав. Установщик не повышается сам: выводит «сейчас появится окно — нажми «Да»» и запускает команду; отказ = `[!!]` с командой для ручного запуска от администратора. Символические ссылки без режима разработчика не создаются — харнесс их не использует (копии, не ссылки) |
 | **PostgreSQL** | `setup/pg-install.mjs`: генерирует пароль суперпользователя (`crypto.randomBytes`), передаёт установщику (`--superpassword` через переменную среды процесса, не в аргументах и не в логе) и кладёт в `%APPDATA%\postgresql\pgpass.conf` (права только пользователю: `icacls … /inheritance:r /grant:r %USERNAME%:F`). **Пароль в чат и в вывод не попадает.** `init-env` перебирает: `pgpass` → пользователь ОС (macOS, brew) → инструкция человеку (его не просят вводить пароль в чат). `psql` ищется по известным папкам, не только по PATH |
+| **uv и Python** | `winget install --id astral-sh.uv -e`; Python 3.14 ставит сам uv (`uv python install 3.14`) — системный Python не нужен и не мешает. На Linux `setup/uv-install.mjs` качает архив с GitHub Releases со сверкой sha256 в `~/.local/bin` (без `curl \| sh`) |
+| **PHP** | `winget install --id PHP.PHP.8.5 -e` кладёт PHP без `php.ini`. `setup/php-setup.mjs` (требование `php-ext`) создаёт `php.ini` из `php.ini-development` — существующий не затирает, перед правкой разовая копия `php.ini.ah-backup` — и включает `extension_dir="ext"`, `curl`, `fileinfo`, `intl`, `mbstring`, `openssl`, `pdo_pgsql`, `pgsql`, `sodium`, `zip`; `--check` сверяет расширения и `PASSWORD_ARGON2ID`. Composer в систему не ставится: шаг `php:deps` кладёт закреплённый `composer.phar` (sha256) в `backend/.tools/` |
 | **pgpass** | Формат строки `host:port:db:user:password`; на Windows путь `%APPDATA%\postgresql\pgpass.conf`, на POSIX `~/.pgpass` с правами `0600` (без них libpq игнорирует). `PGSERVICEFILE` для сервисных профилей — не требуется в проекте |
 | **CRLF** | `.gitattributes` `* text=auto eol=lf` в проекте и в самом харнессе; `.sh` и `.mjs`-шебанги иначе ломаются под WSL/CI. Скрипты записи (`status-mark`, `init-env`) пишут LF. Тесты сравнения файлов нормализуют окончания только там, где это явно нужно, а не повсеместно |
 | **Пути** | В хуках и settings — `/`, в кавычках: пробелы в `C:\Users\Имя Фамилия` не ломают разбор. Никаких абсолютных путей в файлах харнесса (критерий 15); абсолютные пути только в указателе машины |

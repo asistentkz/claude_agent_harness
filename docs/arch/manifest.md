@@ -32,9 +32,9 @@
 | Поле | Тип | Значения | Обяз. | Условие |
 |---|---|---|---|---|
 | `backend` | object | | O | |
-| `backend.language` | string | `go` \| `python` \| `php` | O | в схеме три значения; **в 0.1 поставляется только `go`**: остальные отклоняет `validate-manifest` (§3.3). Фреймворк не вводится — выводится: go → chi, python → fastapi, php → laravel |
+| `backend.language` | string | `go` \| `python` \| `php` | O | с 0.2 поставляются все три (каркасы `templates/backend-<язык>/`). Выбирает вайбкодер на шаге 0.2 (`process/01-start.md` §2). Фреймворк не вводится — выводится: go → chi, python → fastapi, php → laravel |
 | `frontend` | object | | O | |
-| `frontend.kind` | string | `none` \| `templates` \| `vite` | O | в 0.1 поставляются `none`, `templates` |
+| `frontend.kind` | string | `none` \| `templates` \| `vite` | O | поставляются `none`, `templates`; `vite` — с 0.4 (§3.3) |
 | `frontend.framework` | string | `react` \| `vue` \| `svelte` | У | только при `kind: vite`; иначе запрещено |
 | `frontend.ui_types` | array | элементы `admin` \| `dashboard` \| `client-app` \| `landing`; ≥ 1; уникальные | У | при `kind ≠ none`; при `none` — запрещено |
 | `frontend.design_system` | object `{id, version}` | | У | при `kind ≠ none`; `id` и `version` — из `schema/design-systems.json` |
@@ -135,7 +135,7 @@ hosting: { kind: local-demo, acceptance: local-demo }
 | E5 | `frontend.kind == none` и есть `ui_types`/`design_system`/`design` | «Экрана нет — убери поля дизайна» |
 | E6 | `design_system.id`/`version` нет в `schema/design-systems.json` | «Такой дизайн-системы нет в каталоге» |
 | E7 | **Матрица:** `ui_types` ⊄ `design_systems[id].ui_types` | «Дизайн-система X не покрывает тип экрана Y» |
-| E8 | Стек вне поставки текущей версии: `backend.language ∉ SUPPORTED_BACKENDS`, `frontend.kind ∉ SUPPORTED_FRONTENDS`, `design.surface ∉ SUPPORTED_SURFACES` (в 0.1: `go`; `none`, `templates`; `html`) | «Этот стек появится в версии N (дорожная карта). Сейчас доступно: …» |
+| E8 | Стек вне поставки текущей версии: `backend.language ∉ SUPPORTED_BACKENDS`, `frontend.kind ∉ SUPPORTED_FRONTENDS`, `design.surface ∉ SUPPORTED_SURFACES` (в 0.2: `go`, `python`, `php`; `none`, `templates`; `html`) | «Этот стек появится в версии N (дорожная карта). Сейчас доступно: …» |
 | E9 | `hosting.kind: shared` и `backend.language ≠ php` | «Общий хостинг тянет только PHP» |
 | E10 | `hosting.kind ∈ {vps-ssh, paas, shared}` на шаге ≥ 7.0 и нет `hosts.prod` | «Назови боевой адрес» |
 | E11 | `hosts.*` не https | |
@@ -146,7 +146,7 @@ hosting: { kind: local-demo, acceptance: local-demo }
 | E16 | `hosting.acceptance: server` и `hosting.kind ∈ {local-demo, undecided}` | «Принимать на сервере, которого нет» |
 | E17 | `qa.login_path` отсутствует при `own-accounts` и экране | |
 | E18 | Профиль документа: `profil.md` содержит поля `languages`, `customer`, `acceptor` (критерий 14) | «Это поле живёт только в project.yaml» |
-| E19 | `frontend.kind: templates` и `len(languages) > 1` (в 0.1 переводов шаблонов нет; версия — `x-harness.roadmap.translations.templates`) | «Несколько языков на экране появятся в версии 0.2 — поддержка переводов шаблонов. Оставь один язык» |
+| E19 | `frontend.kind: templates` и `len(languages) > 1` (переводов шаблонов пока нет; версия — `x-harness.roadmap.translations.templates`, сейчас 0.3) | «Несколько языков на экране появятся в версии 0.3 — поддержка переводов шаблонов. Оставь один язык» |
 
 ### 3.2. Предупреждения
 
@@ -154,7 +154,7 @@ hosting: { kind: local-demo, acceptance: local-demo }
 |---|---|
 | W1 | `acceptor.name == owner.name` (или контакты совпадают) при `acceptor.self` не `true` → «приёмщик совпадает с автором: поставь `self: true`, чтобы это было видно в отчёте» |
 | W2 | `acceptor.self: true` → «Приёмщик = автор: шаг 5.6 будет пропущен, согласие с роботом не проверено» |
-| W3 | `hosting.kind: paas` или `shared` → «ограничения платформы описаны в версии 0.2 (`guides/hosting.md`)» |
+| W3 | `hosting.kind: paas` или `shared` → «ограничения хостинга описываются в версии 0.3 (`guides/hosting.md`)». Shared-хостинг в 0.2 не поддержан ни для одного стека: правило E9 пропускает только PHP, но каркас под shared не проверялся |
 | W4 | `hosting.kind: undecided` на шаге ≥ 6.2 |
 | W5 | `owner.backup` не задан при `scope: produkt` |
 | W6 | `privacy.children_data: true` → «нужна отдельная проверка согласий» |
@@ -162,7 +162,7 @@ hosting: { kind: local-demo, acceptance: local-demo }
 
 ### 3.3. Стек вне поставки
 
-Схема перечисляет **все** значения (чтобы манифест не менялся между версиями), а `validate-manifest` сверяет с константами `SUPPORTED_*` из `schema/project.schema.json` (`x-harness.supported`). Добавление стека в 0.2–0.4 — правка этих констант, адаптера и каркаса; формат манифеста не меняется (критерий вместимости контракта).
+Схема перечисляет **все** значения (чтобы манифест не менялся между версиями), а `validate-manifest` сверяет с константами `SUPPORTED_*` из `schema/project.schema.json` (`x-harness.supported`). Добавление стека (в 0.2 — Python и PHP, в 0.4 — Vite) — правка этих констант, адаптера и каркаса; формат манифеста не меняется (критерий вместимости контракта).
 
 ### 3.4. Режимы
 
@@ -190,14 +190,15 @@ validate-manifest --phase <шаг>    # включает правила, зав�
 | 1 | `valid-bot-minimal` | Go, `frontend none`, `storage none`, `auth service-token`, `local-demo` (пример выше, `self: true` ⇒ W2) | ok, warn W2 |
 | 2 | `valid-api-postgres-token` | Go, `none`, `postgres` + `privacy`, `service-token`, `vps-ssh`, `hosts.prod`, приёмщик ≠ автор | ok, warn нет |
 | 3 | `valid-templates-admin-accounts` | Go, `templates`, `ui_types [admin]`, `design_system ah-base`, `html`, `postgres`, `own-accounts`, `qa.login_path`, `vps-ssh`, `hosts` | ok |
-| 4 | `valid-produkt-multi` | `produkt`, `full`, `ui_types [admin, dashboard, client-app]`, `languages [ru]` (экран на нескольких языках — E19 до 0.2), `owner.backup`, `external` | ok |
+| 4 | `valid-produkt-multi` | `produkt`, `full`, `ui_types [admin, dashboard, client-app]`, `languages [ru]` (экран на нескольких языках — E19 до 0.3), `owner.backup`, `external` | ok |
 | 5 | `valid-self-acceptor-implicit` | приёмщик совпадает с владельцем, `self` не задан | ok, warn W1 |
 | 6 | `valid-hosting-undecided` | `hosting.kind undecided`, `acceptance local-demo`, без `hosts` | ok, warn нет (W4 только с `--phase 6.2`) |
 | 7 | `invalid-bad-harness` | `harness: other` | E1 |
 | 8 | `invalid-accounts-no-postgres` | `auth own-accounts`, `storage none` | E3 |
-| 9 | `invalid-python-out-of-scope` | `backend.language python` | E8 (текст указывает версию 0.2) |
-| 10 | `invalid-vite-out-of-scope` | `frontend.kind vite`, `framework react` | E8 |
-| 11 | `invalid-templates-no-design` | `templates` без `ui_types`/`design_system` | E4 |
-| 12 | `invalid-postgres-no-privacy` | `postgres` без `privacy` | E12 |
+| 9 | `valid-python-api-postgres` | Python, `none`, `postgres` + `privacy`, `service-token`, `vps-ssh`, приёмка на сервере | ok, warn нет |
+| 10 | `valid-php-templates-accounts` | PHP, `templates`, `ui_types [admin]`, `ah-base`, `html`, `postgres`, `own-accounts`, `vps-ssh` | ok, warn нет |
+| 11 | `invalid-vite-out-of-scope` | `frontend.kind vite`, `framework react` | E8 (текст указывает версию 0.4) |
+| 12 | `invalid-templates-no-design` | `templates` без `ui_types`/`design_system` | E4 |
+| 13 | `invalid-postgres-no-privacy` | `postgres` без `privacy` | E12 |
 
 Остальные случаи (shared + Go → E9, несовпадение матрицы E7, `rules` с неприменимым ключом E15, E10, E13, E16–E19; несколько языков при `frontend.kind: none` — валидно, языки влияют только на документы) — табличные юнит-тесты `tests/manifest/cases.test.mjs` на объектах в коде, без файлов. Фикстуры 1–6 дополнительно проходят `ah-check` в `tests/skeleton` как «манифест валиден, каркас по нему собирается» там, где это применимо (1–3).

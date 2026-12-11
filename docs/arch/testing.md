@@ -12,18 +12,18 @@ node --test --test-name-pattern="guard" "tests/guard/*.test.mjs"
 
 | Папка | Что проверяет | Критерии |
 |---|---|---|
-| `tests/unit/` | библиотека `scripts/lib`, `diffSize`, `findProjectRoot`, `status-mark`, адаптеры (контракт), `artifacts.json`, `trace-check`, `rules-index` | 11, 16 и опора для остальных |
-| `tests/manifest/` | `validate-manifest` на 12 фикстурах + табличные случаи, миграции схемы | 10 |
-| `tests/check/` | `ah-check` на негативных фикстурах по стеку | 5 |
-| `tests/pairing/` | `test-pairing` на примерах Go (позже `.py`, `.php`, `.ts`) | 6 |
+| `tests/unit/` | библиотека `scripts/lib`, `diffSize`, `findProjectRoot`, `status-mark`, адаптеры (контракт v2 и разборщики аудита), `ui-lint` по синтаксисам, `init-env`, `download`, `tools`, `start-local`, `check-steps`, `artifacts.json`, `trace-check`, `rules-index` | 11, 16 и опора для остальных |
+| `tests/manifest/` | `validate-manifest` на 13 фикстурах + табличные случаи, миграции схемы | 10 |
+| `tests/check/` | `ah-check` на негативных фикстурах; стеки — по каталогам `fixtures/<стек>/` | 5 |
+| `tests/pairing/` | `test-pairing` на примерах Go, Python, PHP (`.ts` — с 0.4) | 6 |
 | `tests/guard/` | `ah-guard` — фикстуры payload | 12 |
 | `tests/hooks/` | стоп-хуки и post-edit хук; поведение вне проекта | 12 |
 | `tests/install/` | установщик на поддельном `~/.claude` | 7, 8 |
 | `tests/links/` | `check-links` | 2 |
 | `tests/clean/` | `dev/check-clean` и `allow.json` | 1, 15 |
-| `tests/skeleton/` | каркас Go в пустой папке; тесты самого каркаса | 3, 4 |
+| `tests/skeleton/` | каркасы трёх стеков в пустой папке (реестр `stacks/<id>.mjs`), статический паритет, сценарии паритета, вход драйвером QA | 3, 4 |
 
-Общие помощники — `tests/_helpers.mjs`: временные каталоги (`mkdtemp`), запуск скрипта (`run(script, args, {cwd, env, input})` → `{code, stdout, stderr}`), копирование фикстуры, поддельный `CLAUDE_HOME`. Тесты не пишут вне временных каталогов и не требуют сети (кроме отмеченных `skip` без сети).
+Общие помощники — `tests/helpers.mjs`: временные каталоги (`mkdtemp`), запуск скрипта (`run(script, args, {cwd, env, input})` → `{code, stdout, stderr}`), копирование фикстуры, поддельный `CLAUDE_HOME`. Тесты не пишут вне временных каталогов и не требуют сети (кроме отмеченных `skip` без сети).
 
 ## 2. Фикстуры по критериям
 
@@ -41,21 +41,42 @@ node --test --test-name-pattern="guard" "tests/guard/*.test.mjs"
 
 ### Критерий 3 — каркас (`tests/skeleton/skeleton.test.mjs`)
 
-Пустая папка → `sync-to-project` + копия каркаса из `templates/backend-go` по фикстуре `valid-templates-admin-accounts` и `valid-bot-minimal` → `validate-manifest` и `ah-check` зелёные **без warn**. Windows — обязательно; macOS/Linux — в CI-матрице (или «не проверено» в отчёте, если нет Go в окружении). Тест требует Go и PostgreSQL; нет — `t.skip('не проверено: нет go')`, а не зелёное.
+Тест параметризован реестром `tests/skeleton/stacks/<id>.mjs` — по файлу на стек, подхватывается по каталогу:
 
-### Критерий 4 — тесты каркаса (`tests/skeleton/*` и тесты внутри `templates/backend-go`)
+```js
+export default { id, template: 'templates/backend-<id>', pages: { layout, login, set_password, home, error },
+                 css: '…/app.css', forbidden: [...], csrfField: '_csrf' | '_token', lack?: () => string | null };
+```
 
-Тесты каркаса запускаются `go test` из шаблона (`backend/**/_test.go`) и проверяются из `tests/skeleton/go-tests.test.mjs`:
+Для каждого стека: пустая папка → `sync-to-project` + копия каркаса `template` в два варианта — без экрана (`PROJECT_YAML_GO_NONE` из `tests/helpers.mjs` с подменённым языком) и с экраном (`valid-templates-admin-accounts` с подменённым языком) → `validate-manifest` и `ah-check` зелёные **без warn**. С базой — при `AH_TEST_PG_URL`: тесты каркаса идут с `TEST_DATABASE_URL`, пропуск «TEST_DATABASE_URL is not set» считается провалом. Рантайм есть, если адаптер на месте и каждое требование `doctor` без `when` отвечает кодом 0; нет — `t.skip('не проверено: нет uv')`, а не зелёное.
+
+**Статический паритет** — без рантаймов, на всех ОС (задание `core`): признаки стека и lock на месте; `app.css` байт в байт как у Go; набор страниц и метки `data-qa` как у Go; в `.env.example` — имена всех `env.defaults` и `env.generated`; запретных путей (`forbidden`) нет; `ui-lint` по `syntax` чистый.
+
+**Сценарии паритета** — `tests/skeleton/parity/NN-*.json` и раннер `tests/skeleton/parity.test.mjs`; формат — `parity.md` §9. Сценарии без базы обязаны проходить локально; с базой — при `AH_TEST_PG_URL` (свежая база на сценарий). `tests/skeleton/qa-login.test.mjs` — вход драйвером QA через Chrome по каждому стеку (нужны база и Chrome).
+
+**Переключатели** (окружение):
+
+| Переменная | Что делает |
+|---|---|
+| `AH_ONLY_STACK=<id>[,<id>]` | гонять только эти стеки; `none` — ни одного (задание `core`); пусто — все |
+| `AH_REQUIRE_STACK=<id>[,<id>]` | нет рантайма или каркаса этого стека — провал, а не skip (CI) |
+| `AH_REQUIRE_DB=1` | нет базы для сценариев и тестов с базой — провал, а не skip (CI ubuntu) |
+| `AH_TEST_PG_URL` | строка libpq к серверу PostgreSQL для тестов: свежие базы на сценарий, `TEST_DATABASE_URL` каркасу |
+| `AH_TOOLS_PATH_ONLY=1` | ядро ищет инструменты только в PATH, без известных папок `scripts/lib/tools.mjs` (фикстуры `no-tool`) |
+
+### Критерий 4 — тесты каркаса (`tests/skeleton/*` и тесты внутри `templates/backend-<язык>`)
+
+Тесты каркаса — часть каркаса (`go test`, `pytest`, `phpunit`), их запускает шаг `<id>:test` внутри `ah-check` из критерия 3. Одинаковое снаружи поведение сверяют сценарии паритета. Что обязаны покрывать:
 
 | Что | Проверка |
 |---|---|
 | конфиг | нет `APP_ENV`/`DATABASE_URL` (и нет `NO_DATABASE`) — выход с кодом 2 и понятным текстом; `NO_DATABASE=1` — запуск без базы |
 | healthz | `GET /healthz` = 200 |
-| readyz | `GET /readyz` на `127.0.0.1:9090` = 503 без базы, 200 с базой |
+| готовность | `/readyz` на служебном порту (Go, Python) или `/internal/readyz` за loopback (PHP) = 503 без базы, 200 с базой |
 | лимитер | N+1-й запрос в окне — 429 |
 | auth: хеш | пароль хранится как argon2id (параметры из `guides/auth.md`) |
 | auth: cookie | `HttpOnly`, `Secure` (на https), `SameSite=Lax` |
-| auth: CSRF | запрос без токена — 403 |
+| auth: CSRF | запрос без токена — 403 (Go, Python) / 419 (PHP) |
 | auth: блок | после N неудач по паре логин+IP — блок; другой IP не блокируется |
 | auth: одинаковый ответ | неизвестный логин и неверный пароль — одинаковые тело и код; разница времени ограничена |
 | auth: сброс | токен одноразовый (второй раз — отказ) и истекает (по часам теста) |
@@ -64,26 +85,23 @@ node --test --test-name-pattern="guard" "tests/guard/*.test.mjs"
 
 ### Критерий 5 — негативные фикстуры `ah-check` (`tests/check/`)
 
-Для каждого стека (0.1: `go`) — не менее 5 негативных фикстур: копия минимального проекта + одно внесённое нарушение → `ah-check` красный и в выводе **имя шага**:
+Фикстуры лежат в `tests/check/fixtures/<стек>/`; `check.test.mjs` обходит стеки по каталогам. У стека — необязательный `_base/` (минимальный проект с lock-файлом) и случаи-оверлеи поверх него; не меньше 5 случаев на стек, `no-tool` обязателен. Каждый случай → `ah-check` красный и в выводе **имя шага**:
 
-| Фикстура | Нарушение | Ожидаемый шаг |
+| Случай | Нарушение | Ожидаемый шаг |
 |---|---|---|
-| `go-unformatted` | файл не прошёл `gofmt` | `go:format` |
-| `go-vet-error` | подозрительная конструкция `vet` | `go:lint` |
-| `go-red-test` | падающий тест | `go:test` |
-| `go-build-error` | синтаксическая ошибка | `go:types` |
-| `go-no-tool` | `PATH` без `go` (подмена окружения) | `go:*` «нет инструмента» (красный) |
-| `go-secret` | ключ вида `AKIA…` в коде | `secrets` |
-| `go-no-test-pair` | новый `.go` без `_test.go` | `pairing` |
-| `go-vuln-expired-exception` | `security-exceptions.yaml` с просроченным сроком | `go:audit` |
-| `go-exception-too-long` | срок исключения > 30 дней | `go:audit` |
-| `go-audit-offline` | аудит без сети | жёлтый `go:audit` «не проверено»; `ah-check` код 0, `--delivery` код 1 |
+| `deps-fail` | зависимости не ставятся (PHP) | `<стек>:deps`, остальные шаги стека «не запускался» |
+| `bad-format` | файл не прошёл форматтер (`gofmt`, `ruff format`, `pint`) | `<стек>:format` |
+| `lint-fail` | находка линтера (`go vet`, `ruff check`, `phpstan`) | `<стек>:lint` |
+| `types-fail` | ошибка типов (`go build`, `mypy`; у PHP шага нет) | `<стек>:types` |
+| `test-fail` | падающий тест | `<стек>:test` |
+| `secret-in-code` | ключ в коде (`__SECRET__` подменяется во всех файлах случая) | `secrets` |
+| `no-tool` | рантайма нет (`AH_TOOLS_PATH_ONLY=1` и пустой PATH) | `<стек>:*` «нет инструмента» (красный) |
 
-Аудит в тестах — через подставной `parse` с записанным выводом govulncheck (без сети).
+Ожидание задаёт имя случая или `expect.json` (`{"red": "<шаг>"}` или `{"noTool": true}`). Разборщики вывода аудита (govulncheck, pip-audit, composer audit) проверяются unit-тестами адаптеров на записанном выводе без сети (`tests/unit/audit-parser-*.test.mjs`, `tests/unit/adapter-<стек>.test.mjs`); правила исключений `security-exceptions.yaml` (просрочено, дольше 30 дней, дата в будущем) — `tests/unit/audit.test.mjs`. Порядок шагов, обрыв после красного `deps` и шаг `testdb` — `tests/unit/check-steps.test.mjs`.
 
 ### Критерий 6 — парность (`tests/pairing/`)
 
-`.go`: код с парным `_test.go` — зелёный; без — красный; тестовые данные и `go.sum` не считаются кодом; удаление кода без теста — зелёное; `.py`/`.php`/`.ts` — заготовки тестов, `skip` до версий 0.2–0.4 (метка в имени теста).
+`.go`, `.py`, `.php`: код с парным тестом (`_test.go`; `tests/…/test_*.py`; `tests/Unit|Feature/…Test.php`) — зелёный; без — красный; тестовые данные и lock не считаются кодом; удаление кода без теста — зелёное; `.ts` — заготовка, `skip` до 0.4 (метка в имени теста).
 
 ### Критерий 7, 8 — установщик (`tests/install/`)
 
@@ -91,11 +109,11 @@ node --test --test-name-pattern="guard" "tests/guard/*.test.mjs"
 
 ### Критерий 9 — `doctor` (`tests/unit/doctor.test.mjs`)
 
-Подменённый `PATH`: нет git / Node < 20 / нет gh / нет `go` / `postgres` при `storage postgres` / нет Chrome при `frontend templates` → exit 1 и команда для ОС (по `process.platform`, три варианта проверяются подстановкой). Всё на месте → exit 0. Не требуются при `storage none` (PostgreSQL) и `frontend none` (Chrome).
+Подменённый `PATH`: нет git / Node < 20 / нет gh / нет рантайма стека (`go`; `uv` и `python`; `php` и `php-ext`) / `postgres` при `storage postgres` / нет Chrome при `frontend templates` → exit 1 и команда для ОС (по `process.platform`, три варианта проверяются подстановкой). Проверки `check: 'probe'` (причина — первая строка вывода), `needs` (порядок установки), подстановка `{scripts}` → абсолютный путь `scripts/` работающей копии. Всё на месте → exit 0. Не требуются при `storage none` (PostgreSQL) и `frontend none` (Chrome). Unit-тесты установочных скриптов — `tests/unit/php-setup.test.mjs`, `uv-install.test.mjs`, `download.test.mjs`, `pg-install.test.mjs`.
 
 ### Критерий 10 — манифест
 
-12 фикстур и таблица случаев — `manifest.md` §5.
+13 фикстур и таблица случаев — `manifest.md` §5.
 
 ### Критерий 11 — трассировка (`tests/unit/trace.test.mjs`)
 
@@ -134,25 +152,28 @@ Payload — JSON на stdin (`{cwd, tool_name, tool_input}`), код возвр�
 
 ### Критерий 16 — версия (`tests/unit/version.test.mjs`)
 
-`KIT_VERSION` = `0.1.0`; первая версионная запись `CHANGELOG.md` — `0.1.0`; значение совпадает с `trace.json.version` и с `x-harness` схемы манифеста.
+`KIT_VERSION` — semver; первая версионная запись `CHANGELOG.md` совпадает с ним; значение совпадает с `trace.json.version`. Номер поднимает сборка выпуска; тест держит согласованность, а не конкретное число.
 
 ### Прочее (не из критериев, но обязательное)
 
-`tests/unit/status-mark.test.mjs` — допустимые переходы, один `▶`, `done` без proof, атомарность (параллельные вызовы), возобновление по `git log`; `tests/unit/adapter-contract.test.mjs` — `go.mjs` и `templates.mjs` проходят проверку формы интерфейса (`stack-adapter.md`) и наброски `python/php/vite` из `tests/unit/sketches/` тоже проходят (вместимость); `tests/unit/artifacts.test.mjs` — целостность (`artifacts.md` §8).
+`tests/unit/status-mark.test.mjs` — допустимые переходы, один `▶`, `done` без proof, атомарность (параллельные вызовы), возобновление по `git log`; `tests/unit/adapter-contract.test.mjs` — каждый поставляемый адаптер (`go`, `python`, `php`) и фасет `templates` проходят `checkAdapter` (контракт v2, `stack-adapter.md` §1–§2): правило `cmd` (только `go`, `gofmt`, `uv`, `php`, `node`), `run.serve`, объектная форма `env.generated`, поля `doctor`, запреты в `permissions` и `doctor.install`; набросок `vite` из `tests/unit/sketches/` тоже проходит (вместимость для 0.4); `tests/unit/artifacts.test.mjs` — целостность (`artifacts.md` §8).
 
 ## 3. CI харнесса (`.github/workflows/harness-ci.yml`)
 
-Триггеры: `push`, `pull_request` в `main`. Матрица ОС: `ubuntu-latest`, `windows-latest`, `macos-latest`; Node 20 и 22.
+Триггеры: `push`, `pull_request` в `main`. Действия закреплены по SHA коммита (сверка через `git ls-remote`).
 
 | Задание | ОС | Что |
 |---|---|---|
-| `test` | все три, Node 20 и 22 | `actions/setup-go`, PostgreSQL: на ubuntu — системный сервис, на windows/macos — `skip` с пометкой «не проверено: нет PostgreSQL»; голый `node --test` из корня (тесты `skeleton` и `check` без Go — `skip` «не проверено: нет go») |
+| `core` | ubuntu, windows, macos × Node 20 и 22 | `node --test` с `AH_ONLY_STACK=none`: ядро, манифест, хуки, статический паритет каркасов — без рантаймов стеков |
+| `stack` | ubuntu, windows, macos × `go`, `python`, `php`, Node 22 | `setup-go` / `setup-uv` / `setup-php` по SHA; `AH_ONLY_STACK` и `AH_REQUIRE_STACK` = стек; каркас, паритет, фикстуры `check`, парность, контракт адаптера, `start-local`. На ubuntu — PostgreSQL и `AH_TEST_PG_URL`, `AH_REQUIRE_DB=1`: тесты с базой, паритет с базой, вход драйвером QA через Chrome. На windows и macos сценарии с базой не идут |
+| `install-smoke` | ubuntu, windows, macos × `python`, `php` | временный проект → `doctor --install` → `doctor` зелёный |
+| `images` | ubuntu × `go`, `python`, `php` | `docker build` каждого каркаса |
 | `shellcheck` | ubuntu | `shellcheck install.sh` |
 | `clean-links-trace` | ubuntu | `node scripts/dev/check-clean.mjs`, `node scripts/check-links.mjs`, `node scripts/dev/trace-check.mjs --public` |
 
 `trace-check` без `--public` (полный, с источниками) — только локально у владельца: источники в публичный CI не попадают.
 
-Правила CI: токены только из `secrets`; права `contents: read`; кэш Go по `go.sum`; нет шагов, зависящих от внутренних адресов.
+Правила CI: токены только из `secrets`; права `contents: read`; кэш по lock-файлам (`go.sum`, `uv.lock`, `scripts/package-lock.json`); нет шагов, зависящих от внутренних адресов.
 
 ## 4. Порядок написания (для разработчика)
 

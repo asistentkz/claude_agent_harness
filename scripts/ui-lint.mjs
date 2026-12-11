@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Разметка экранов: метки data-qa, цвета из токенов, тексты через переводы (правила data-qa-labels, design-tokens).
+// Код шаблона (Go html/template, Jinja, Blade) маскируется по ui.syntax адаптера до проверок.
 //   node ui-lint.mjs [--file <путь>] [--json]
 import { existsSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
@@ -14,10 +15,79 @@ const COLOR = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/;
 const PARTIAL = /(^|\/)(partials?|layouts?|components?)\/|(^|\/)_[^/]+$|(^|\/)(layout|base)\.[^/]+$/;
 
 const lineOf = (text, index) => text.slice(0, index).split('\n').length;
-const stripTemplate = (s) => s.replace(/\{\{[\s\S]*?\}\}/g, '');
 
-/** Проверка одного файла разметки. */
-export function lintMarkup(text, where, { multiLang = false } = {}, report, screens = new Map()) {
+/** Пробелы вместо кода шаблона: длина и переводы строк сохраняются — номера строк в замечаниях верны. */
+const blank = (s) => s.replace(/[^\n]/g, ' ');
+
+/** Конец сбалансированных скобок от открывающей at (строки в кавычках учитываются); нет закрытия — -1. */
+function closingParen(text, at) {
+  let depth = 0;
+  let quote = null;
+  for (let i = at; i < text.length; i += 1) {
+    const c = text[i];
+    if (quote) {
+      if (c === '\\') i += 1;
+      else if (c === quote) quote = null;
+      continue;
+    }
+    if (c === "'" || c === '"') quote = c;
+    else if (c === '(') depth += 1;
+    else if (c === ')') {
+      depth -= 1;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+/** Директивы Blade: @имя и @имя(…) со сбалансированными скобками; почта (user@host) и @@ не трогаются. */
+function maskDirectives(text) {
+  let out = '';
+  let last = 0;
+  const re = /@([A-Za-z]\w*)/g;
+  let m;
+  while ((m = re.exec(text))) {
+    const prev = text[m.index - 1];
+    if (prev && /[\w@.]/.test(prev)) continue;
+    let end = m.index + m[0].length;
+    const ws = /^[ \t]*\(/.exec(text.slice(end));
+    if (ws) {
+      const close = closingParen(text, end + ws[0].length - 1);
+      if (close !== -1) end = close + 1;
+    }
+    out += text.slice(last, m.index) + blank(text.slice(m.index, end));
+    last = end;
+    re.lastIndex = end;
+  }
+  return out + text.slice(last);
+}
+
+/**
+ * Код шаблона → пробелы по синтаксису ui.syntax: go {{ }}; jinja {{ }}, {% %}, {# #};
+ * blade {{-- --}}, @php…@endphp, {!! !!}, {{ }}, @директива(…). Без синтаксиса — как go.
+ */
+export function maskTemplate(text, syntax = 'go') {
+  let out = String(text ?? '');
+  const sub = (re) => { out = out.replace(re, blank); };
+  if (syntax === 'jinja') {
+    sub(/\{#[\s\S]*?#\}/g);
+    sub(/\{%[\s\S]*?%\}/g);
+    sub(/\{\{[\s\S]*?\}\}/g);
+  } else if (syntax === 'blade') {
+    sub(/\{\{--[\s\S]*?--\}\}/g);
+    sub(/@php\b(?![ \t]*\()[\s\S]*?@endphp\b/g);
+    sub(/\{!![\s\S]*?!!\}/g);
+    sub(/\{\{[\s\S]*?\}\}/g);
+    out = maskDirectives(out);
+  } else {
+    sub(/\{\{[\s\S]*?\}\}/g);
+  }
+  return out;
+}
+
+/** Проверка одного файла разметки; syntax — ui.syntax адаптера (код шаблона маскируется до проверок). */
+export function lintMarkup(raw, where, { multiLang = false, syntax = 'go' } = {}, report, screens = new Map()) {
+  const text = maskTemplate(raw, syntax);
   const isPartial = PARTIAL.test(where);
   const screen = /data-qa\s*=\s*["'](screen_[\w-]+)["']/.exec(text);
   if (!isPartial) {
@@ -37,7 +107,7 @@ export function lintMarkup(text, where, { multiLang = false } = {}, report, scre
     if (inStyle && COLOR.test(line)) report.error('цвет числом в разметке — бери токен дизайн-системы', { where: `${where}:${i + 1}`, rule: 'design-tokens' });
   });
   if (multiLang) {
-    const body = stripTemplate(text.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ''));
+    const body = text.replace(/<(script|style)[\s\S]*?<\/\1>/gi, '');
     for (const m of body.matchAll(/>([^<>]*[A-Za-zА-Яа-яЁё]{2,}[^<>]*)</g)) {
       report.error(`зашитый текст «${m[1].trim().slice(0, 40)}» — при нескольких языках тексты идут через переводы`, { where, rule: 'l10n-parity' });
       break;
@@ -69,7 +139,7 @@ export function uiLint(root, adapters, manifest, report, { file = null } = {}) {
       const where = `${ad.root}/${r}`;
       const text = readFileSync(join(base, ...r.split('/')), 'utf8');
       if (pageRe.test(r)) {
-        lintMarkup(text, where, { multiLang }, report, screens);
+        lintMarkup(text, where, { multiLang, syntax: ad.ui.syntax ?? 'go' }, report, screens);
         count += 1;
       } else if (styleRe?.test(r) && !/tokens?\.css$/.test(r)) {
         lintStyles(text, where, report);

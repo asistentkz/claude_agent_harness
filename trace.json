@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "sources": {
     "K": "кит вайбкодера предыдущего проекта, 0.17.1",
     "D": "конвейер дизайна",
@@ -183,6 +183,12 @@
       "from": "K:standards/own-db.md"
     },
     "guides/profiles/go.md": {
+      "mode": "new"
+    },
+    "guides/profiles/php.md": {
+      "mode": "new"
+    },
+    "guides/profiles/python.md": {
       "mode": "new"
     },
     "hooks/ah-guard.mjs": {
@@ -418,6 +424,9 @@
       "mode": "adapted",
       "from": "K:scripts/lib.mjs"
     },
+    "scripts/lib/download.mjs": {
+      "mode": "new"
+    },
     "scripts/lib/exec.mjs": {
       "mode": "new"
     },
@@ -451,6 +460,9 @@
     "scripts/lib/report.mjs": {
       "mode": "adapted",
       "from": "K:scripts/lib.mjs"
+    },
+    "scripts/lib/tools.mjs": {
+      "mode": "new"
     },
     "scripts/lib/trace.mjs": {
       "mode": "new"
@@ -528,10 +540,25 @@
     "scripts/setup/pg-install.mjs": {
       "mode": "new"
     },
+    "scripts/setup/php-setup.mjs": {
+      "mode": "new"
+    },
+    "scripts/setup/uv-install.mjs": {
+      "mode": "new"
+    },
     "scripts/stacks/go.mjs": {
       "mode": "new"
     },
     "scripts/stacks/index.mjs": {
+      "mode": "new"
+    },
+    "scripts/stacks/php.mjs": {
+      "mode": "new"
+    },
+    "scripts/stacks/python.mjs": {
+      "mode": "new"
+    },
+    "scripts/stacks/shared.mjs": {
       "mode": "new"
     },
     "scripts/stacks/templates.mjs": {
@@ -908,6 +935,561 @@
     "templates/backend-go/web/web.go": {
       "mode": "new"
     },
+    "templates/backend-php/.env.example": {
+      "mode": "adapted",
+      "from": "K:templates/project/backend/.env.example"
+    },
+    "templates/backend-php/Dockerfile": {
+      "mode": "adapted",
+      "from": "K:templates/project/backend/Dockerfile"
+    },
+    "templates/backend-php/README.md": {
+      "mode": "adapted",
+      "from": "K:templates/project/backend/README.md"
+    },
+    "templates/backend-php/app/Auth/Accounts.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Auth/LoginResult.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Auth/LoginService.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Auth/LoginThrottle.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Auth/PasswordRules.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Auth/Tokens.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Console/Commands/AdminFirst.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Console/Commands/AuthCleanup.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Console/Commands/UserCreateQa.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Http/Controllers/HealthController.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Http/Controllers/HomeController.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Http/Controllers/InternalController.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Http/Controllers/InviteController.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Http/Controllers/LoginController.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Http/Middleware/AbsoluteSessionLifetime.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Http/Middleware/BeforeSession.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Http/Middleware/LoopbackOnly.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Http/Middleware/PrivatePages.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Http/Middleware/RequestId.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Http/Middleware/SecurityHeaders.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Models/User.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Providers/AppServiceProvider.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Support/Boot.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Support/ConfigError.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Support/EnvFiles.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Support/Faults.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Support/Form.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Support/Net.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Support/Respond.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Support/Secrets.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/app/Support/Settings.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/artisan": {
+      "mode": "new"
+    },
+    "templates/backend-php/bootstrap/app.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/bootstrap/cache/.gitignore": {
+      "mode": "new"
+    },
+    "templates/backend-php/bootstrap/env.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/bootstrap/providers.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/composer.json": {
+      "mode": "new"
+    },
+    "templates/backend-php/composer.lock": {
+      "mode": "new"
+    },
+    "templates/backend-php/config/app.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/config/auth.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/config/cache.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/config/database.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/config/hashing.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/config/logging.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/config/session.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/database/migrations/2026_01_01_000000_auth.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/phpstan.neon": {
+      "mode": "new"
+    },
+    "templates/backend-php/phpunit.xml": {
+      "mode": "new"
+    },
+    "templates/backend-php/pint.json": {
+      "mode": "new"
+    },
+    "templates/backend-php/public/index.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/public/static/app.css": {
+      "mode": "new"
+    },
+    "templates/backend-php/resources/views/layout.blade.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/resources/views/pages/error.blade.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/resources/views/pages/home.blade.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/resources/views/pages/login.blade.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/resources/views/pages/set_password.blade.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/routes/console.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/routes/web.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/server.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/storage/app/.gitignore": {
+      "mode": "new"
+    },
+    "templates/backend-php/storage/framework/.gitignore": {
+      "mode": "new"
+    },
+    "templates/backend-php/storage/framework/cache/.gitignore": {
+      "mode": "new"
+    },
+    "templates/backend-php/storage/framework/cache/data/.gitignore": {
+      "mode": "new"
+    },
+    "templates/backend-php/storage/framework/sessions/.gitignore": {
+      "mode": "new"
+    },
+    "templates/backend-php/storage/framework/testing/.gitignore": {
+      "mode": "new"
+    },
+    "templates/backend-php/storage/framework/views/.gitignore": {
+      "mode": "new"
+    },
+    "templates/backend-php/storage/logs/.gitignore": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/DatabaseTestCase.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/E2E/HealthTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Feature/Auth/AccountsTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Feature/Auth/LoginServiceTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Feature/Auth/TokensTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Feature/ConfigTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Feature/Console/Commands/AdminFirstTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Feature/Console/Commands/AuthCleanupTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Feature/Console/Commands/UserCreateQaTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Feature/Http/Controllers/HealthControllerTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Feature/Http/Controllers/InternalControllerTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Feature/Http/Controllers/InviteControllerTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Feature/Http/Controllers/LoginControllerTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Feature/Http/Controllers/LogoutTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Feature/Http/Middleware/AbsoluteSessionLifetimeTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Feature/Http/Middleware/BeforeSessionTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Feature/Http/Middleware/CsrfSameSiteTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Feature/Models/UserTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Feature/RoutesWithoutDatabaseTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Feature/ServerTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Feature/Support/BootSecretsTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Feature/Support/BootTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Feature/Support/FaultsTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Feature/Support/RespondTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/TestCase.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Unit/Auth/LoginServiceTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Unit/Auth/LoginThrottleTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Unit/Auth/PasswordRulesTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Unit/Auth/TokensTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Unit/Console/Commands/UserCreateQaTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Unit/Support/EnvFilesTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Unit/Support/FormTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Unit/Support/NetTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Unit/Support/SecretsTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/Unit/Support/SettingsTest.php": {
+      "mode": "new"
+    },
+    "templates/backend-php/tests/bootstrap.php": {
+      "mode": "new"
+    },
+    "templates/backend-python/.env.example": {
+      "mode": "adapted",
+      "from": "K:templates/project/backend/.env.example"
+    },
+    "templates/backend-python/.python-version": {
+      "mode": "new"
+    },
+    "templates/backend-python/Dockerfile": {
+      "mode": "adapted",
+      "from": "K:templates/project/backend/Dockerfile"
+    },
+    "templates/backend-python/README.md": {
+      "mode": "adapted",
+      "from": "K:templates/project/backend/README.md"
+    },
+    "templates/backend-python/alembic.ini": {
+      "mode": "new"
+    },
+    "templates/backend-python/app/__init__.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/app/__main__.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/app/auth/__init__.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/app/auth/hash.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/app/auth/http.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/app/auth/model.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/app/auth/passwords.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/app/auth/service.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/app/auth/store.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/app/background.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/app/cli.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/app/db.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/app/deps.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/app/envfile.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/app/httpkit/__init__.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/app/httpkit/health.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/app/httpkit/limiter.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/app/httpkit/metrics.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/app/httpkit/middleware.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/app/httpkit/respond.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/app/logs.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/app/server.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/app/settings.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/app/web/__init__.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/app/web/handlers.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/app/web/render.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/e2e/__init__.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/e2e/test_smoke.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/migrations/env.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/migrations/script.py.mako": {
+      "mode": "new"
+    },
+    "templates/backend-python/migrations/versions/20260101000000_auth.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/pyproject.toml": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/__init__.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/auth/__init__.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/auth/fakes.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/auth/memstore.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/auth/store_suite.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/auth/test_hash.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/auth/test_http.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/auth/test_memstore.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/auth/test_model.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/auth/test_passwords.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/auth/test_service.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/auth/test_store.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/conftest.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/httpkit/__init__.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/httpkit/test_health.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/httpkit/test_limiter.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/httpkit/test_metrics.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/httpkit/test_middleware.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/httpkit/test_respond.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/support.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/test_background.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/test_cli.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/test_db.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/test_deps.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/test_envfile.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/test_logs.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/test_main.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/test_migrations.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/test_server.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/test_settings.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/web/__init__.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/web/test_handlers.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/tests/web/test_render.py": {
+      "mode": "new"
+    },
+    "templates/backend-python/uv.lock": {
+      "mode": "new"
+    },
+    "templates/backend-python/web/static/app.css": {
+      "mode": "new"
+    },
+    "templates/backend-python/web/templates/layout.html": {
+      "mode": "new"
+    },
+    "templates/backend-python/web/templates/pages/error.html": {
+      "mode": "new"
+    },
+    "templates/backend-python/web/templates/pages/home.html": {
+      "mode": "new"
+    },
+    "templates/backend-python/web/templates/pages/login.html": {
+      "mode": "new"
+    },
+    "templates/backend-python/web/templates/pages/set_password.html": {
+      "mode": "new"
+    },
     "templates/design/maket.html": {
       "mode": "adapted",
       "from": "D:templates/maket.html"
@@ -1078,6 +1660,93 @@
     "tests/check/fixtures/go/test-fail/main_test.go": {
       "mode": "new"
     },
+    "tests/check/fixtures/php/_base/app/Greeter.php": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/php/_base/artisan": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/php/_base/composer.json": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/php/_base/composer.lock": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/php/_base/phpstan.neon": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/php/_base/phpunit.xml": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/php/_base/pint.json": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/php/_base/tests/GreeterTest.php": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/php/bad-format/app/Greeter.php": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/php/deps-fail/composer.lock": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/php/deps-fail/expect.json": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/php/lint-fail/app/Greeter.php": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/php/no-tool/README.md": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/php/secret-in-code/app/Greeter.php": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/php/test-fail/tests/GreeterTest.php": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/python/_base/.python-version": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/python/_base/app/__init__.py": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/python/_base/app/calc.py": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/python/_base/migrations/README": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/python/_base/pyproject.toml": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/python/_base/tests/__init__.py": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/python/_base/tests/test_calc.py": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/python/_base/uv.lock": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/python/bad-format/app/calc.py": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/python/lint-fail/app/calc.py": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/python/no-tool/app/calc.py": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/python/secret-in-code/app/keys.py": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/python/test-fail/tests/test_calc.py": {
+      "mode": "new"
+    },
+    "tests/check/fixtures/python/types-fail/app/calc.py": {
+      "mode": "new"
+    },
     "tests/clean/allow.json": {
       "mode": "new"
     },
@@ -1156,12 +1825,6 @@
     "tests/manifest/fixtures/invalid-postgres-no-privacy.yaml": {
       "mode": "new"
     },
-    "tests/manifest/fixtures/invalid-python-out-of-scope.expect.json": {
-      "mode": "new"
-    },
-    "tests/manifest/fixtures/invalid-python-out-of-scope.yaml": {
-      "mode": "new"
-    },
     "tests/manifest/fixtures/invalid-templates-no-design.expect.json": {
       "mode": "new"
     },
@@ -1192,10 +1855,22 @@
     "tests/manifest/fixtures/valid-hosting-undecided.yaml": {
       "mode": "new"
     },
+    "tests/manifest/fixtures/valid-php-templates-accounts.expect.json": {
+      "mode": "new"
+    },
+    "tests/manifest/fixtures/valid-php-templates-accounts.yaml": {
+      "mode": "new"
+    },
     "tests/manifest/fixtures/valid-produkt-multi.expect.json": {
       "mode": "new"
     },
     "tests/manifest/fixtures/valid-produkt-multi.yaml": {
+      "mode": "new"
+    },
+    "tests/manifest/fixtures/valid-python-api-postgres.expect.json": {
+      "mode": "new"
+    },
+    "tests/manifest/fixtures/valid-python-api-postgres.yaml": {
       "mode": "new"
     },
     "tests/manifest/fixtures/valid-self-acceptor-implicit.expect.json": {
@@ -1222,7 +1897,85 @@
     "tests/run/run.test.mjs": {
       "mode": "new"
     },
+    "tests/skeleton/lib.mjs": {
+      "mode": "new"
+    },
+    "tests/skeleton/parity.test.mjs": {
+      "mode": "new"
+    },
+    "tests/skeleton/parity/01-healthz.json": {
+      "mode": "new"
+    },
+    "tests/skeleton/parity/02-ready.json": {
+      "mode": "new"
+    },
+    "tests/skeleton/parity/03-service-not-public.json": {
+      "mode": "new"
+    },
+    "tests/skeleton/parity/04-internal-loopback-only.json": {
+      "mode": "new"
+    },
+    "tests/skeleton/parity/05-security-headers.json": {
+      "mode": "new"
+    },
+    "tests/skeleton/parity/06-request-id.json": {
+      "mode": "new"
+    },
+    "tests/skeleton/parity/07-login-404-without-db.json": {
+      "mode": "new"
+    },
+    "tests/skeleton/parity/08-static-css.json": {
+      "mode": "new"
+    },
+    "tests/skeleton/parity/09-exit-without-app-env.json": {
+      "mode": "new"
+    },
+    "tests/skeleton/parity/10-serve-exit-without-app-env.json": {
+      "mode": "new"
+    },
+    "tests/skeleton/parity/11-ready-503-db-down.json": {
+      "mode": "new"
+    },
+    "tests/skeleton/parity/12-migrations.json": {
+      "mode": "new"
+    },
+    "tests/skeleton/parity/13-login-page.json": {
+      "mode": "new"
+    },
+    "tests/skeleton/parity/14-csrf.json": {
+      "mode": "new"
+    },
+    "tests/skeleton/parity/15-same-401.json": {
+      "mode": "new"
+    },
+    "tests/skeleton/parity/16-block-after-five.json": {
+      "mode": "new"
+    },
+    "tests/skeleton/parity/17-qa-login-logout.json": {
+      "mode": "new"
+    },
+    "tests/skeleton/parity/18-home-requires-login.json": {
+      "mode": "new"
+    },
+    "tests/skeleton/parity/19-invite.json": {
+      "mode": "new"
+    },
+    "tests/skeleton/parity/20-create-qa-refused-in-prod.json": {
+      "mode": "new"
+    },
+    "tests/skeleton/qa-login.test.mjs": {
+      "mode": "new"
+    },
     "tests/skeleton/skeleton.test.mjs": {
+      "mode": "new"
+    },
+    "tests/skeleton/stacks/go.mjs": {
+      "mode": "new"
+    },
+    "tests/skeleton/stacks/php.mjs": {
+      "mode": "new"
+    },
+    "tests/skeleton/stacks/python.mjs": {
       "mode": "new"
     },
     "tests/sync/sync.test.mjs": {
@@ -1234,7 +1987,19 @@
     "tests/unit/adapter-contract.test.mjs": {
       "mode": "new"
     },
+    "tests/unit/adapter-php.test.mjs": {
+      "mode": "new"
+    },
+    "tests/unit/adapter-python.test.mjs": {
+      "mode": "new"
+    },
     "tests/unit/artifacts.test.mjs": {
+      "mode": "new"
+    },
+    "tests/unit/audit-parser-php.test.mjs": {
+      "mode": "new"
+    },
+    "tests/unit/audit-parser-python.test.mjs": {
       "mode": "new"
     },
     "tests/unit/audit.test.mjs": {
@@ -1246,10 +2011,43 @@
     "tests/unit/diff-size.test.mjs": {
       "mode": "new"
     },
+    "tests/unit/download.test.mjs": {
+      "mode": "new"
+    },
+    "tests/unit/fixtures/composer-audit/clean.out": {
+      "mode": "new"
+    },
+    "tests/unit/fixtures/composer-audit/finding.out": {
+      "mode": "new"
+    },
+    "tests/unit/fixtures/composer-audit/offline.err": {
+      "mode": "new"
+    },
+    "tests/unit/fixtures/php-setup/php.ini-development": {
+      "mode": "new"
+    },
+    "tests/unit/fixtures/pip-audit/clean.out": {
+      "mode": "new"
+    },
+    "tests/unit/fixtures/pip-audit/fixed.out": {
+      "mode": "new"
+    },
+    "tests/unit/fixtures/pip-audit/no-fix.out": {
+      "mode": "new"
+    },
+    "tests/unit/fixtures/pip-audit/no-network.out": {
+      "mode": "new"
+    },
+    "tests/unit/init-env.test.mjs": {
+      "mode": "new"
+    },
     "tests/unit/lib.test.mjs": {
       "mode": "new"
     },
     "tests/unit/pg-install.test.mjs": {
+      "mode": "new"
+    },
+    "tests/unit/php-setup.test.mjs": {
       "mode": "new"
     },
     "tests/unit/qa-context.test.mjs": {
@@ -1261,12 +2059,6 @@
     "tests/unit/secret-scan.test.mjs": {
       "mode": "new"
     },
-    "tests/unit/sketches/php.mjs": {
-      "mode": "new"
-    },
-    "tests/unit/sketches/python.mjs": {
-      "mode": "new"
-    },
     "tests/unit/sketches/vite.mjs": {
       "mode": "new"
     },
@@ -1274,6 +2066,15 @@
       "mode": "new"
     },
     "tests/unit/status-mark.test.mjs": {
+      "mode": "new"
+    },
+    "tests/unit/tools.test.mjs": {
+      "mode": "new"
+    },
+    "tests/unit/ui-lint.test.mjs": {
+      "mode": "new"
+    },
+    "tests/unit/uv-install.test.mjs": {
       "mode": "new"
     },
     "tests/unit/version.test.mjs": {

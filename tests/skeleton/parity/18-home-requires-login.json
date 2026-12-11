@@ -1,0 +1,33 @@
+{
+  "name": "главная только после входа: страница — на /login, API — 401 {error, request_id}",
+  "db": true,
+  "setup": [
+    "migrate"
+  ],
+  "steps": [
+    {
+      "request": {
+        "path": "/"
+      },
+      "expect": {
+        "status": 303,
+        "location": "/login"
+      }
+    },
+    {
+      "request": {
+        "path": "/",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "expect": {
+        "status": 401,
+        "json_keys": [
+          "error",
+          "request_id"
+        ]
+      }
+    }
+  ]
+}

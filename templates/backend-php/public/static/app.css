@@ -1,0 +1,27 @@
+/* Base styles of the skeleton. Colors and sizes live in the tokens below:
+   the product replaces them with its own design tokens. */
+:root {
+  --color-text: #1f2328;
+  --color-muted: #59636e;
+  --color-bg: #f6f8fa;
+  --color-surface: #fff;
+  --color-border: #d0d7de;
+  --color-accent: #1f6feb;
+  --color-on-accent: #fff;
+  --color-error: #82071e;
+  --color-error-bg: #ffebe9;
+  --radius: 6px;
+  --space: 0.5rem;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: var(--color-text); background: var(--color-bg); }
+.card { max-width: 24rem; margin: calc(var(--space) * 8) auto; padding: calc(var(--space) * 4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); }
+.card h1 { margin-top: 0; font-size: 1.5rem; }
+form { display: grid; gap: var(--space); }
+label { font-weight: 600; }
+input { padding: var(--space); font: inherit; border: 1px solid var(--color-border); border-radius: var(--radius); }
+button { padding: var(--space) calc(var(--space) * 2); font: inherit; color: var(--color-on-accent); background: var(--color-accent); border: 0; border-radius: var(--radius); cursor: pointer; }
+.error { padding: var(--space); color: var(--color-error); background: var(--color-error-bg); border-radius: var(--radius); }
+.hint { color: var(--color-muted); font-size: 0.875rem; }
+.bar { display: flex; justify-content: flex-end; align-items: center; gap: calc(var(--space) * 2); padding: var(--space) calc(var(--space) * 2); background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
+.bar form { display: block; }

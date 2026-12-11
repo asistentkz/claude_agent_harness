@@ -31,6 +31,10 @@ test('allow: start-local и только svodka у qa-tochnost', () => {
   assert.ok(!allow.some((a) => /qa-tochnost\.mjs(:|\s+otmetit)/.test(a)), 'otmetit и общий доступ к qa-tochnost не разрешаются');
 });
 
+test('allow шаблона без команд стека: go, uv, php приходят из permissions адаптера (sync-to-project)', () => {
+  for (const a of tpl.permissions.allow) assert.doesNotMatch(a, /^Bash\((go|gofmt|uv|php|composer)\b/, a);
+});
+
 const SHA_PIN = /^[\w.-]+\/[\w.-]+@[0-9a-f]{40}$/;
 
 function usesOf(file) {
@@ -61,4 +65,30 @@ test('CI проекта ставит gitleaks фиксированной вер�
   assert.match(text, /GITLEAKS_SHA256: [0-9a-f]{64}/);
   assert.match(text, /sha256sum -c/);
   assert.match(text, /gitleaks" git /);
+});
+
+test('deny закрывает кэш конфигурации Laravel (bootstrap/cache/config.php: значения из .env)', () => {
+  assert.ok(tpl.permissions.deny.includes('Read(**/bootstrap/cache/config.php)'));
+});
+
+/** Шаги задания job из harness-ci.yml: текст от «  <job>:» до следующего задания. */
+function jobText(job) {
+  const text = readText(path.join(ROOT, '.github', 'workflows', 'harness-ci.yml'));
+  const at = text.indexOf(`\n  ${job}:\n`);
+  assert.ok(at >= 0, `нет задания ${job}`);
+  const next = text.slice(at + 1).search(/\n {2}[\w-]+:\n/);
+  return next < 0 ? text.slice(at) : text.slice(at, at + 1 + next);
+}
+
+test('harness-ci stack (python): setup-uv с версией 0.13.14 и uv python install 3.14 — проба uv python find 3.14 зелёная', () => {
+  const stack = jobText('stack');
+  assert.match(stack, /astral-sh\/setup-uv@[0-9a-f]{40}[^\n]*\n\s+with:\s*\n\s+version: '0\.13\.14'/);
+  assert.match(stack, /if: matrix\.stack == 'python'\s*\n\s+run: uv python install 3\.14/);
+});
+
+test('harness-ci install-smoke: на Windows есть winget до doctor --install', () => {
+  const smoke = jobText('install-smoke');
+  assert.match(smoke, /if: runner\.os == 'Windows'/);
+  assert.match(smoke, /winget --version/);
+  assert.ok(smoke.indexOf('winget --version') < smoke.indexOf('doctor.mjs" --install'), 'проверка winget — до doctor --install');
 });

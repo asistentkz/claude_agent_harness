@@ -1,0 +1,5 @@
+#!/usr/bin/env php
+<?php
+
+// Признак каркаса для ah-check (detect адаптера php); в фикстуре команд нет.
+exit(0);

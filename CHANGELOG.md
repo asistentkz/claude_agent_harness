@@ -1,5 +1,33 @@
 # Журнал версий
 
+## 0.2.0 — 2026-12-11
+
+Сервер на выбор: Go, Python или PHP. Язык выбирает вайбкодер на шаге 0.2; агент объясняет разницу простыми словами и, если предпочтения нет, советует Go. Готовый код в папке — язык по нему. Проверки и тесты у всех трёх обязательны и одинаково строги.
+
+- **Python** — каркас `templates/backend-python/` (FastAPI, SQLAlchemy синхронный, Alembic, Jinja2, uv), адаптер `scripts/stacks/python.mjs`, профиль `guides/profiles/python.md`. Установка: `uv`, затем им же Python 3.14; на Linux — `scripts/setup/uv-install.mjs` (архив со сверкой sha256, без `curl | sh`).
+- **PHP** — каркас `templates/backend-php/` (Laravel 13, PHP ≥ 8.4, ставится 8.5), адаптер `scripts/stacks/php.mjs`, профиль `guides/profiles/php.md`. `scripts/setup/php-setup.mjs`: на Windows создаёт `php.ini` и включает расширения (существующий не затирает, копия `php.ini.ah-backup`), проверяет расширения и argon2id, кладёт закреплённый `composer.phar` (sha256) в `backend/.tools/` — Composer в систему не ставится. Сессии — драйвер `database` Laravel, секрет подписи — `APP_KEY`.
+- **Паритет каркасов** (`docs/arch/parity.md`): одинаковые маршруты, коды, таблицы, метки `data-qa` и `app.css`; 20 HTTP-сценариев `tests/skeleton/parity/*.json` прогоняются против всех трёх стеков. Отличия названы: PHP — CSRF 419 и поле `_token`, `/internal/*` за `LoopbackOnly` вместо служебного порта, нет пула и шлюза хешей.
+- **Контракт стек-адаптера v2** (`docs/arch/stack-adapter.md`): шаг `deps` (красный — остальные шаги стека «не запускался»), `run.serve(addr)`, `run.ready`, `run.adminPort` вместо `adminAddr`, `run.adminFirst`, `steps.e2e` (`run.mjs test --e2e` для любого языка), объектная форма `env.generated` (`APP_KEY` `base64:`), `doctor` с `check: 'probe'` и `needs`, раскладка шаблонов `facets.templates`; `ui-lint` маскирует код шаблона Go, Jinja2 и Blade. `cmd` — только имя exe (`go`, `gofmt`, `uv`, `php`, `node`): обёртки `.bat`/`.cmd`/`vendor/bin` без оболочки на Windows не запускаются. Разрешения команд стека приходят из адаптера, не из шаблона харнесса.
+- **Шаг `<язык>:testdb` включён для всех стеков, в том числе в проектах на Go, созданных на 0.1.0**: при `storage: postgres` и известном `TEST_DATABASE_URL` ядро применяет миграции к тестовой базе и гоняет тесты с ней. У существующих Go-проектов тесты с базой (`pgstore_test.go`) начнут идти на самом деле — после обновления харнесса (8.4) они могут покраснеть там, где раньше молча пропускались. В `--ci` без переменной шаг красный; CI проекта получает `TEST_DATABASE_URL` из рендера `ah-check.yml`.
+- `run.mjs`: команды `deps` и `admin-first --login`; `deps` ставятся сами перед `dev`, `migrate-*`, `test`.
+- `ah-guard`: `php -r` разбирается как встроенный код, `uv run` — как обёртка; блокируются `artisan tinker`, `config:show`, `key:generate`, `env:*`.
+- CI харнесса: задания `core` (3 ОС × Node 20/22, без рантаймов), `stack` (3 ОС × Go/Python/PHP; на ubuntu — PostgreSQL, тесты и паритет с базой, вход драйвером QA через Chrome), `install-smoke` (временный проект Python и PHP → `doctor --install` → `doctor` зелёный), `images` (`docker build` трёх каркасов). Переключатели тестов: `AH_ONLY_STACK`, `AH_REQUIRE_STACK`, `AH_REQUIRE_DB`, `AH_TEST_PG_URL`, `AH_TOOLS_PATH_ONLY` (`docs/arch/testing.md`).
+- Руководства `guides/backend/*` нейтральны к стеку: принцип и таблица «как в Go / Python / PHP». `guides/auth.md`: argon2id во всех стеках, bcrypt убран.
+
+### Исправлены дефекты 0.1.0
+
+- `doctor --install` на шаге 0.2а звал `node .harness/scripts/setup/pg-install.mjs`, а `.harness/` появляется только на шаге 0.3. Теперь в командах установки подстановка `{scripts}` даёт абсолютный путь `scripts/` работающей копии харнесса.
+- `TEST_DATABASE_URL` не задавали ни тест каркаса, ни CI харнесса, ни CI проекта — тесты Go с базой всегда пропускались. Лечение — шаг `<язык>:testdb` и переменная в CI.
+- `doctor` находил программу по известным папкам, а проверки и запуск звали голое имя из PATH: старый `php` или `go` в PATH давал разные версии. Теперь папки рантайма, найденные `doctor`, стоят первыми в PATH каждой команды стека (`scripts/lib/tools.mjs`).
+
+### Известные ограничения 0.2
+
+- Обычный хостинг для сайтов (`hosting.kind: shared`) не поддержан ни для одного языка, в том числе PHP: каркас там не проверялся. `validate-manifest` предупреждает (W3).
+- Экран на нескольких языках (переводы серверных шаблонов) перенесён на 0.3 (E19).
+- Сценарии и тесты харнесса с базой данных (тесты каркасов с `TEST_DATABASE_URL`, паритет с базой, вход драйвером QA) проверяются только в CI на Linux; на Windows и macOS идут сценарии без базы.
+- Установка на Ubuntu 24.04: штатный PHP — 8.3, нужен `ppa:ondrej/php` (пакеты `php8.5-*`); команды macOS и Linux помечены «сверить», пока их не подтвердит `install-smoke`.
+- Ограничения 0.1 из раздела ниже, если не сказано обратное, действуют.
+
 ## 0.1.0 — 2026-12-10
 
 Первая версия харнесса. Журнал ведётся с неё; предыстория не переносится.
