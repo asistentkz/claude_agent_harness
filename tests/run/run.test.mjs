@@ -103,10 +103,14 @@ test('run.mjs: сквозные тесты берутся из steps.e2e ада�
 function fakeUvEnv(t) {
   const bin = tmpDir(t, 'ah-fake-uv-');
   const exe = path.join(bin, process.platform === 'win32' ? 'uv.exe' : 'uv');
-  try {
-    fs.linkSync(process.execPath, exe);
-  } catch {
-    fs.copyFileSync(process.execPath, exe);
+  // Windows: жёсткая ссылка на работающий node.exe не удаляется (EPERM), поэтому копия.
+  if (process.platform === 'win32') fs.copyFileSync(process.execPath, exe);
+  else {
+    try {
+      fs.linkSync(process.execPath, exe);
+    } catch {
+      fs.copyFileSync(process.execPath, exe);
+    }
   }
   return envWithPath([bin, nodeOnlyPath()].join(path.delimiter), { AH_TOOLS_PATH_ONLY: '1' });
 }
